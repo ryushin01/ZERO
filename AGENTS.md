@@ -5,8 +5,8 @@ AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때
 ## 1. 프로젝트 개요
 
 - 세계 신화 도서관 Ark의 신·영웅·몬스터를 카드로 모으고 신화 무구를 휘둘러 괴물과 태초의 공허 '영(零)'에 맞서는 웹 덱빌딩 게임입니다. 프레임워크 없이 순수 자바스크립트로 만든 포트폴리오이며, 진행 상황은 브라우저에만 저장합니다.
-- 화면 축: 웹 게임. 로그인 없음.
-- 운영: https://zero-ryushin01.vercel.app/ · Storybook https://zero-ryushin01.vercel.app/storybook/index.html
+- 화면 축: 웹 게임(로그인 없음), 운영 백오피스(`/backoffice/`, 「관리자로 둘러보기」로 데모 입장).
+- 운영: https://zero-ryushin01.vercel.app/ · 백오피스 https://zero-ryushin01.vercel.app/backoffice/ · Storybook https://zero-ryushin01.vercel.app/storybook/index.html
 
 ## 2. 기술 스택과 구조
 
@@ -18,6 +18,8 @@ AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때
   - `features/run`의 전투·판 흐름 함수는 상태를 복사해 새 상태를 돌려주는 순수 함수입니다.
 - 신화 데이터는 Ark를 그대로 따릅니다(`pnpm sync:ark`, 결과물은 커밋). 게임 규칙(카드·무구 수치, 짝 효과)은 ZERO에 둡니다(`docs/card-rules.md`).
 - 긴 글·Ark 소장 자료는 첫 화면 묶음에 넣지 않고 따로 받습니다(`shared/lib/defer/lazy.js`, `loadArkArt()`).
+- **백오피스:** `backoffice/`(별도 FSD 뿌리 `backoffice/src`, 별칭 `#bo/*`)는 게임 엔티티를 읽기만 하고 `backoffice/vite.config.js`로 따로 빌드합니다(게임 묶음과 공유 묶음 없음). 디자인은 Studio Wøy 레퍼런스(액자 띠·Raleway·블록 열기)를 따릅니다.
+- **편집 → 게임 반영:** 밸런스 패치(`shared/lib/balance/index.js`)를 저장소 파일 `src/shared/config/balance.json`(운영 반영) 위에 브라우저 저장소 `zero:balance`(백오피스 데모)로 덮어, 엔티티가 처음 읽힐 때 카드·무구·괴물·전장·보스·오늘의 신화 시드에 씁니다. `balance.js`는 공용 `index.js`로 다시 내보내지 않고 바로 가져옵니다(첫 화면 묶음이 잘게 나뉨).
 - 전장 3D 배경은 `widgets/battle-stage`(Babylon.js, `@babylonjs/core`를 모듈 경로로만 가져옴)이고 전장에 들어갈 때 `import()`로 받습니다. 게임 규칙·UI는 건드리지 않는 장식 층이며, 연출 이벤트는 상태 앞뒤 비교(`pages/*/model/stage-events.js`)로만 만듭니다.
 
 ## 3. 설치·개발 명령
@@ -42,12 +44,13 @@ pnpm dev   # http://localhost:5173
 | `pnpm lint:fsd`                     | Steiger(FSD)                                                                           |
 | `pnpm check`                        | `tsc` JSDoc 타입 검사                                                                  |
 | `pnpm test`                         | 규칙·전투·화면 단위 테스트, 자동 플레이 100판 난이도(승률 3~40%)                       |
-| `pnpm build`                        | 앱 + Storybook(`dist/storybook`)                                                       |
-| `pnpm size`                         | 첫 화면 JS 115 kB, CSS 12 kB, 전장 3D(Babylon) 270 kB(gzip) 예산(`.size-limit.js`)     |
+| `pnpm build`                        | 앱 + 백오피스(`dist/backoffice`, 따로 빌드) + Storybook(`dist/storybook`)              |
+| `pnpm size`                         | 첫 화면 JS 115 kB, CSS 12 kB, 전장 3D 270 kB, 백오피스 JS 100 kB·CSS 7 kB(gzip) 예산   |
 | `pnpm test:e2e`                     | 프로덕션 빌드 E2E(한 판 흐름·키보드·이어 하기·넘침·axe·CSP·오프라인), 동작 줄이기 환경 |
 | `pnpm lhci` / `pnpm lhci:mobile`    | 데스크톱 / 휴대폰(느린 4G·CPU 4배) Lighthouse 기준                                     |
 
 - CI(`.github/workflows/ci.yml`, PR·main 푸시, Ark 동기화에서도 호출) 순서: `format:check` → `lint` → `lint:fsd` → `check` → `test` → `build` → `size` → Chromium 설치 → `test:e2e` → `lhci` → `lhci:mobile`.
+- 백오피스 E2E: `e2e/backoffice.spec.js`가 오프라인으로 데모 입장 → 카드 수정 → 게임 반영, 숨김·초기화, 오류 초점, 메뉴 모달, 화면별 제목·axe, CSP를 봅니다.
 - 오프라인 검사: `e2e/offline.spec.js`가 localhost 밖 요청을 모두 막은 채 처음 화면·도감·카드 상세·도움말·한 판이 내용과 함께 뜨고 axe 통과·바깥 요청 0건인지 봅니다. 실행 중 Ark·Commons 등 바깥 API를 부르지 않습니다(자료는 `sync:ark`·`illustrations`로 미리 받아 커밋).
 - 커밋 훅(husky 등)은 없으므로 PR 전에 위 검사를 직접 돌립니다. CI·배포·동기화 상태는 명령 결과(`gh pr checks`, `gh run list`, 주소 200 확인)로 확인한 뒤에만 말합니다.
 - **테스트 원칙: Testing Library.** 구현 세부가 아니라 사용자가 보는 동작을 검사하고, 요소는 역할·이름으로 찾습니다. 표준과 다른 점: 프레임워크가 없어 `@testing-library/*`를 쓰지 않고 Vitest + jsdom에서 직접 DOM을 다룹니다(카드 앞면의 접근 가능한 이름 등 사용자가 보는 결과를 검사). 화면 흐름은 Playwright E2E, 접근성은 axe(`@axe-core/playwright`, Storybook addon-a11y로 스토리 확인. CI는 Storybook을 빌드만 함).
@@ -84,9 +87,9 @@ pnpm dev   # http://localhost:5173
 
 - Vercel 프로젝트 `zero-myth`. **main만 배포**하고 PR 미리보기는 끔(`vercel.json`의 `git.deploymentEnabled`). 취소된 배포도 한도에 세므로 `ignoreCommand`는 쓰지 않습니다. 그래서 문서만 바꿔도 병합하면 배포됩니다.
 - Vercel Hobby 한도(계정 전체, 최근 24시간 100회)에 걸리면 여유가 생긴 뒤 임시 복제본에서 `vercel link --yes --project zero-myth`, `vercel deploy --prod --yes`로 올리고 복제본을 `.env.local`째 지웁니다.
-- 데모 모드: 별도 플래그 없이 늘 브라우저 저장소만 씁니다.
+- 데모 모드: 별도 플래그 없이 늘 브라우저 저장소만 씁니다. 백오피스도 서버·DB·비밀값 없이 `zero:balance`에만 씁니다.
 - `sync-ark.yml`: 매일 한국 시각 새벽 4시(또는 `gh workflow run sync-ark.yml`, `repository_dispatch: ark-updated`) Ark를 받아 바뀌면 `sync/ark` PR을 열고, CI 전체를 통과하면 스쿼시로 합칩니다(→ 운영 배포). 실패하면 PR을 열어 둡니다.
-- 배포 뒤 운영 주소와 Storybook이 200인지 확인합니다.
+- 배포 뒤 운영 주소·백오피스·Storybook이 200인지, 백오피스 데모 입장이 되는지 확인합니다.
 - 릴리스는 만들지 않습니다(버전 고정). 백업 `bash ~/Documents/Archive/Backup/backup.sh`는 태그가 아니라 기본 브랜치 최신 커밋을 `<커밋 시각>_<짧은 해시>` 폴더로 받습니다.
 - 보관함 계획 문서: `~/Documents/Obsidian Vault/ZERO v1.0.0 고도화 계획.md`. 진행 기록을 날짜와 함께 남깁니다.
 - 소개가 크게 바뀌면 프로필 저장소 README 프로젝트 표(내용·기술·확인 칸)를 고칩니다(버전 칸은 v1.2.3 고정).

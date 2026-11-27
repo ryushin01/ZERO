@@ -1,4 +1,5 @@
 import { FIGURES, getPantheon } from "#entities/figure/@x/card.js";
+import { BALANCE } from "#shared/lib/balance/index.js";
 
 import { hasAny, pickAspects, SKY_CREATION, SKY_SUN, TRAITS } from "./aspects.js";
 import { HIDDEN_CARDS } from "./hidden.js";
@@ -236,10 +237,39 @@ export const BASIC_CARDS = [
   },
 ];
 
-/** 신 카드 전체 (Ark의 신과 영웅 순서) */
-export const FIGURE_CARDS = FIGURES.map(buildFigureCard);
+/** 계산한 그대로의 신 카드 (밸런스 패치 전). 백오피스가 원래 값과 비교할 때 씁니다. */
+export const BASE_FIGURE_CARDS = FIGURES.map(buildFigureCard);
 
-const CATALOG = new Map([...BASIC_CARDS, ...FIGURE_CARDS, ...HIDDEN_CARDS].map((card) => [card.id, card]));
+/**
+ * 밸런스 패치(저장소 파일 + 백오피스 데모 패치)를 카드 하나에 덮습니다.
+ * 효과를 바꾸면 대상과 종류(공격·기술)도 효과에 맞게 다시 정합니다. 권능 카드는 권능으로 둡니다.
+ * @param {CardDef} card @param {import("#shared/lib/balance/index.js").CardPatch | undefined} patch
+ * @returns {CardDef}
+ */
+export function patchCard(card, patch) {
+  if (!patch) return card;
+  const effects = /** @type {Effect[] | undefined} */ (patch.effects?.map(({ pierce: _p, ...e }) => e));
+  const next = { ...card };
+  if (patch.cost !== undefined) next.cost = patch.cost;
+  if (patch.rarity !== undefined) next.rarity = patch.rarity;
+  if (effects?.length) {
+    next.effects = effects;
+    next.target = needsTarget(effects) ? "enemy" : "none";
+    if (card.type !== "power") next.type = typeOf(effects, false);
+  }
+  return next;
+}
+
+/** 출시된 카드인지: 숨긴 카드는 보상·도감·듀얼 덱에 나오지 않습니다. @param {string} id */
+export const isReleased = (id) => BALANCE.cards[id]?.released !== false;
+
+const PATCHED_CARDS = BASE_FIGURE_CARDS.map((card) => patchCard(card, BALANCE.cards[card.id]));
+
+/** 신 카드 전체 (Ark의 신과 영웅 순서). 숨긴 카드는 뺍니다. */
+export const FIGURE_CARDS = PATCHED_CARDS.filter((card) => isReleased(card.id));
+
+// 숨긴 카드도 이미 덱에 든 판·듀얼을 이어 할 수 있게 목록에는 남깁니다.
+const CATALOG = new Map([...BASIC_CARDS, ...PATCHED_CARDS, ...HIDDEN_CARDS].map((card) => [card.id, card]));
 
 /** @param {number} value @param {EffectOp} op */
 function raise(value, op) {

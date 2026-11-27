@@ -50,7 +50,7 @@ export {
   takeRelic,
   updateCombat,
 } from "./model/run.js";
-export { dailyKey, dailyLabel, dailySeed, shareText } from "./model/daily.js";
+export { baseDailySeed, dailyKey, dailyLabel, dailySeed, shareText } from "./model/daily.js";
 export {
   emptyRecords,
   HISTORY_LIMIT,

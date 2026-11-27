@@ -1,5 +1,7 @@
 import relicData from "../data/relics.json" with { type: "json" };
 
+import { BALANCE } from "#shared/lib/balance/index.js";
+
 import { armamentIdOf } from "./ark.js";
 import { forgeArmament } from "./forge.js";
 
@@ -527,8 +529,30 @@ const FORGED = /** @type {import("./ark.js").ArkRelic[]} */ (relicData)
   })
   .map(forgeArmament);
 
-/** 보상과 길잡이 무구로 나오는 무구 전체: ZERO가 먼저 만든 무구 뒤에 Ark 유물의 순서대로 @type {ArmamentDef[]} */
-export const ARMAMENTS = [...TUNED, ...FORGED];
+/** 밸런스 패치 전의 무구 전체: ZERO가 먼저 만든 무구 뒤에 Ark 유물의 순서대로. 백오피스가 원래 값과 비교할 때 씁니다. @type {ArmamentDef[]} */
+export const BASE_ARMAMENTS = [...TUNED, ...FORGED];
+
+/**
+ * 밸런스 패치를 무구 하나에 덮습니다.
+ * @param {ArmamentDef} arm @param {import("#shared/lib/balance/index.js").ArmamentPatch | undefined} patch
+ * @returns {ArmamentDef}
+ */
+export function patchArmament(arm, patch) {
+  if (!patch) return arm;
+  const next = { ...arm };
+  if (patch.cost !== undefined) next.cost = patch.cost;
+  if (patch.cooldown !== undefined) next.cooldown = patch.cooldown;
+  if (patch.effects?.length) next.effects = /** @type {ArmamentDef["effects"]} */ (patch.effects);
+  return next;
+}
+
+/** 출시된 무구인지: 숨긴 무구는 보상·길잡이 무구·도감에 나오지 않습니다. @param {string} id */
+export const isArmamentReleased = (id) => BALANCE.armaments[id]?.released !== false;
+
+const PATCHED = BASE_ARMAMENTS.map((arm) => patchArmament(arm, BALANCE.armaments[arm.id]));
+
+/** 보상과 길잡이 무구로 나오는 무구 전체(숨긴 무구 제외) @type {ArmamentDef[]} */
+export const ARMAMENTS = PATCHED.filter((arm) => isArmamentReleased(arm.id));
 
 /**
  * 히든 무구. 보상이나 길잡이 무구로 나오지 않고, 히든 사건에서 주인과 함께 얻습니다.
@@ -559,7 +583,8 @@ export const HIDDEN_ARMAMENTS = [
   },
 ];
 
-const BY_ID = new Map([...ARMAMENTS, ...HIDDEN_ARMAMENTS].map((a) => [a.id, a]));
+// 숨긴 무구도 이미 든 판을 이어 할 수 있게 목록에는 남깁니다.
+const BY_ID = new Map([...PATCHED, ...HIDDEN_ARMAMENTS].map((a) => [a.id, a]));
 
 /** @param {string} id */
 export const hasArmament = (id) => BY_ID.has(id);

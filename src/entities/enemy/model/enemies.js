@@ -1,3 +1,5 @@
+import { BALANCE } from "#shared/lib/balance/index.js";
+
 /**
  * Ark의 기록을 지워 세계를 태초의 공허로 되돌리려는 괴물들.
  * 괴물은 Ark에 없는 존재로만 골라, Ark의 신과 영웅은 모두 플레이어의 카드로 남깁니다.
@@ -15,8 +17,8 @@
  * }} EnemyDef
  */
 
-/** @type {EnemyDef[]} */
-export const ENEMIES = [
+/** 밸런스 패치 전의 괴물 전체. 백오피스가 원래 값과 비교할 때 씁니다. @type {EnemyDef[]} */
+export const BASE_ENEMIES = [
   // 1장 · 지상의 경계
   {
     id: "harpy",
@@ -732,6 +734,12 @@ export const ENEMIES = [
   },
 ];
 
+/** 괴물 전체: 밸런스 패치의 체력을 덮은 것 @type {EnemyDef[]} */
+export const ENEMIES = BASE_ENEMIES.map((enemy) => {
+  const hp = BALANCE.enemies[enemy.id]?.hp;
+  return hp ? { ...enemy, hp: /** @type {[number, number]} */ ([...hp]) } : enemy;
+});
+
 const BY_ID = new Map(ENEMIES.map((e) => [e.id, e]));
 
 /** 지금 있는 적인지. 저장된 판이 가리키는 적을 확인할 때 씁니다. @param {string} id */
@@ -745,10 +753,10 @@ export function getEnemy(id) {
 }
 
 /**
- * 장마다 나오는 적 무리. 보스는 후보 가운데 하나를 판의 시드로 고릅니다(같은 오늘의 신화는 같은 보스).
+ * 장마다 나오는 적 무리(밸런스 패치 전). 보스는 후보 가운데 하나를 판의 시드로 고릅니다(같은 오늘의 신화는 같은 보스).
  * @type {Record<1 | 2 | 3, { easy: string[][], normal: string[][], elite: string[][], boss: string[][] }>}
  */
-export const ENCOUNTERS = {
+export const BASE_ENCOUNTERS = {
   1: {
     easy: [["kappa"], ["draugr"], ["harpy"]],
     normal: [
@@ -776,6 +784,30 @@ export const ENCOUNTERS = {
     boss: [["zero"]],
   },
 };
+
+/**
+ * 그 장의 보스로 쓸 수 있는 괴물인지: 같은 장의 보스 등급만 후보가 됩니다.
+ * @param {string} id @param {1 | 2 | 3} act
+ */
+export const isBossOf = (id, act) => BY_ID.get(id)?.tier === "boss" && BY_ID.get(id)?.act === act;
+
+/**
+ * 장마다 나오는 적 무리. 밸런스 패치가 보스 후보를 정했으면 그 후보를 씁니다(맞지 않는 아이디는 버림).
+ * @type {typeof BASE_ENCOUNTERS}
+ */
+export const ENCOUNTERS = /** @type {typeof BASE_ENCOUNTERS} */ (
+  Object.fromEntries(
+    /** @type {(1 | 2 | 3)[]} */ ([1, 2, 3]).map((act) => {
+      const picked = (BALANCE.bosses[/** @type {"1" | "2" | "3"} */ (String(act))] ?? []).filter((id) =>
+        isBossOf(id, act),
+      );
+      return [
+        act,
+        { ...BASE_ENCOUNTERS[act], boss: picked.length ? picked.map((id) => [id]) : BASE_ENCOUNTERS[act].boss },
+      ];
+    }),
+  )
+);
 
 /**
  * 카드가 이 적의 천적인지 봅니다.

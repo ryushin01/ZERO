@@ -1,3 +1,5 @@
+import { BALANCE } from "#shared/lib/balance/index.js";
+
 import { guideName } from "./run.js";
 
 /**
@@ -12,7 +14,7 @@ export function dailyKey(date = new Date()) {
 }
 
 /** 날짜 문자열을 31비트 시드로 (FNV-1a) @param {string} key */
-export function dailySeed(key) {
+export function baseDailySeed(key) {
   let hash = 0x811c9dc5;
   for (const ch of `zero:${key}`) {
     hash ^= ch.charCodeAt(0);
@@ -20,6 +22,12 @@ export function dailySeed(key) {
   }
   return (hash >>> 0) % 2 ** 31;
 }
+
+/**
+ * 그날 오늘의 신화의 시드. 운영(밸런스 패치)이 그날 시드를 정해 두었으면 그것을 씁니다.
+ * @param {string} key
+ */
+export const dailySeed = (key) => BALANCE.daily[key]?.seed ?? baseDailySeed(key);
 
 /** @param {string} key 2026-11-10 → 11월 10일 */
 export function dailyLabel(key) {
