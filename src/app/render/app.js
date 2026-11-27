@@ -1,4 +1,4 @@
-import { afterLoadIdle, announce, morphChildren } from "#shared/lib/index.js";
+import { afterLoadIdle, announce, h, morphChildren } from "#shared/lib/index.js";
 import { closeDialogs } from "#shared/ui/index.js";
 import { siteHeader } from "#widgets/site-header/index.js";
 
@@ -47,14 +47,45 @@ const PAGES = { title: titlePage };
 /** 카드 상세·덱 보기는 처음 열 때 받습니다. */
 const loadCardDetail = () => import("#widgets/card-detail/index.js");
 
+/** 따로 받는 대화상자 묶음을 받지 못했을 때 (보통 첫 화면 뒤에 미리 받아 두므로 자주 일어나지 않음) */
+const OFFLINE_DIALOG = "연결이 끊겨 열지 못했습니다. 연결되면 다시 눌러 주세요.";
+
 /** @param {string} cardId */
-const openCard = (cardId) => void loadCardDetail().then(({ openCardDetail }) => openCardDetail(cardId));
+const openCard = (cardId) =>
+  void loadCardDetail()
+    .then(({ openCardDetail }) => openCardDetail(cardId))
+    .catch(() => announce(OFFLINE_DIALOG));
 
 /** @param {string} title @param {{ uid: string, id: string, up: boolean }[]} cards @param {string} [empty] */
 const openDeck = (title, cards, empty) =>
-  void Promise.all([import("#widgets/deck-view/index.js"), loadCardDetail()]).then(
-    ([{ openDeckView }, { openCardDetail }]) => openDeckView({ title, cards, empty, onSelect: openCardDetail }),
-  );
+  void Promise.all([import("#widgets/deck-view/index.js"), loadCardDetail()])
+    .then(([{ openDeckView }, { openCardDetail }]) => openDeckView({ title, cards, empty, onSelect: openCardDetail }))
+    .catch(() => announce(OFFLINE_DIALOG));
+
+/**
+ * 연결이 끊겨 화면 묶음을 받지 못했을 때의 안내. 첫 화면 묶음에 들어 있어 따로 받지 않습니다.
+ * 새로 고치면 브라우저의 오류 화면만 남으므로 게임 안에서 알리고, 연결되면(online) 그 화면을 다시 받습니다.
+ * @type {Page}
+ */
+const offlinePage = {
+  // 연결된 뒤 받은 화면을 새 화면으로 그리도록(초점 이동·mount) 따로 이름을 씁니다.
+  screen: () => "offline",
+  title: () => "연결 끊김",
+  surface: () => "dark",
+  view: () =>
+    h(
+      "section",
+      { class: "page-head" },
+      h("p", { class: "display", lang: "en" }, "Offline"),
+      h("h1", null, "연결이 끊겨 이 화면을 받지 못했습니다"),
+      h(
+        "p",
+        null,
+        "게임 자료와 진행 기록은 이 기기에 그대로 있습니다. 이 화면은 처음 들어갈 때 받으므로, 연결되면 바로 엽니다.",
+      ),
+      h("a", { href: "#/", class: "button" }, "처음 화면으로"),
+    ),
+};
 
 /**
  * 따로 받는 묶음을 받지 못하면(새 배포로 옛 묶음이 사라진 탭 등) 한 번만 새로 고칩니다.
@@ -62,6 +93,8 @@ const openDeck = (title, cards, empty) =>
  */
 const RELOADED = "zero:chunk-reload";
 function recoverFromChunkError() {
+  // 연결이 끊겼으면 새로 고쳐도 받지 못하므로 새로 고치지 않습니다. (화면은 offlinePage가 안내)
+  if (!navigator.onLine) return;
   if (sessionStorage.getItem(RELOADED)) {
     announce("화면을 받지 못했습니다. 연결을 확인하고 새로 고쳐 주세요.");
     return;
@@ -109,17 +142,26 @@ export function createApp({ header, main }) {
 
   /** 받는 중인 화면 @type {Record<string, Promise<void>>} */
   const loading = {};
+  /** 연결이 끊겨 받지 못한 화면 @type {Set<string>} */
+  const offline = new Set();
 
   /** @param {string} name */
   function loadPage(name) {
     loading[name] ??= PAGE_LOADERS[name]()
       .then((page) => {
+        // vite:preloadError를 막으면(preventDefault) 받지 못한 import가 오류 없이 undefined로 끝나므로 실패로 다룹니다.
+        if (!page) throw new Error(`${name} 화면 묶음을 받지 못했습니다.`);
         PAGES[name] = page;
         sessionStorage.removeItem(RELOADED);
         render();
       })
       .catch(() => {
         delete loading[name];
+        if (!navigator.onLine) {
+          offline.add(name);
+          render();
+          return;
+        }
         recoverFromChunkError();
       });
   }
@@ -128,7 +170,8 @@ export function createApp({ header, main }) {
   function resolve() {
     const route = parseRoute();
     const name = route.name in PAGES || route.name in PAGE_LOADERS ? route.name : "not-found";
-    const page = PAGES[name];
+    let page = PAGES[name];
+    if (!page && offline.has(name)) page = offlinePage;
     if (!page) {
       loadPage(name);
       return null;
@@ -229,6 +272,12 @@ export function createApp({ header, main }) {
 
   store.subscribe(render);
   window.addEventListener("hashchange", render);
+  // 연결이 돌아오면 받지 못했던 화면을 다시 받습니다.
+  window.addEventListener("online", () => {
+    if (!offline.size) return;
+    offline.clear();
+    render();
+  });
   render();
   // 자주 가는 화면(새 기록·판·도감)은 첫 화면 뒤 한가할 때 미리 받아 두어, 처음 들어갈 때도 바로 그립니다.
   afterLoadIdle(

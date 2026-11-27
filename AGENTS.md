@@ -51,7 +51,7 @@ pnpm dev   # http://localhost:5173
 
 - CI(`.github/workflows/ci.yml`, PR·main 푸시, Ark 동기화에서도 호출) 순서: `format:check` → `lint` → `lint:fsd` → `check` → `test` → `build` → `size` → Chromium 설치 → `test:e2e` → `lhci` → `lhci:mobile`.
 - 백오피스 E2E: `e2e/backoffice.spec.js`가 오프라인으로 데모 입장 → 카드 수정 → 게임 반영, 숨김·초기화, 오류 초점, 메뉴 모달, 화면별 제목·axe, CSP를 봅니다.
-- 오프라인 검사: `e2e/offline.spec.js`가 localhost 밖 요청을 모두 막은 채 처음 화면·도감·카드 상세·도움말·한 판이 내용과 함께 뜨고 axe 통과·바깥 요청 0건인지 봅니다. 실행 중 Ark·Commons 등 바깥 API를 부르지 않습니다(자료는 `sync:ark`·`illustrations`로 미리 받아 커밋).
+- 오프라인 검사: `e2e/offline.spec.js`가 localhost 밖 요청을 모두 막은 채 게임 모든 주소·도감 모든 탭·카드 상세·한 판과 듀얼 끝까지·백오피스 모든 화면이 내용과 함께 뜨고 axe 통과·바깥 요청 0건인지 봅니다. 배포본은 `E2E_BASE_URL=<주소>`, 포트는 `E2E_PORT`. 실행 중 Ark·Commons 등 바깥 API를 부르지 않습니다(자료는 `sync:ark`·`illustrations`로 미리 받아 커밋).
 - 커밋 훅(husky 등)은 없으므로 PR 전에 위 검사를 직접 돌립니다. CI·배포·동기화 상태는 명령 결과(`gh pr checks`, `gh run list`, 주소 200 확인)로 확인한 뒤에만 말합니다.
 - **테스트 원칙: Testing Library.** 구현 세부가 아니라 사용자가 보는 동작을 검사하고, 요소는 역할·이름으로 찾습니다. 표준과 다른 점: 프레임워크가 없어 `@testing-library/*`를 쓰지 않고 Vitest + jsdom에서 직접 DOM을 다룹니다(카드 앞면의 접근 가능한 이름 등 사용자가 보는 결과를 검사). 화면 흐름은 Playwright E2E, 접근성은 axe(`@axe-core/playwright`, Storybook addon-a11y로 스토리 확인. CI는 Storybook을 빌드만 함).
 
