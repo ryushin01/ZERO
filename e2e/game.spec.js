@@ -55,7 +55,8 @@ test.describe("한 판", () => {
   });
 
   test("키보드만으로 카드를 내고 턴을 넘깁니다", async ({ page }) => {
-    await startRun(page);
+    // 유신이 첫 카드로 나와 괴물을 한 장에 쓰러뜨리면 턴을 넘길 수 없으므로 유신 없이 시작합니다.
+    await startRun(page, { hidden: false });
     await page.locator("[data-action='enter']").first().focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("heading", { level: 1, name: /전투/ })).toBeFocused();
@@ -75,6 +76,7 @@ test.describe("한 판", () => {
     }
     // 일어난 일은 화면 낭독기에 알립니다.
     await expect(page.locator("[data-announcer]")).toContainText(name);
+    expect(await phaseOf(page)).toBe("battle");
 
     await page.getByRole("button", { name: "턴 끝내기" }).click();
     await expect(page.getByText(/턴 2/)).toBeVisible();

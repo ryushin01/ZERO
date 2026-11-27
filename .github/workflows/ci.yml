@@ -1,5 +1,7 @@
 name: CI
 
+# 모든 검사는 scripts/check.mjs(`pnpm check`)의 단계를 부릅니다. 로컬에서 `pnpm check`로 같은 검사를 돌립니다.
+# 흐름: 바뀐 파일 확인 → 정적 검사(+커버리지 요약) · 빌드 1번 → 그 빌드로 E2E 2조각 · Lighthouse 데스크톱·휴대폰을 함께 → 결과
 on:
   push:
     branches: [main]
@@ -12,49 +14,162 @@ on:
         type: string
         required: true
 
+# 같은 브랜치에 새 커밋이 오면 이전 실행을 취소합니다.
 concurrency:
   group: ci-${{ inputs.ref || github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
-  check:
-    name: Format · Lint · FSD · Typecheck · Test · Build · Storybook · Size · E2E · Lighthouse
+  changes:
+    name: 바뀐 파일
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+      # 문서(Markdown·docs/)만 바뀐 PR은 빌드·E2E·Lighthouse를 건너뜁니다. (형식·단위 테스트는 늘 돌림)
+      # main 푸시와 Ark 동기화는 늘 전부 검사합니다.
+      - id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then echo "code=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          changed=$(git diff --name-only "$BASE"...HEAD)
+          echo "$changed"
+          if echo "$changed" | grep -qvE '^(docs/|[^/]+\.md$)'; then code=true; else code=false; fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "### 바뀐 파일: 코드 검사 $code" >> "$GITHUB_STEP_SUMMARY"
+
+  static:
+    name: 형식 · 린트 · FSD · 타입 · 단위 테스트(커버리지)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
-          # Ark 동기화에서 부를 때는 동기화 브랜치를, 그 밖에는 이벤트의 커밋을 검사합니다.
           ref: ${{ inputs.ref }}
-
-      # pnpm 버전은 package.json의 packageManager를 따릅니다.
-      - uses: pnpm/action-setup@v6
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm format:check
-      - run: pnpm lint
-      - run: pnpm lint:fsd
-      - run: pnpm check
-      - run: pnpm test
-      # 앱과 Storybook(dist/storybook)을 함께 빌드합니다.
-      - run: pnpm build
-      - run: pnpm size
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
-      - run: pnpm lhci
-      # 휴대폰 기준(느린 4G·CPU 4배)으로 처음 화면의 CLS·LCP를 따로 잽니다. 데스크톱만 재면 글꼴이 늦게 와서 생기는 밀림을 놓칩니다.
-      - run: pnpm lhci:mobile
+      - uses: ./.github/actions/setup
+      # 커버리지 표는 실행 요약($GITHUB_STEP_SUMMARY)에 씁니다.
+      - run: pnpm check static
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: reports
+          name: coverage
+          path: coverage/
+          retention-days: 7
+
+  build:
+    name: 빌드 · 크기 예산
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: ./.github/actions/setup
+      # Vite 의존성 캐시와 Storybook 빌드 캐시
+      - uses: actions/cache@v5
+        with:
+          path: |
+            node_modules/.vite
+            node_modules/.cache
+          key: build-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'vite.config.js', 'backoffice/vite.config.js', '.storybook/**') }}-${{ github.sha }}
+          restore-keys: build-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'vite.config.js', 'backoffice/vite.config.js', '.storybook/**') }}-
+      - run: pnpm check build
+      # E2E·Lighthouse가 같은 빌드를 씁니다. (dist/.vite 매니페스트도 함께)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          include-hidden-files: true
+          retention-days: 1
+
+  e2e:
+    name: E2E ${{ matrix.shard }}/2
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: ./.github/actions/setup
+      - id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - id: browsers
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - if: steps.browsers.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: steps.browsers.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
+      - uses: actions/download-artifact@v7
+        with:
+          name: dist
+          path: dist/
+      - run: pnpm check e2e --shard=${{ matrix.shard }}/2
+      # 실패할 때만 리포트와 차이 이미지를 올립니다. 시각 기준 이미지가 없으면 새로 만든 이미지(*-snapshots)도 함께 올라갑니다.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: e2e-report-${{ matrix.shard }}
+          path: |
+            playwright-report/
+            test-results/
+            e2e/*-snapshots/
+          retention-days: 7
+
+  lighthouse:
+    name: Lighthouse ${{ matrix.target }}
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 휴대폰 기준(느린 4G·CPU 4배)은 글꼴이 늦게 와서 생기는 밀림을 데스크톱보다 잘 잡습니다.
+        target: [desktop, mobile]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@v7
+        with:
+          name: dist
+          path: dist/
+      - run: pnpm check lighthouse:${{ matrix.target }}
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: lighthouse-${{ matrix.target }}
           # .lighthouseci는 숨김 폴더라 따로 켜야 올라갑니다.
           include-hidden-files: true
-          path: |
-            test-results/
-            .lighthouseci/
+          path: .lighthouseci/
           retention-days: 7
+
+  result:
+    name: CI 결과
+    needs: [changes, static, build, e2e, lighthouse]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: 모든 검사가 통과했는지(문서만 바뀐 PR은 건너뛴 검사를 통과로 봄)
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do
+            case "$result" in success|skipped) ;; *) exit 1 ;; esac
+          done

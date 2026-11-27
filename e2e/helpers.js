@@ -5,6 +5,18 @@ import { expect } from "@playwright/test";
 
 /** axe로 WCAG 2.2 AA 규칙을 검사합니다. (KWCAG 준수의 일부만 확인합니다) */
 export async function expectAccessible(page, include) {
+  // 화면이 바뀐 직후에는 본문 색 전환(동작 줄이기에서도 0.01ms)이 아직 시작 값이라 명도 대비를 잘못 잽니다.
+  // 끝이 있는 애니메이션·전환이 모두 끝난 뒤에 잽니다. (계속 도는 장식 애니메이션은 기다리지 않음)
+  await page
+    .waitForFunction(
+      () =>
+        document
+          .getAnimations()
+          .every((a) => a.playState !== "running" || a.effect?.getComputedTiming().iterations === Infinity),
+      null,
+      { timeout: 3000 },
+    )
+    .catch(() => undefined);
   let builder = new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]);
   if (include) builder = builder.include(include);
   const { violations } = await builder.analyze();
@@ -31,9 +43,19 @@ export async function goOffline(context) {
   return blocked;
 }
 
-/** 새 판을 시작하고 지도 화면까지 갑니다. */
-export async function startRun(page) {
+/**
+ * 새 판을 시작하고 지도 화면까지 갑니다.
+ * hidden: 히든 캐릭터 유신과 함께 시작할지(기본 켜짐). 유신(비용 0, 피해 30)은 첫 괴물을 한 장으로 쓰러뜨릴 수 있어,
+ * 전투가 이어져야 하는 검사(키보드로 턴 넘기기, 3D 연출 이어 가기)에서는 끄고 시작합니다.
+ * @param {import("@playwright/test").Page} page @param {{ hidden?: boolean }} [options]
+ */
+export async function startRun(page, { hidden = true } = {}) {
   await page.goto("/#/new");
+  if (!hidden) {
+    const toggle = page.getByRole("button", { name: "히든 캐릭터 유신과 함께 시작" });
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  }
   await page
     .getByRole("button", { name: /로 시작$/ })
     .first()

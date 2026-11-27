@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { CLASSES, getClass } from "./classes.js";
+import { CLASS_GROUPS, CLASSES, classesOf, describePassive, getClass, hasClass } from "./classes.js";
 import { getCard } from "#entities/card/index.js";
 
-import { buildDeck, endDuelTurn, isDuelUsable, playDuelCard, reveal, startDuel } from "./duel.js";
+import { buildDeck, canPlayDuel, endDuelTurn, isDuelUsable, playDuelCard, reveal, startDuel } from "./duel.js";
 
 describe("클래스", () => {
   it("나무위키의 갈래대로 기본 4종과 근접·민첩·마법·성직·기타 클래스가 있고, 이름이 겹치지 않습니다", () => {
@@ -129,5 +129,80 @@ describe("저장된 듀얼", () => {
     expect(isDuelUsable({ ...structuredClone(duel), phase: "lobby" })).toBe(false);
     expect(isDuelUsable({ ...structuredClone(duel), phase: "over", winner: null })).toBe(false);
     expect(isDuelUsable({ ...structuredClone(duel), phase: "over", winner: 1 })).toBe(true);
+  });
+});
+
+describe("클래스 고르기 화면에 보이는 것", () => {
+  it("모든 클래스의 능력을 문장으로 적고, 값이 있는 능력은 그 값을 보여 줍니다", () => {
+    for (const cls of CLASSES) {
+      const text = describePassive(cls);
+      expect(text.length, cls.id).toBeGreaterThan(5);
+      if (!["pierce", "gamble"].includes(cls.passive)) expect(text, cls.id).toContain(String(cls.value));
+    }
+  });
+
+  it("갈래마다 기본 클래스를 먼저 보여 주고, 모든 클래스가 어느 갈래엔가 들어 있습니다", () => {
+    const groups = /** @type {(keyof typeof CLASS_GROUPS)[]} */ (Object.keys(CLASS_GROUPS));
+    expect(groups.flatMap((group) => classesOf(group)).length).toBe(CLASSES.length);
+    for (const group of groups) {
+      const list = classesOf(group);
+      const firstPlain = list.findIndex((c) => !c.base);
+      expect(
+        list.slice(firstPlain === -1 ? list.length : firstPlain).every((c) => !c.base),
+        group,
+      ).toBe(true);
+    }
+  });
+
+  it("없는 클래스는 저장된 듀얼에서 걸러지고, 꺼내면 오류를 냅니다", () => {
+    expect(hasClass("warrior")).toBe(true);
+    expect(hasClass("no-such-class")).toBe(false);
+    expect(hasClass(3)).toBe(false);
+    expect(() => getClass("no-such-class")).toThrow(/알 수 없는 클래스/);
+  });
+});
+
+describe("모든 클래스로 두기", () => {
+  /** 낼 수 있는 첫 카드를 내고, 없으면 차례를 넘기며 끝나거나 걸음 수가 다할 때까지 둡니다. */
+  function playOut(state, steps = 150) {
+    let next = state;
+    for (let step = 0; step < steps && next.phase !== "over"; step += 1) {
+      if (next.phase === "handoff") {
+        next = reveal(next);
+        continue;
+      }
+      const me = next.players[next.active];
+      expect(me.hand.length).toBeLessThanOrEqual(10);
+      expect(me.energy).toBeGreaterThanOrEqual(0);
+      const card = me.hand.find((c) => canPlayDuel(next, c.uid).ok);
+      next = card ? playDuelCard(next, card.uid) : endDuelTurn(next);
+    }
+    return next;
+  }
+
+  it("어느 클래스끼리 만나도 규칙이 깨지지 않고(체력 범위·손 10장·저장 가능), 끝나면 진 쪽만 체력 0입니다", () => {
+    CLASSES.forEach((cls, index) => {
+      const rival = CLASSES[(index * 7 + 3) % CLASSES.length];
+      const end = playOut(startDuel({ seed: index + 1, classes: [cls.id, rival.id] }));
+      const label = `${cls.id} 대 ${rival.id}`;
+      expect(
+        end.players.every((p) => p.hp >= 0 && p.hp <= p.maxHp),
+        label,
+      ).toBe(true);
+      expect(isDuelUsable(end), label).toBe(true);
+      if (end.phase === "over") {
+        const loser = end.winner === 0 ? 1 : 0;
+        expect(end.players[loser].hp, label).toBe(0);
+        expect(end.players[end.winner].hp, label).toBeGreaterThan(0);
+      }
+    });
+  });
+
+  it("끝난 듀얼에서는 카드를 내거나 차례를 넘길 수 없습니다", () => {
+    const end = playOut(startDuel({ seed: 9, classes: ["warrior", "mage"] }), 3000);
+    expect(end.phase).toBe("over");
+    expect(canPlayDuel(end, end.players[0].hand[0]?.uid ?? "x").ok).toBe(false);
+    expect(endDuelTurn(end)).toBe(end);
+    expect(reveal(end)).toBe(end);
   });
 });

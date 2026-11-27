@@ -130,18 +130,19 @@ pnpm dev        # http://localhost:5173 (백오피스는 http://localhost:5173/b
 
 `.env` 없이 바로 실행됩니다(`.env.example`의 `VITE_SENTRY_DSN`은 오류 수집용 선택 값). 신·무구 자료, 그림, 글꼴은 모두 저장소에 들어 있고 Ark는 `pnpm sync:ark` 때만 읽으므로, 인터넷이 끊겨도 `pnpm dev`나 `pnpm build && pnpm preview`로 모든 화면을 그대로 볼 수 있습니다. 바깥 주소는 도움말·출처의 링크뿐이고, 2인 듀얼은 한 기기에서 번갈아 두는 대전이라 서버가 없습니다. `e2e/offline.spec.js`가 localhost 밖 요청을 모두 끊은 채 게임의 모든 주소(처음 화면·새 판·오늘의 신화·도감 모든 탭·카드 상세·도움말·듀얼·없는 주소)와 백오피스 모든 화면을 열어 내용·깨진 그림·axe를 확인하고, 한 판과 2인 듀얼을 끝까지 둔 뒤 바깥 요청이 하나도 없는지 봅니다. 전장 3D의 오프라인 검사는 `e2e/stage.spec.js`에 있습니다. 첫 화면을 받은 뒤 연결이 끊겨 아직 받지 않은 화면을 열지 못하면, 새로 고치지 않고 게임 안에서 안내하다가 연결되면 그 화면을 엽니다. 배포본은 `E2E_BASE_URL=https://zero-ryushin01.vercel.app pnpm exec playwright test offline stage`로 같은 검사를 돌립니다(배포 주소 밖 요청을 모두 끊음).
 
-| 명령                                         | 설명                                                                                                 |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `pnpm build` / `pnpm preview`                | 앱·백오피스(`/backoffice/`)·Storybook(`/storybook/`) 빌드 / 빌드 결과 실행 (`http://localhost:4173`) |
-| `pnpm lint` / `pnpm lint:fsd` / `pnpm check` | ESLint / FSD 구조 / 타입 검사                                                                        |
-| `pnpm test`                                  | 규칙·전투·화면 단위 테스트와 자동 플레이 100판 난이도 검사                                           |
-| `pnpm test:e2e`                              | 프로덕션 빌드의 실제 화면과 axe 검사 (먼저 `build` 필요)                                             |
-| `pnpm size` / `pnpm lhci`                    | 번들 크기 예산 / Lighthouse 점수 기준 검사 (먼저 `build` 필요)                                       |
-| `pnpm fonts`                                 | 한글 웹 폰트 다시 만들기 (화면 글자를 바꾼 뒤, fontTools 필요)                                       |
-| `pnpm storybook`                             | Storybook 개발 서버 (`http://localhost:6006`)                                                        |
-| `pnpm sync:ark`                              | 옆 폴더의 Ark에서 신·계열·유물·짝·계보·작품과 그림 후보를 가져오기 (매일 자동)                       |
-| `pnpm illustrations`                         | 고른 그림을 Commons에서 받아 WebP로 줄이고 초점 찾기·출처 목록 다시 만들기                           |
-| `pnpm screenshots`                           | README 화면 다시 찍기 (`build` 뒤 `preview`를 띄운 다음 `BASE_URL` 지정)                             |
+| 명령                                             | 설명                                                                                                 |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `pnpm build` / `pnpm preview`                    | 앱·백오피스(`/backoffice/`)·Storybook(`/storybook/`) 빌드 / 빌드 결과 실행 (`http://localhost:4173`) |
+| `pnpm check`                                     | CI와 같은 검사 전부(정적 검사 → 빌드·크기 → E2E → Lighthouse)                                        |
+| `pnpm lint` / `pnpm lint:fsd` / `pnpm typecheck` | ESLint / FSD 구조 / 타입 검사                                                                        |
+| `pnpm test`                                      | 규칙·전투·화면 단위 테스트와 자동 플레이 100판 난이도 검사                                           |
+| `pnpm test:e2e`                                  | 프로덕션 빌드의 실제 화면과 axe 검사 (먼저 `build` 필요)                                             |
+| `pnpm size` / `pnpm lhci`                        | 번들 크기 예산 / Lighthouse 점수 기준 검사 (먼저 `build` 필요)                                       |
+| `pnpm fonts`                                     | 한글 웹 폰트 다시 만들기 (화면 글자를 바꾼 뒤, fontTools 필요)                                       |
+| `pnpm storybook`                                 | Storybook 개발 서버 (`http://localhost:6006`)                                                        |
+| `pnpm sync:ark`                                  | 옆 폴더의 Ark에서 신·계열·유물·짝·계보·작품과 그림 후보를 가져오기 (매일 자동)                       |
+| `pnpm illustrations`                             | 고른 그림을 Commons에서 받아 WebP로 줄이고 초점 찾기·출처 목록 다시 만들기                           |
+| `pnpm screenshots`                               | README 화면 다시 찍기 (`build` 뒤 `preview`를 띄운 다음 `BASE_URL` 지정)                             |
 
 ## 프로젝트 구조
 

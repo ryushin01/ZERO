@@ -25,7 +25,8 @@ const sceneRequests = (page) => {
 };
 
 async function enterBattle(page) {
-  await startRun(page);
+  // 유신이 첫 괴물을 한 장에 쓰러뜨리면 전투가 끝나 3D 연출이 멈추므로, 유신 없이 시작합니다.
+  await startRun(page, { hidden: false });
   await page.locator("[data-action='enter']").first().click();
   await expect(page.getByRole("heading", { level: 1, name: /전투/ })).toBeVisible();
 }
@@ -34,6 +35,8 @@ async function playOneCard(page) {
   await page.locator("[data-hand] button.card:not([aria-disabled='true'])").first().click();
   const target = page.locator("[data-action='target']").first();
   if (await target.count()) await target.click();
+  // 카드 한 장으로 전투가 끝나지 않았는지(연출을 이어 볼 수 있는지) 확인합니다.
+  await expect(page.getByRole("button", { name: "턴 끝내기" })).toBeVisible();
   // 2D 피해 숫자가 떠올랐다 사라진 뒤에 검사합니다. (떠오르는 중에는 명도 대비를 잴 수 없음)
   await expect(page.locator(".fx-float")).toHaveCount(0);
 }

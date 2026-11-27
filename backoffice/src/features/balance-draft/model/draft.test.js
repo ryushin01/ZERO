@@ -3,7 +3,19 @@ import { describe, expect, it } from "vitest";
 import { KNOWN_IDS } from "#bo/entities/catalog/index.js";
 import { emptyBalance } from "#shared/lib/balance/index.js";
 
-import { editCount, exportText, readImport, setBosses, setDailySeed, setPatch } from "./draft.js";
+import { STORAGE_KEYS } from "#shared/config/index.js";
+
+import {
+  clearDraft,
+  editCount,
+  exportText,
+  loadDraft,
+  readImport,
+  saveDraft,
+  setBosses,
+  setDailySeed,
+  setPatch,
+} from "./draft.js";
 
 describe("백오피스 패치 고치기", () => {
   it("항목을 바꾸고, 빈 패치는 지워 원래 값으로 돌립니다", () => {
@@ -43,5 +55,22 @@ describe("내보내기·가져오기", () => {
       "cards.no-such-god: 게임에 없는 아이디입니다.",
       "bosses.1: zero는 1장의 보스가 아닙니다.",
     ]);
+  });
+});
+
+describe("이 브라우저에 저장", () => {
+  it("저장하면 고친 시각과 함께 게임이 읽는 자리(zero:balance)에 남고, 초기화하면 지워집니다", () => {
+    localStorage.clear();
+    const saved = saveDraft(setPatch(emptyBalance(), "cards", "zeus", { cost: 1 }));
+    expect(Date.parse(saved.updatedAt)).not.toBeNaN();
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.balance) ?? "null")).toMatchObject({
+      cards: { zeus: { cost: 1 } },
+    });
+    expect(editCount(loadDraft())).toBe(1);
+
+    const cleared = clearDraft();
+    expect(localStorage.getItem(STORAGE_KEYS.balance)).toBeNull();
+    expect(editCount(cleared)).toBe(0);
+    expect(editCount(loadDraft())).toBe(0);
   });
 });
