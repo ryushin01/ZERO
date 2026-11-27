@@ -13,13 +13,15 @@ const browser = await chromium.launch({
       : ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
 });
 
-async function open(path = "/", { viewport = { width: 1440, height: 900 }, scale = 1 } = {}) {
+async function open(path = "/", { viewport = { width: 1440, height: 900 }, scale = 1, intro = false } = {}) {
   const context = await browser.newContext({
     viewport,
     deviceScaleFactor: scale,
     isMobile: scale > 1,
     locale: "ko-KR",
   });
+  // 입장 인트로는 따로 찍고, 나머지는 「다음부터 바로 시작」을 고른 방문자처럼 찍습니다.
+  if (!intro) await context.addInitScript(() => localStorage.setItem("zero:intro", '"skip"'));
   const page = await context.newPage();
   await go(page, path);
   return { page, context };
@@ -67,6 +69,13 @@ async function startGreek(page) {
   await page.waitForTimeout(2500);
   await page.screenshot({ path: "public/og.jpg", type: "jpeg", quality: 85 });
   console.log("저장 og (public/og.jpg)");
+  await context.close();
+}
+
+// 입장 인트로
+{
+  const { page, context } = await open("/", { intro: true });
+  await shot(page, "intro", 2500);
   await context.close();
 }
 

@@ -12,7 +12,16 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? "github" : "list",
   // 화면 전환 효과가 끝나기 전에 명도 대비를 재지 않도록 동작 줄이기 환경에서 검사합니다.
-  use: { baseURL: BASE_URL, trace: "retain-on-failure", reducedMotion: "reduce" },
+  use: {
+    baseURL: BASE_URL,
+    trace: "retain-on-failure",
+    reducedMotion: "reduce",
+    // 입장 인트로는 e2e/intro.spec.js에서만 봅니다. 다른 검사는 다음부터 건너뛰기로 저장한 방문자처럼 시작합니다.
+    storageState: {
+      cookies: [],
+      origins: [{ origin: new URL(BASE_URL).origin, localStorage: [{ name: "zero:intro", value: '"skip"' }] }],
+    },
+  },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] }, grep: /@mobile/ },

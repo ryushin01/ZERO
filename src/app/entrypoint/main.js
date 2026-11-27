@@ -11,16 +11,22 @@ import { attachRestFonts } from "../styles/rest-fonts.js";
 
 import { loadArkArt, loadKin, loadSummaries } from "#entities/figure/index.js";
 import { afterLoadIdle } from "#shared/lib/index.js";
+import { mountIntro, shouldShowIntro } from "#widgets/intro/index.js";
 
 import { initMonitoring } from "../monitoring/index.js";
 import { createApp } from "../render/app.js";
 
 initMonitoring();
 
-createApp({
+// 처음 화면 주소로 들어오면 입장 인트로를 먼저 보입니다(처음 화면은 그 뒤에 그려 두고, 닫히면 드러남).
+const showIntro = shouldShowIntro();
+
+const store = createApp({
   header: /** @type {HTMLElement} */ (document.getElementById("site-header")),
   main: /** @type {HTMLElement} */ (document.getElementById("main")),
 });
+
+if (showIntro) mountIntro({ motion: store.state.settings.motion !== "off" });
 
 // 나머지 한글(화면 글자 파일에 없는 글자)은 첫 화면 뒤에 붙임
 attachRestFonts(restFontsCss);

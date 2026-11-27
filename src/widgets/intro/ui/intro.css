@@ -1,0 +1,533 @@
+/*
+ * 입장 인트로. 레퍼런스(before-we-met.vercel.app)의 배치·글자·색·움직임·전환 값을 옮겼습니다.
+ * 바위 사진 대신 그레이디언트로 그린 틈(문)과 canvas 먼지를 씁니다. 글꼴은 무료 Cinzel·JetBrains Mono(Fontsource).
+ * 대비 보정: 작은 글자(소리·건너뛰기)를 mist 45% → 62%, ENTER의 깜빡임 최저 투명도를 0.5 → 0.62로 올렸습니다.
+ */
+@import "@fontsource/cinzel/latin-500.css";
+@import "@fontsource/jetbrains-mono/latin-400.css";
+@import "@fontsource/jetbrains-mono/latin-500.css";
+
+.has-intro,
+.has-intro body {
+  overflow: hidden;
+}
+
+.intro {
+  --void: rgb(5 7 10);
+  --mist: 201 212 220;
+  --signal: rgb(111 227 224);
+  --pale: rgb(214 236 250);
+  position: fixed;
+  inset: 0;
+  /* 처음 화면의 고리·제목(z-index 300)보다 위 */
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--void);
+  color: rgb(var(--mist));
+  opacity: 1;
+  transition: opacity 600ms cubic-bezier(0.75, 0, 0.9, 0.35) 1800ms;
+}
+
+.intro[data-state="entering"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 틈과 빛: 입장하면 틈 쪽(가로 50%, 세로 45%)으로 1.6배 다가갑니다. */
+.intro__scene {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 45%;
+  transform: scale(1);
+  transition: transform 2200ms cubic-bezier(0.62, 0, 0.45, 1) 200ms;
+  will-change: transform;
+}
+
+.intro[data-state="entering"] .intro__scene {
+  transform: scale(1.6);
+}
+
+.intro__gate {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 34% 52% at 50% 45%, rgb(64 92 110 / 0.55), rgb(22 32 42 / 0.35) 48%, transparent 72%),
+    linear-gradient(180deg, rgb(8 11 15) 0%, rgb(12 17 22) 55%, rgb(4 6 8) 100%);
+  animation: intro-breathe-zoom 18s ease-in-out infinite;
+}
+
+/* 문: 틈이 열린 바위벽 */
+.intro__door {
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  width: min(40vw, 300px);
+  height: 74%;
+  transform: translateX(-50%);
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.018) 0 2px, transparent 2px 13px),
+    repeating-linear-gradient(180deg, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 37px),
+    linear-gradient(90deg, rgb(10 15 20 / 0.95), rgb(46 68 82 / 0.7) 46%, rgb(46 68 82 / 0.7) 54%, rgb(10 15 20 / 0.95));
+  box-shadow:
+    inset 0 40px 60px rgb(3 5 7 / 0.9),
+    0 0 80px rgb(3 5 7 / 0.8);
+}
+
+.intro__wall {
+  position: absolute;
+  top: -5%;
+  bottom: 12%;
+  width: 46%;
+  background:
+    radial-gradient(ellipse 18% 9% at 70% 30%, rgb(70 66 60 / 0.35), transparent 70%),
+    radial-gradient(ellipse 14% 12% at 82% 64%, rgb(84 72 58 / 0.4), transparent 70%),
+    radial-gradient(ellipse 22% 8% at 58% 82%, rgb(60 56 50 / 0.3), transparent 70%),
+    repeating-linear-gradient(97deg, rgb(255 255 255 / 0.012) 0 3px, transparent 3px 29px),
+    repeating-linear-gradient(183deg, rgb(0 0 0 / 0.18) 0 2px, transparent 2px 53px),
+    linear-gradient(90deg, rgb(4 5 7), rgb(18 20 23) 55%, rgb(44 39 34) 88%, rgb(24 23 22));
+}
+
+.intro__wall--left {
+  left: -4%;
+  clip-path: polygon(0 0, 78% 0, 86% 18%, 80% 36%, 90% 58%, 84% 78%, 100% 100%, 0 100%);
+}
+
+.intro__wall--right {
+  right: -4%;
+  transform: scaleX(-1);
+  clip-path: polygon(0 0, 76% 0, 88% 22%, 82% 44%, 92% 62%, 86% 82%, 100% 100%, 0 100%);
+}
+
+/* 물에 비친 틈 */
+.intro__floor {
+  position: absolute;
+  inset: auto 0 0;
+  height: 20%;
+  background:
+    linear-gradient(90deg, transparent 49.4%, rgb(214 238 255 / 0.22) 50%, transparent 50.6%),
+    linear-gradient(180deg, rgb(14 18 22 / 0.95), rgb(3 4 5));
+  filter: blur(1px);
+}
+
+.intro__bloom-wrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.intro__bloom {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 22vw;
+  height: 50vh;
+  max-width: 340px;
+  max-height: 560px;
+  border-radius: 999px;
+  background: #dff3ff;
+  transform: translate(-50%, -50%);
+  filter: blur(70px);
+  animation: intro-glow-breathe 9s ease-in-out infinite;
+}
+
+.intro__slit {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: min(1.1vw, 14px);
+  height: 48vh;
+  max-height: 540px;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgb(214 238 255 / 0.9) 16%,
+    rgb(255 255 255 / 0.95) 50%,
+    rgb(214 238 255 / 0.9) 84%,
+    transparent 100%
+  );
+  filter: blur(7px);
+  mix-blend-mode: screen;
+  opacity: 0.8;
+  pointer-events: none;
+  transition:
+    width 1100ms ease-in-out 900ms,
+    filter 1100ms ease-in-out 900ms,
+    opacity 1100ms ease-in-out 900ms;
+}
+
+/* 틈의 날카로운 빛줄기 */
+.intro__core {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 3px;
+  height: 42vh;
+  max-height: 480px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: opacity 1100ms ease-in-out 900ms;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgb(255 255 255 / 0.95) 12%,
+    #fff 50%,
+    rgb(255 255 255 / 0.95) 88%,
+    transparent
+  );
+  filter: blur(0.6px);
+}
+
+.intro[data-state="entering"] .intro__core {
+  opacity: 0;
+}
+
+.intro[data-state="entering"] .intro__slit {
+  width: min(9vw, 120px);
+  filter: blur(18px);
+  opacity: 1;
+}
+
+.intro__vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    transparent 9%,
+    rgb(2 3 4 / 0.38) 32%,
+    rgb(2 3 4 / 0.74) 62%,
+    rgb(2 3 4 / 0.9) 100%
+  );
+}
+
+.intro__shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.35), transparent 50%, rgb(0 0 0 / 0.55));
+}
+
+.intro__dust {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.intro__flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 18%,
+    rgb(214 236 250 / 0.7) 38%,
+    rgb(236 246 255) 50%,
+    rgb(214 236 250 / 0.7) 62%,
+    transparent 82%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 1100ms ease-in-out 900ms;
+}
+
+.intro[data-state="entering"] .intro__flash {
+  opacity: 0.32;
+}
+
+.intro__dim {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(90vw, 900px);
+  height: 50vh;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(2 3 4 / 0.3), rgb(2 3 4 / 0.12) 55%, rgb(2 3 4 / 0));
+  transition: opacity 300ms ease-out;
+}
+
+.intro__enter {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 0 24px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: opacity 300ms ease-out;
+}
+
+.intro[data-state="entering"] .intro__enter,
+.intro[data-state="entering"] .intro__dim,
+.intro[data-state="entering"] .intro__corner,
+.intro[data-state="entering"] .intro__sound {
+  opacity: 0;
+}
+
+.intro__enter:focus-visible {
+  outline: none;
+}
+
+.intro__enter:focus-visible .intro__cta {
+  outline: 1px solid var(--signal);
+  outline-offset: 10px;
+}
+
+.intro__line {
+  display: block;
+  font-family: Cinzel, "Neuton", ui-serif, Georgia, serif;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.95);
+  text-shadow:
+    0 2px 4px rgb(0 0 0 / 0.7),
+    0 4px 24px rgb(0 0 0 / 0.85),
+    0 0 60px rgb(0 0 0 / 0.5);
+}
+
+.intro__cta-wrap {
+  display: block;
+  margin-top: 40px;
+}
+
+.intro__cta {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.5em;
+  color: var(--signal);
+  text-shadow:
+    0 1px 3px rgb(0 0 0 / 0.9),
+    0 2px 14px rgb(0 0 0 / 0.85);
+  animation: intro-pulse-slow 2.4s ease-in-out infinite;
+}
+
+.intro__enter:hover .intro__cta {
+  text-shadow:
+    0 0 22px rgb(111 227 224 / 0.3),
+    0 1px 3px rgb(0 0 0 / 0.9);
+}
+
+.intro__corner,
+.intro__sound {
+  position: fixed;
+  bottom: 24px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  line-height: 15px;
+  letter-spacing: 0.3em;
+  color: rgb(var(--mist) / 0.62);
+  transition:
+    color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 300ms ease-out;
+}
+
+.intro__corner {
+  left: 24px;
+  gap: 20px;
+  letter-spacing: 0.1em;
+}
+
+.intro__sound {
+  right: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.intro__sound-icon {
+  display: inline-flex;
+  color: rgb(var(--mist) / 0.62);
+}
+
+.intro__sound rect {
+  fill: currentColor;
+  opacity: 0.35;
+}
+
+.intro__sound.is-on rect {
+  opacity: 1;
+  animation: intro-pulse-slow 1.6s ease-in-out infinite;
+}
+
+.intro__sound:hover,
+.intro__sound:focus-visible,
+.intro__skip:hover,
+.intro__skip:focus-visible,
+.intro__remember:hover {
+  color: var(--pale);
+}
+
+.intro__skip {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.intro__remember {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  cursor: pointer;
+}
+
+/* 확인란은 보이지 않게 라벨 전체(높이 24px 이상)를 덮어, 누를 수 있는 크기를 라벨만큼 둡니다. 모양은 .intro__box가 그립니다. */
+.intro__check {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.intro__box {
+  width: 12px;
+  height: 12px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+}
+
+.intro__check:checked + .intro__box {
+  background: var(--signal) padding-box;
+  box-shadow: inset 0 0 0 2px var(--void);
+  border-color: var(--signal);
+}
+
+.intro__check:focus-visible + .intro__box {
+  outline: 1px solid var(--signal);
+  outline-offset: 3px;
+}
+
+.intro__sound:focus-visible,
+.intro__skip:focus-visible {
+  outline: 1px solid var(--signal);
+  outline-offset: 4px;
+}
+
+.intro__grain {
+  position: absolute;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+  background-image: var(--intro-grain);
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+}
+
+@media (min-width: 640px) {
+  .intro__line {
+    font-size: 24px;
+    letter-spacing: 0.28em;
+  }
+
+  .intro__cta {
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 768px) {
+  .intro__line {
+    font-size: 30px;
+    line-height: 36px;
+  }
+}
+
+@media (max-width: 479px) {
+  .intro__corner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+}
+
+/* 동작 줄이기·움직임 끄기: 정지 화면, 입장하면 바로 들어갑니다. */
+.intro--still .intro__gate,
+.intro--still .intro__bloom,
+.intro--still .intro__cta,
+.intro--still .intro__sound rect {
+  animation: none;
+}
+
+.intro--still,
+.intro--still * {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro__gate,
+  .intro__bloom,
+  .intro__cta,
+  .intro__sound rect {
+    animation: none;
+  }
+}
+
+@keyframes intro-breathe-zoom {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+@keyframes intro-glow-breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+    filter: blur(60px);
+  }
+
+  50% {
+    opacity: 0.6;
+    filter: blur(70px);
+  }
+}
+
+@keyframes intro-pulse-slow {
+  0%,
+  100% {
+    opacity: 0.62;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
