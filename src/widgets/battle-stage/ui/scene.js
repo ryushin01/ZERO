@@ -1,0 +1,391 @@
+/**
+ * Babylon.js 전장 장면. 이 파일과 Babylon 모듈은 전장에 처음 들어갈 때만 받는 묶음이 됩니다. (stage.js의 import())
+ * 전체 묶음(`@babylonjs/core`)이 아니라 쓰는 모듈만 경로로 가져와 크기를 줄입니다.
+ *
+ * 장면: 하늘 구(셰이더), 안개 낀 땅(셰이더), 영역마다 다른 떠다니는 입자.
+ * 연출: 입자 폭발(카드·맞음·방어·회복·무구), 빛줄기(무구 발동), 카메라 흔들림, 하늘 번쩍임.
+ */
+
+import { Constants } from "@babylonjs/core/Engines/constants.js";
+import { Engine } from "@babylonjs/core/Engines/engine.js";
+import { Scene } from "@babylonjs/core/scene.js";
+import { TargetCamera } from "@babylonjs/core/Cameras/targetCamera.js";
+import { Color3, Color4 } from "@babylonjs/core/Maths/math.color.js";
+import { Vector3 } from "@babylonjs/core/Maths/math.vector.js";
+import { Mesh } from "@babylonjs/core/Meshes/mesh.js";
+import { CreateSphere } from "@babylonjs/core/Meshes/Builders/sphereBuilder.js";
+import { CreateGround } from "@babylonjs/core/Meshes/Builders/groundBuilder.js";
+import { CreatePlane } from "@babylonjs/core/Meshes/Builders/planeBuilder.js";
+import { ShaderMaterial } from "@babylonjs/core/Materials/shaderMaterial.js";
+import { RawTexture } from "@babylonjs/core/Materials/Textures/rawTexture.js";
+import { ParticleSystem } from "@babylonjs/core/Particles/particleSystem.js";
+
+import { positionOf, shakeOf } from "../model/events.js";
+import { LOOKS, MAX_SKY } from "../model/looks.js";
+import { QUALITY_LEVELS, nextQuality } from "../model/quality.js";
+import { BEAM_FRAGMENT, BEAM_VERTEX, GROUND_FRAGMENT, GROUND_VERTEX, SKY_FRAGMENT, SKY_VERTEX } from "./shaders.js";
+
+/**
+ * @typedef {import("../model/looks.js").StageRealm} StageRealm
+ * @typedef {import("../model/events.js").StageEvent} StageEvent
+ * @typedef {import("../model/quality.js").QualityState} QualityState
+ */
+
+const EYE = new Vector3(0, 1.9, -10);
+const LOOK_AT = new Vector3(0, 1.7, 2);
+const BURSTS = 6;
+const BEAMS = 3;
+
+/** @param {[number, number, number]} rgb */
+const c3 = ([r, g, b]) => new Color3(r, g, b);
+/** @param {[number, number, number]} rgb @param {number} [a] */
+const c4 = ([r, g, b], a = 1) => new Color4(r, g, b, a);
+
+/** 입자 하나의 모양: 가운데가 밝고 가장자리로 사라지는 둥근 점(32×32). 그림 파일 없이 만듭니다. */
+function dotPixels() {
+  const size = 32;
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const dx = (x + 0.5) / size - 0.5;
+      const dy = (y + 0.5) / size - 0.5;
+      const v = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) * 2);
+      const i = (y * size + x) * 4;
+      data[i] = 255;
+      data[i + 1] = 255;
+      data[i + 2] = 255;
+      data[i + 3] = Math.round(v ** 1.5 * 255);
+    }
+  }
+  return { data, size };
+}
+
+/**
+ * @param {HTMLCanvasElement} canvas
+ * @param {{ realm: StageRealm, quality: QualityState, onQuality?: (q: QualityState) => void }} options
+ */
+export function createBattleScene(canvas, { realm, quality, onQuality }) {
+  const engine = new Engine(
+    canvas,
+    false,
+    {
+      stencil: false,
+      preserveDrawingBuffer: false,
+      premultipliedAlpha: false,
+      powerPreference: "default",
+      doNotHandleTouchAction: true,
+    },
+    false,
+  );
+  const scene = new Scene(engine);
+  // 장식 배경이라 누르기·키보드를 받지 않습니다. Babylon이 입력을 붙이며 넣은 tabindex도 지워 Tab 순서에 들지 않게 합니다.
+  scene.detachControl();
+  canvas.removeAttribute("tabindex");
+  scene.skipPointerMovePicking = true;
+  scene.autoClear = true;
+  scene.fogMode = Scene.FOGMODE_EXP2;
+
+  const camera = new TargetCamera("eye", EYE.clone(), scene);
+  camera.setTarget(LOOK_AT);
+  camera.fov = 0.9;
+  camera.minZ = 0.1;
+  camera.maxZ = 1000;
+
+  const sky = CreateSphere("sky", { diameter: 140, segments: 24, sideOrientation: Mesh.BACKSIDE }, scene);
+  sky.isPickable = false;
+  sky.infiniteDistance = true;
+  const skyMat = new ShaderMaterial(
+    "sky",
+    scene,
+    { vertexSource: SKY_VERTEX, fragmentSource: SKY_FRAGMENT },
+    {
+      attributes: ["position"],
+      uniforms: [
+        "worldViewProjection",
+        "skyTop",
+        "skyHorizon",
+        "fogColor",
+        "accent",
+        "flashColor",
+        "time",
+        "rays",
+        "stars",
+        "swirl",
+        "flash",
+        "maxSky",
+      ],
+    },
+  );
+  skyMat.backFaceCulling = false;
+  skyMat.disableDepthWrite = true;
+  sky.material = skyMat;
+
+  const ground = CreateGround("ground", { width: 600, height: 600, subdivisions: 1 }, scene);
+  ground.isPickable = false;
+  const groundMat = new ShaderMaterial(
+    "ground",
+    scene,
+    { vertexSource: GROUND_VERTEX, fragmentSource: GROUND_FRAGMENT },
+    {
+      attributes: ["position"],
+      uniforms: [
+        "world",
+        "worldViewProjection",
+        "groundColor",
+        "fogColor",
+        "accent",
+        "eye",
+        "fogDensity",
+        "time",
+        "flash",
+        "maxSky",
+      ],
+    },
+  );
+  ground.material = groundMat;
+
+  const { data, size } = dotPixels();
+  const dot = RawTexture.CreateRGBATexture(data, size, size, scene, false, false);
+
+  /** 떠다니는 입자(영역마다 색·방향이 다름) */
+  const motes = new ParticleSystem("motes", 400, scene);
+  motes.particleTexture = dot;
+  motes.blendMode = ParticleSystem.BLENDMODE_ADD;
+  motes.emitter = new Vector3(0, 0, 4);
+  motes.minEmitBox = new Vector3(-14, -0.5, -10);
+  motes.maxEmitBox = new Vector3(14, 7, 14);
+  motes.minLifeTime = 5;
+  motes.maxLifeTime = 10;
+  motes.minEmitPower = 0.05;
+  motes.maxEmitPower = 0.2;
+  motes.updateSpeed = 1 / 60;
+  motes.preWarmCycles = 120;
+
+  /** 연출용 입자 폭발. 돌려 쓰면서 자리·색만 바꿉니다. */
+  const bursts = Array.from({ length: BURSTS }, (_, i) => {
+    const ps = new ParticleSystem(`burst-${i}`, 240, scene);
+    ps.particleTexture = dot;
+    ps.blendMode = ParticleSystem.BLENDMODE_ADD;
+    ps.emitter = new Vector3(0, 0, 0);
+    ps.minEmitBox = new Vector3(-0.2, -0.2, -0.2);
+    ps.maxEmitBox = new Vector3(0.2, 0.2, 0.2);
+    ps.direction1 = new Vector3(-1, -0.4, -1);
+    ps.direction2 = new Vector3(1, 1.4, 1);
+    ps.minLifeTime = 0.5;
+    ps.maxLifeTime = 1.2;
+    ps.minSize = 0.14;
+    ps.maxSize = 0.45;
+    ps.emitRate = 0;
+    ps.updateSpeed = 1 / 60;
+    ps.colorDead = new Color4(0, 0, 0, 0);
+    ps.start();
+    // 첫 연출이 셰이더 준비로 늦지 않도록, 땅 밑에서 입자 하나를 미리 띄워 둡니다.
+    ps.emitter = new Vector3(0, -50, 0);
+    ps.manualEmitCount = 1;
+    return ps;
+  });
+  let nextBurst = 0;
+
+  /** 빛줄기(무구 발동) */
+  const beamMat = new ShaderMaterial(
+    "beam",
+    scene,
+    { vertexSource: BEAM_VERTEX, fragmentSource: BEAM_FRAGMENT },
+    {
+      attributes: ["position", "uv"],
+      uniforms: ["worldViewProjection", "beamColor", "intensity", "time"],
+      needAlphaBlending: true,
+    },
+  );
+  const beams = Array.from({ length: BEAMS }, (_, i) => {
+    const mesh = CreatePlane(`beam-${i}`, { width: 1.1, height: 12 }, scene);
+    mesh.isPickable = false;
+    // 늘 카메라를 보는 세로 판(세로축만 돌림)
+    mesh.billboardMode = Mesh.BILLBOARDMODE_Y;
+    const mat = beamMat.clone(`beam-${i}`);
+    mat.alphaMode = Constants.ALPHA_ADD;
+    mat.disableDepthWrite = true;
+    mat.backFaceCulling = false;
+    mesh.material = mat;
+    mesh.setEnabled(false);
+    return { mesh, mat, life: 0 };
+  });
+  beamMat.dispose();
+  let nextBeam = 0;
+
+  let time = 0;
+  let flash = 0;
+  let shake = 0;
+  let flashColor = new Color3(0, 0, 0);
+  let look = LOOKS[realm];
+  let q = quality;
+
+  function applyLook() {
+    scene.clearColor = c4(look.skyHorizon);
+    scene.fogColor = c3(look.fog);
+    scene.fogDensity = look.fogDensity;
+    skyMat.setColor3("skyTop", c3(look.skyTop));
+    skyMat.setColor3("skyHorizon", c3(look.skyHorizon));
+    skyMat.setColor3("fogColor", c3(look.fog));
+    skyMat.setColor3("accent", c3(look.accent));
+    skyMat.setFloat("rays", look.rays);
+    skyMat.setFloat("stars", look.stars);
+    skyMat.setFloat("swirl", look.swirl);
+    skyMat.setFloat("maxSky", MAX_SKY);
+    groundMat.setColor3("groundColor", c3(look.ground));
+    groundMat.setColor3("fogColor", c3(look.fog));
+    groundMat.setColor3("accent", c3(look.accent));
+    groundMat.setVector3("eye", EYE);
+    groundMat.setFloat("fogDensity", look.fogDensity);
+    groundMat.setFloat("maxSky", MAX_SKY);
+    const m = look.motes;
+    motes.color1 = c4(m.color, 0.55);
+    motes.color2 = c4(m.colorAlt, 0.4);
+    motes.colorDead = new Color4(0, 0, 0, 0);
+    motes.minSize = m.size[0];
+    motes.maxSize = m.size[1];
+    motes.direction1 = new Vector3(-0.3, m.rise, -0.3);
+    motes.direction2 = new Vector3(0.3, m.rise * 1.6 + 0.02, 0.3);
+    motes.gravity = new Vector3(0, m.rise * 0.05, 0);
+    applyQuality();
+  }
+
+  function applyQuality() {
+    const level = QUALITY_LEVELS[q.level];
+    engine.setHardwareScalingLevel(level.scaling);
+    motes.emitRate = Math.round((look.motes.count / 7.5) * level.particles);
+  }
+
+  /** @param {StageEvent} event @param {[number, number, number]} color @param {number} count @param {number} power */
+  function burst(event, color, count, power) {
+    const ps = bursts[nextBurst];
+    nextBurst = (nextBurst + 1) % bursts.length;
+    const [x, y, z] = positionOf(event);
+    ps.emitter = new Vector3(x, y, z);
+    // 가까운 줄은 글자(손패·버튼) 뒤에 터지므로 흐리게 합니다.
+    const alpha = event.lane === "near" ? 0.5 : 1;
+    ps.color1 = c4(color, alpha);
+    ps.color2 = c4(look.accent, alpha);
+    ps.minEmitPower = power * 0.5;
+    ps.maxEmitPower = power;
+    ps.manualEmitCount = Math.max(8, Math.round(count * QUALITY_LEVELS[q.level].particles));
+  }
+
+  /** @param {StageEvent} event @param {[number, number, number]} color */
+  function beam(event, color) {
+    const slot = beams[nextBeam];
+    nextBeam = (nextBeam + 1) % beams.length;
+    const [x, , z] = positionOf(event);
+    slot.mesh.position.set(x, 6, z);
+    slot.mat.setColor3("beamColor", c3(color));
+    slot.life = 1;
+    slot.mesh.setEnabled(true);
+  }
+
+  /** @param {StageEvent} event */
+  function playOne(event) {
+    shake = Math.max(shake, shakeOf(event));
+    switch (event.kind) {
+      case "card":
+        burst(event, look.accent, 70, 3.5);
+        break;
+      case "hit":
+        burst(event, [1, 0.42, 0.2], 60 + event.amount * 6, 5 + Math.min(4, event.amount * 0.2));
+        if (event.lane === "near") {
+          flash = Math.max(flash, 0.06);
+          flashColor = new Color3(0.6, 0.08, 0.04);
+        }
+        break;
+      case "ward":
+        burst(event, [0.45, 0.7, 1], 50, 2.4);
+        break;
+      case "heal":
+        burst(event, [0.5, 1, 0.6], 50, 2);
+        break;
+      case "armament":
+        beam(event, look.accent);
+        burst(event, [1, 0.9, 0.6], 90, 5);
+        flash = Math.max(flash, 0.05);
+        flashColor = c3(look.accent);
+        break;
+      default:
+        break;
+    }
+  }
+
+  let fpsTimer = 0;
+  scene.onBeforeRenderObservable.add(() => {
+    const dt = Math.min(0.1, engine.getDeltaTime() / 1000);
+    time += dt;
+    flash = Math.max(0, flash - dt * 0.18);
+    shake = Math.max(0, shake - dt * 0.9);
+    camera.position.set(
+      EYE.x + (Math.random() - 0.5) * shake,
+      EYE.y + (Math.random() - 0.5) * shake,
+      EYE.z + (Math.random() - 0.5) * shake * 0.5,
+    );
+    skyMat.setFloat("time", time);
+    skyMat.setFloat("flash", flash);
+    skyMat.setColor3("flashColor", flashColor);
+    groundMat.setFloat("time", time);
+    groundMat.setFloat("flash", flash);
+    for (const slot of beams) {
+      if (slot.life <= 0) continue;
+      slot.life = Math.max(0, slot.life - dt * 1.4);
+      slot.mat.setFloat("intensity", Math.sin(slot.life * Math.PI) * 0.9);
+      slot.mat.setFloat("time", time);
+      slot.mesh.scaling.set(1 + (1 - slot.life) * 0.8, 1, 1);
+      if (slot.life === 0) slot.mesh.setEnabled(false);
+    }
+    // 1초마다 초당 프레임을 재고, 느리면 품질을 낮춥니다.
+    fpsTimer += dt;
+    if (fpsTimer >= 1) {
+      fpsTimer = 0;
+      const next = nextQuality(q, engine.getFps());
+      if (next.level !== q.level) {
+        q = next;
+        applyQuality();
+        onQuality?.(q);
+      } else q = next;
+    }
+  });
+
+  applyLook();
+  motes.start();
+
+  let running = false;
+  const loop = () => scene.render();
+
+  return {
+    engine,
+    /** @param {StageRealm} next */
+    setRealm(next) {
+      if (LOOKS[next] === look) return;
+      look = LOOKS[next];
+      applyLook();
+    },
+    /** 이벤트를 차례로 조금씩 띄워 겹치지 않게 보여 줍니다. @param {StageEvent[]} events */
+    play(events) {
+      events.forEach((event, i) => (i === 0 ? playOne(event) : setTimeout(() => playOne(event), i * 90)));
+    },
+    resume() {
+      if (running) return;
+      running = true;
+      engine.runRenderLoop(loop);
+    },
+    pause() {
+      running = false;
+      engine.stopRenderLoop(loop);
+    },
+    resize: () => engine.resize(),
+    get quality() {
+      return q;
+    },
+    dispose() {
+      running = false;
+      engine.stopRenderLoop();
+      scene.dispose();
+      engine.dispose();
+    },
+  };
+}

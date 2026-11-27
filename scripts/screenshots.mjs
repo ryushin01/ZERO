@@ -5,7 +5,13 @@ import { chromium } from "@playwright/test";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:4173";
 const OUT = "docs/images";
-const browser = await chromium.launch();
+// 전장 3D(WebGL)를 찍으므로 GPU를 씁니다. macOS는 Metal, 그 밖에는 소프트웨어 렌더러(SwiftShader)로 그립니다.
+const browser = await chromium.launch({
+  args:
+    process.platform === "darwin"
+      ? ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"]
+      : ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
+});
 
 async function open(path = "/", { viewport = { width: 1440, height: 900 }, scale = 1 } = {}) {
   const context = await browser.newContext({
@@ -87,6 +93,36 @@ async function startGreek(page) {
     `run.combat.enemies = run.combat.enemies.slice(0, 1).map((e) => ({ ...e, id: "draugr" })); return run;`,
   );
   await shot(page, "battle");
+
+  // 전장 3D: 2장 신역에서 무구를 휘둘러 빛줄기가 내리는 순간, 3장 아우터 유니버스에서 카드를 내 입자가 터지는 순간
+  for (const [act, name, selector, field] of [
+    [
+      2,
+      "stage-divine",
+      "[data-action='arm']:not([aria-disabled='true'])",
+      { id: "olympus", name: "올림포스", kind: "startDamageAll", value: 8, pantheons: ["greek"] },
+    ],
+    [
+      3,
+      "stage-outer",
+      "[data-hand] button.card:not([aria-disabled='true'])",
+      { id: "ginnungagap", name: "긴눙가가프", kind: "tide", value: 3, pantheons: ["norse"] },
+    ],
+  ]) {
+    await patchRun(
+      page,
+      `run.act = ${act}; run.fields[${act}] = "${field.id}"; run.combat.field = ${JSON.stringify(field)}; run.combat.energy = 3; return run;`,
+    );
+    await page.locator("canvas.battle-stage[data-stage-state='running']").waitFor();
+    await page.waitForTimeout(2500);
+    await page.locator(selector).first().click();
+    const target = page.locator("[data-action='target']").first();
+    if (await target.count()) await target.click();
+    await page.waitForTimeout(220);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: `${OUT}/${name}.jpg`, type: "jpeg", quality: 82 });
+    console.log("저장", name);
+  }
 
   // 정예 보상: 카드 셋, 무구 와스 홀과 케리케이온, 유물 암리타
   await patchRun(

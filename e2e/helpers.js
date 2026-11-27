@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import AxeBuilder from "@axe-core/playwright";
 import { expect } from "@playwright/test";
 
@@ -35,4 +37,17 @@ export async function fightToEnd(page) {
       await page.getByRole("button", { name: "턴 끝내기" }).click();
     }
   }
+}
+
+/** 운영(Vercel)에서 앱 문서에 붙는 헤더. vercel.json에서 읽어 미리보기 서버의 응답에 똑같이 붙입니다. */
+export function productionHeaders(path) {
+  const config = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+  /** @type {Record<string, string>} */
+  const headers = {};
+  for (const rule of config.headers) {
+    const pattern = new RegExp(`^${rule.source.replace(/\(\.\*\)/g, ".*")}$`);
+    if (!pattern.test(path)) continue;
+    for (const { key, value } of rule.headers) headers[key.toLowerCase()] = value;
+  }
+  return headers;
 }

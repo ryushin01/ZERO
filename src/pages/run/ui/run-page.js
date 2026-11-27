@@ -1,4 +1,8 @@
+import { realmOfAct } from "#entities/battlefield/index.js";
 import { ACT_INFO } from "#entities/map/index.js";
+import { hideStage, playStage, showStage } from "#widgets/battle-stage/index.js";
+
+import { combatStageEvents } from "../model/stage-events.js";
 
 import { battleEffects } from "./battle-fx.js";
 import { battleActions, battleKeydown, battleView } from "./battle-view.js";
@@ -26,6 +30,18 @@ const VIEWS = {
   defeat: { view: endView, title: "패배", surface: "dark" },
 };
 
+/** 3D 연출이 비교할 지난 전투 상태 @type {import("#features/run/index.js").CombatState | null} */
+let lastCombat = null;
+
+/** 전투의 3D 배경: 이 장의 영역(이차원의 균열이면 이차원)으로 켜고, 상태가 바뀐 만큼 연출을 띄웁니다. @param {Ctx} ctx */
+function stageBattle(ctx) {
+  const run = /** @type {NonNullable<Ctx["run"]>} */ (ctx.run);
+  const combat = run.combat;
+  const realm = run.rift ? "rift" : realmOfAct(run.act);
+  if (combat && showStage({ realm, motion: ctx.settings.motion })) playStage(combatStageEvents(lastCombat, combat));
+  lastCombat = combat;
+}
+
 /** @param {Ctx} ctx */
 const phaseOf = (ctx) => VIEWS[/** @type {keyof typeof VIEWS} */ (ctx.run?.phase ?? "map")] ?? VIEWS.map;
 
@@ -52,8 +68,15 @@ export const runPage = {
     ...gearActions,
     ...endActions,
   },
+  // 화면(단계·전투)이 바뀌면 3D 배경을 멈추고 비교할 상태를 비웁니다. 전투면 그린 뒤 다시 켭니다.
+  mount: () => () => {
+    lastCombat = null;
+    hideStage();
+  },
   afterRender: (ctx, main) => {
-    if (ctx.run?.phase === "battle") battleEffects(main);
+    if (ctx.run?.phase !== "battle") return;
+    battleEffects(main);
+    stageBattle(ctx);
   },
   keydown: (ctx, event) => {
     if (ctx.run?.phase === "battle") battleKeydown(ctx, event);
