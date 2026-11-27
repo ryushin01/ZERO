@@ -19,7 +19,9 @@ test.describe("Storybook 스토리", () => {
 
   for (const story of stories) {
     test(`${story.title} / ${story.name}`, async ({ page }) => {
-      await page.goto(`/storybook/iframe.html?id=${story.id}&viewMode=story`);
+      // addon-a11y가 스토리를 그릴 때 스스로 axe를 돌리면 같은 문서에서 두 axe가 겹치므로(“Axe is already running”), 자동 실행을 끕니다.
+      // 기준은 같습니다(이 검사가 위반이면 실패).
+      await page.goto(`/storybook/iframe.html?id=${story.id}&viewMode=story&globals=a11y.manual:!true`);
       const root = page.locator("#storybook-root");
       await expect(root).not.toBeEmpty();
       await page.evaluate(() => document.fonts.ready);
