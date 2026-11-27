@@ -42,7 +42,8 @@ for (const stage of chosen) {
   for (const [script, ...rest] of STAGES[stage]) {
     // 넘겨받은 --옵션은 그 단계의 마지막 명령(Playwright·Lighthouse)에만 붙입니다.
     const passthrough = stage === "e2e" || stage.startsWith("lighthouse") ? extra : [];
-    const command = ["run", script, ...(rest.length || passthrough.length ? ["--", ...rest, ...passthrough] : [])];
+    // pnpm run은 스크립트 이름 뒤의 인수를 그대로 넘깁니다. ("--"를 넣으면 Playwright가 파일 이름으로 읽어 조각 나누기가 안 됨)
+    const command = ["run", script, ...rest, ...passthrough];
     console.log(`\n▶ pnpm ${command.join(" ")}`);
     const started = Date.now();
     const result = spawnSync("pnpm", command, { stdio: "inherit", env: process.env });
