@@ -19,4 +19,6 @@ export const STORAGE_KEYS = {
   records: "zero:records",
   // 운영 백오피스(/backoffice)가 고친 게임 수치. 같은 출처라 게임이 시작할 때 읽어 저장소 파일 위에 덮습니다.
   balance: "zero:balance",
+  // 입장 인트로: "skip"이면 다음 방문부터 인트로 없이 처음 화면으로 들어갑니다.
+  intro: "zero:intro",
 };

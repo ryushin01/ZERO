@@ -12,6 +12,8 @@
 
 ## 화면
 
+![어두운 바위벽 사이로 세로로 빛나는 틈이 열려 있고, 가운데에 STEP INTO THE VOID. 문구와 ENTER, 아래 모서리에 건너뛰기·다음부터 바로 시작·소리 켜기가 놓인 입장 인트로](docs/images/intro.jpg)
+
 | 첫 화면                                                                                                                             | 길잡이 신화 고르기                                                                                                                                               |
 | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ![신화를 그린 옛 그림과 유물 사진이 타원을 따라 도는 가운데 ZERO 제목과 영문 표어, 시작 버튼이 놓인 첫 화면](docs/images/title.jpg) | ![히든 캐릭터 유신과 함께 시작 버튼과 망각 단계 안내 아래 길잡이 신화 셋의 영문 이름과 세력 효과, 처음 들고 갈 무구, 시작 카드가 놓인 화면](docs/images/new.jpg) |
@@ -76,6 +78,8 @@
 | 고친 값 JSON 내보내기·가져오기(검사 뒤 하나라도 틀리면 가져오지 않음), 데모 데이터 초기화                                                         | 계정·권한 관리(데모 관리자 하나)                                                                        |
 
 **편집 → 게임 반영:** 고친 값은 이 브라우저의 저장소 `zero:balance`에 밸런스 패치로 남고, 같은 브라우저로 게임(`/`)을 새로 열면 카드·무구·괴물·전장·보스·오늘의 신화에 덮입니다. **운영 반영**은 「데이터」에서 내보낸 JSON을 [`src/shared/config/balance.json`](src/shared/config/balance.json)에 넣어 PR로 병합하면 배포와 함께 모두에게 적용됩니다(같은 모양의 파일). 숨긴 카드·무구는 보상·도감에서 빠지지만 이미 덱에 든 판은 그대로 이어 합니다. **데이터 초기화**는 「데이터」의 「데모 데이터 초기화」나 브라우저의 사이트 데이터 지우기로 합니다. 인터넷이 끊겨도 백오피스가 내용과 함께 뜹니다(`e2e/backoffice.spec.js`가 바깥 요청을 모두 끊고 입장 → 카드 수정 → 게임 반영을 확인).
+
+입장 인트로는 [Before We Met](https://before-we-met.vercel.app/?lang=en)의 입장 화면(가운데 빛나는 틈, 대문자 문구와 깜빡이는 ENTER, 오른쪽 아래 소리 켜기, 틈으로 1.6배 다가가며 빛에 잠기는 2.4초 전환)의 배치·타이포·색·움직임 값을 참고해 옮겼습니다. 원본의 바위 사진과 음원은 쓰지 않고, 그레이디언트로 그린 틈·canvas 먼지·Web Audio로 만든 낮은 울림, 같은 이름의 무료 글꼴(Cinzel·JetBrains Mono)을 씁니다. 처음 화면 주소로 들어올 때만 보이고, 건너뛰기·「다음부터 바로 시작」(브라우저 저장)·Escape로 지나갈 수 있으며, 동작 줄이기에서는 정지 화면입니다.
 
 디자인은 [Studio Wøy](https://web.archive.org/web/2018/http://www.studiowoy.be/)([CSS Design Awards](https://www.cssdesignawards.com/sites/studio-woy/31257/))의 레이아웃·타이포·색·움직임을 사용 허락을 받아 옮겼습니다(40px 액자 띠, Raleway 큰 제목과 옅은 그림자, 겹친 작품 블록, 덮었다 걷히는 블록 열기, 왼쪽에서 밀려 드는 메뉴). 원본의 사진·글꼴 파일은 쓰지 않고, 같은 이름의 무료 글꼴과 직접 그린 로고(Ø), 게임의 퍼블릭 도메인 그림을 씁니다([출처](#출처)).
 
@@ -148,7 +152,7 @@ e2e/             한 판 흐름, 키보드 조작, 저장, 화면 폭, axe 검�
 src/
 ├─ app/          진입점, 상태 저장소, 해시 라우터, 렌더 루프, 전역 스타일
 ├─ pages/        title, new-run, run(지도·전투·장착·보상·쉼터·사건·결과), duel(2인 듀얼·클래스), codex, guide
-├─ widgets/      site-header, card-detail, deck-view, battle-stage(전장 3D 배경·연출)
+├─ widgets/      site-header, card-detail, deck-view, battle-stage(전장 3D 배경·연출), intro(입장 인트로)
 ├─ features/     run(전투 엔진, 무구 사용, 한 판의 흐름, 사건, 기록, 자동 플레이어)
 ├─ entities/     figure(Ark·전설 확장 데이터), card, armament, bond(탈것·동반자), faction, battlefield, enemy, relic, map
 └─ shared/       DOM 생성·패치, 그림 목록(artwork), 시드 난수, 조사 붙이기, 알림, 대화상자, 밸런스 패치(config/balance.json)
@@ -167,12 +171,14 @@ src/
 
 ## 웹 폰트
 
-| 글꼴        | 쓰는 곳                                   | 굵기            | 저작자                                               | 라이선스                              | 원본                                                                                                         |
-| ----------- | ----------------------------------------- | --------------- | ---------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Neuton      | 영문·숫자 (제목·본문·이름)                | 300·400·700·800 | Brian Zick                                           | SIL OFL 1.1                           | [Google Fonts](https://fonts.google.com/specimen/Neuton) · [Fontsource](https://fontsource.org/fonts/neuton) |
-| 마루 부리   | 한글 (제목·본문·카드·무구·유물·전장 이름) | 300·400·600·700 | NAVER, NAVER 문화재단 · 디자인 AG 타이포그래피연구소 | 네이버 나눔글꼴 라이선스(SIL OFL 1.1) | [네이버 한글한글 아름답게](https://hangeul.naver.com/font) · [눈누](https://noonnu.cc/font_page/487)         |
-| Raleway     | 백오피스 영문 큰 제목                     | 700             | Matt McInerney, Pablo Impallari, Rodrigo Fuenzalida  | SIL OFL 1.1                           | [Fontsource](https://fontsource.org/fonts/raleway)                                                           |
-| Nunito Sans | 백오피스 영문·숫자 본문                   | 300·400·700     | Vernon Adams, Jacques Le Bailly, Manvel Shmavonyan   | SIL OFL 1.1                           | [Fontsource](https://fontsource.org/fonts/nunito-sans)                                                       |
+| 글꼴           | 쓰는 곳                                   | 굵기            | 저작자                                               | 라이선스                              | 원본                                                                                                         |
+| -------------- | ----------------------------------------- | --------------- | ---------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Neuton         | 영문·숫자 (제목·본문·이름)                | 300·400·700·800 | Brian Zick                                           | SIL OFL 1.1                           | [Google Fonts](https://fonts.google.com/specimen/Neuton) · [Fontsource](https://fontsource.org/fonts/neuton) |
+| 마루 부리      | 한글 (제목·본문·카드·무구·유물·전장 이름) | 300·400·600·700 | NAVER, NAVER 문화재단 · 디자인 AG 타이포그래피연구소 | 네이버 나눔글꼴 라이선스(SIL OFL 1.1) | [네이버 한글한글 아름답게](https://hangeul.naver.com/font) · [눈누](https://noonnu.cc/font_page/487)         |
+| Raleway        | 백오피스 영문 큰 제목                     | 700             | Matt McInerney, Pablo Impallari, Rodrigo Fuenzalida  | SIL OFL 1.1                           | [Fontsource](https://fontsource.org/fonts/raleway)                                                           |
+| Nunito Sans    | 백오피스 영문·숫자 본문                   | 300·400·700     | Vernon Adams, Jacques Le Bailly, Manvel Shmavonyan   | SIL OFL 1.1                           | [Fontsource](https://fontsource.org/fonts/nunito-sans)                                                       |
+| Cinzel         | 입장 인트로 문구                          | 500             | Natanael Gama                                        | SIL OFL 1.1                           | [Fontsource](https://fontsource.org/fonts/cinzel)                                                            |
+| JetBrains Mono | 입장 인트로 ENTER·소리·건너뛰기           | 400·500         | JetBrains, Philipp Nurullin, Konstantin Bulenkov     | SIL OFL 1.1                           | [Fontsource](https://fontsource.org/fonts/jetbrains-mono)                                                    |
 
 모든 글꼴을 저장소(또는 Fontsource 패키지)에서 같은 사이트로 제공합니다(외부 글꼴 CDN 없음). 백오피스의 한글은 운영체제의 고딕 글꼴(Apple SD Gothic Neo, 맑은 고딕 등)로 이어 씁니다. 마루 부리는 화면에 쓰는 글자만 담은 작은 파일을 먼저 받고, 나머지 글자는 글자 묶음별 조각으로 나눠 그 글자를 쓸 때만 받습니다. OFL 예약 이름 때문에 줄인 파일의 글꼴 이름은 `ZeroSerif`입니다([개발 가이드](docs/development.md#글꼴)). 라이선스 전문은 `scripts/fonts/maruburi/OFL.txt`에 있습니다.
 
