@@ -52,7 +52,7 @@ pnpm dev   # http://localhost:5173
 | `pnpm lhci` / `pnpm lhci:mobile`    | 데스크톱 / 휴대폰(느린 4G·CPU 4배) Lighthouse 기준                                      |
 
 - CI(`.github/workflows/ci.yml`, PR·main 푸시, Ark 동기화에서도 호출)는 `pnpm check`의 단계를 부릅니다: 정적 검사(`static`, 커버리지 표를 실행 요약에 씀)와 빌드(`build`, 한 번)를 함께 돌리고, 그 빌드로 E2E 2조각(`e2e --shard`)과 Lighthouse 데스크톱·휴대폰을 함께 돌립니다. 문서만 바뀐 PR은 정적 검사만 돌립니다. 실패할 때만 리포트·차이 이미지를 7일 보관으로 올립니다.
-- 시각 회귀(`e2e/visual.spec.js`, `e2e/storybook.spec.js`)는 Linux에서만 비교합니다. 기준 이미지는 `pnpm test:visual:update` 또는 CI가 실패할 때 올린 `test-results/*-actual.png`로 만듭니다.
+- 시각 회귀(`e2e/visual.spec.js`, `e2e/storybook.spec.js`)는 Linux에서만 비교합니다. 기준 이미지는 `pnpm test:visual:update` 또는 CI를 「시각 회귀 기준 이미지 다시 만들기」(`gh workflow run ci.yml --ref <브랜치> -f update_snapshots=true`)로 돌린 결과물 `visual-snapshots-*`로 만듭니다.
 - 백오피스 E2E: `e2e/backoffice.spec.js`가 오프라인으로 데모 입장 → 카드 수정 → 게임 반영, 숨김·초기화, 오류 초점, 메뉴 모달, 화면별 제목·axe, CSP를 봅니다.
 - 오프라인 검사: `e2e/offline.spec.js`가 localhost 밖 요청을 모두 막은 채 게임 모든 주소·도감 모든 탭·카드 상세·한 판과 듀얼 끝까지·백오피스 모든 화면이 내용과 함께 뜨고 axe 통과·바깥 요청 0건인지 봅니다. 배포본은 `E2E_BASE_URL=<주소>`, 포트는 `E2E_PORT`. 실행 중 Ark·Commons 등 바깥 API를 부르지 않습니다(자료는 `sync:ark`·`illustrations`로 미리 받아 커밋).
 - 커밋 훅(husky 등)은 없으므로 PR 전에 위 검사를 직접 돌립니다. CI·배포·동기화 상태는 명령 결과(`gh pr checks`, `gh run list`, 주소 200 확인)로 확인한 뒤에만 말합니다.

@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 /**
  * 시각 회귀: 게임·백오피스 주요 화면(데스크톱·휴대폰)을 기준 이미지와 비교합니다.
  * - 기준 이미지는 Linux(CI와 같은 Playwright Docker 이미지)에서 만듭니다. 글자 그리기가 운영체제마다 달라 다른 OS에서는 건너뜁니다.
- *   다시 만들기: `pnpm test:visual:update` (Docker 필요) 또는 CI의 「시각 기준 이미지 다시 만들기」 실행 결과물
+ *   다시 만들기: `pnpm test:visual:update` (Docker 필요) 또는 CI를 「시각 회귀 기준 이미지 다시 만들기」로 실행한 결과물(visual-snapshots-*)
  * - 날짜는 고정하고(오늘의 신화), Math.random은 시드로 고정합니다. 애니메이션은 멈추고, 3D 캔버스·먼지 같은 장식은 가립니다.
  */
 test.skip(

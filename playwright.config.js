@@ -9,9 +9,10 @@ export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
-  // CI에서는 시각 기준 이미지를 새로 쓰지 않습니다(없으면 실패하고, 찍은 이미지는 test-results에 남아 결과물로 올라감).
-  updateSnapshots: process.env.CI ? "none" : "missing",
+  retries: process.env.CI && !process.env.UPDATE_SNAPSHOTS ? 1 : 0,
+  // CI에서는 시각 기준 이미지를 새로 쓰지 않습니다(없거나 다르면 실패). UPDATE_SNAPSHOTS=1이면 모두 다시 씁니다
+  // (CI의 workflow_dispatch 「시각 회귀 기준 이미지 다시 만들기」).
+  updateSnapshots: process.env.UPDATE_SNAPSHOTS ? "all" : process.env.CI ? "none" : "missing",
   // CI: 줄마다 알림(github)과, 실패하면 올릴 HTML 리포트(playwright-report)
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   // 화면 전환 효과가 끝나기 전에 명도 대비를 재지 않도록 동작 줄이기 환경에서 검사합니다.

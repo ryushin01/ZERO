@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 시각 회귀 기준 이미지(e2e/*-snapshots)를 CI와 같은 Linux(Playwright 공식 Docker 이미지, amd64)에서 다시 만듭니다.
 # 필요: Docker(colima 등). 저장소 파일(git이 아는 파일)만 컨테이너에 복사하고, 만든 기준 이미지만 되돌려 받습니다.
-# 다르게 나오면 CI가 실패한 E2E 결과물(e2e-report-*)의 test-results/*-actual.png를 기준 이미지로 씁니다.
+# CI와 다르게 나오면 GitHub Actions의 CI를 「시각 회귀 기준 이미지 다시 만들기」로 실행해 결과물(visual-snapshots-*)을 씁니다.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
