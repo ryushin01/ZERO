@@ -1,5 +1,11 @@
 import { ARMAMENT_SLOTS, ARMAMENTS, hasArmament, HIDDEN_ARMAMENTS } from "#entities/armament/index.js";
-import { BATTLEFIELDS, battlefieldsOf, getBattlefield, hasBattlefield } from "#entities/battlefield/index.js";
+import {
+  BATTLEFIELDS,
+  battlefieldsOf,
+  getBattlefield,
+  hasBattlefield,
+  isFieldEnabled,
+} from "#entities/battlefield/index.js";
 import { partnerOf } from "#entities/bond/index.js";
 import { FIGURE_CARDS, getCard, hasCard } from "#entities/card/index.js";
 import { ENCOUNTERS, getEnemy, hasEnemy } from "#entities/enemy/index.js";
@@ -124,14 +130,15 @@ export function createRun({ seed, guide, daily = null, hidden = false, oblivion 
 
 /**
  * 한 판이 지날 전장: 장마다 그 영역의 전장 하나. 시드로 정하므로 같은 시드(오늘의 신화)는 같은 전장입니다.
- * @param {number} seed @returns {Record<1 | 2 | 3, string>}
+ * pick은 영역의 후보 전장을 줍니다(백오피스가 아직 반영하지 않은 설정으로 미리 볼 때 바꿔 넣음).
+ * @param {number} seed @param {typeof battlefieldsOf} [pick] @returns {Record<1 | 2 | 3, string>}
  */
-export function fieldsFor(seed) {
+export function fieldsFor(seed, pick = battlefieldsOf) {
   const rng = createRng(seed ^ 0x2545f491);
   return {
-    1: rng.pick(battlefieldsOf("sanctuary")).id,
-    2: rng.pick(battlefieldsOf("divine")).id,
-    3: rng.pick(battlefieldsOf("outer")).id,
+    1: rng.pick(pick("sanctuary")).id,
+    2: rng.pick(pick("divine")).id,
+    3: rng.pick(pick("outer")).id,
   };
 }
 
@@ -212,10 +219,11 @@ export const currentField = (run) => getBattlefield((run.fields ?? fieldsFor(run
 /**
  * 장의 보스 무리. 후보 가운데 판의 시드로 고르므로 같은 시드(오늘의 신화)는 같은 보스를 만나고,
  * 판의 난수(run.rng)를 쓰지 않아 다른 선택이 보스를 바꾸지 않습니다.
- * @param {number} seed @param {1 | 2 | 3} act @returns {string[]}
+ * candidates는 보스 후보 무리(백오피스가 아직 반영하지 않은 설정으로 미리 볼 때 바꿔 넣음).
+ * @param {number} seed @param {1 | 2 | 3} act @param {string[][]} [candidates] @returns {string[]}
  */
-export function bossFor(seed, act) {
-  return createRng(seed ^ (act * 0x27d4eb2d) ^ 0x165667b1).pick(ENCOUNTERS[act].boss);
+export function bossFor(seed, act, candidates = ENCOUNTERS[act].boss) {
+  return createRng(seed ^ (act * 0x27d4eb2d) ^ 0x165667b1).pick(candidates);
 }
 
 /**
@@ -291,7 +299,9 @@ export function enterNode(prev, nodeId) {
     case "rift": {
       // 이차원의 균열: 다른 영역의 전장 하나가 그림자처럼 겹치고, 정예와 싸웁니다.
       const here = currentField(run);
-      const other = roll(run, (rng) => rng.pick(BATTLEFIELDS.filter((b) => b.realm !== here.realm)));
+      const elsewhere = BATTLEFIELDS.filter((b) => b.realm !== here.realm);
+      const usable = elsewhere.filter((b) => isFieldEnabled(b.id));
+      const other = roll(run, (rng) => rng.pick(usable.length ? usable : elsewhere));
       run.rift = { field: other.id };
       beginBattle(run, chooseEncounter(run, "elite"), "elite", fieldInfo(other, `이차원 · ${other.name}의 그림자`));
       break;

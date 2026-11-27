@@ -6,7 +6,7 @@
 
 세계 신화 도서관 [Ark](https://github.com/ryushin01/Ark)의 신과 영웅, 아더 왕·아킬레우스·손오공 같은 전설의 영웅, 메두사·케르베로스 같은 신화 속 괴물까지 <!--count:figures-->475<!--/count-->명을 카드로 모으고, 엑스칼리버·묠니르·글레이프니르 같은 신화 무구 <!--count:armaments-->143<!--/count-->점을 휘둘러 기록을 지우려는 괴물과 태초의 공허 ‘영(零)’에 맞서는 웹 덱빌딩 게임입니다.
 
-**[바로 플레이하기](https://zero-ryushin01.vercel.app/)** · [Storybook](https://zero-ryushin01.vercel.app/storybook/index.html) · 설치 없이 브라우저에서 키보드나 마우스, 터치로 플레이합니다.
+**[바로 플레이하기](https://zero-ryushin01.vercel.app/)** · [운영 백오피스 데모](https://zero-ryushin01.vercel.app/backoffice/) · [Storybook](https://zero-ryushin01.vercel.app/storybook/index.html) · 설치 없이 브라우저에서 키보드나 마우스, 터치로 플레이합니다.
 
 > **프로젝트 상태:** 프레임워크 없이 순수 자바스크립트로 만든 **포트폴리오 프로젝트**입니다. 신·영웅·몬스터와 신화 계열, 유물, 탈것·동반자 짝은 Ark의 기록을 그대로 가져오고 매일 자동으로 맞춥니다([Ark 동기화](docs/development.md#ark-데이터-동기화)). Ark에 아직 없던 전설의 영웅은 위키백과로 확인해 ZERO가 먼저 더한 뒤 Ark로 옮겼습니다. 카드·괴물·전장·무구 그림은 그 신화를 그린 옛 회화·판화·삽화를 Wikimedia Commons의 퍼블릭 도메인·CC 자료에서 골라 썼고, 출처는 [README의 출처](#출처)에 모았습니다. 진행 상황은 브라우저에만 저장합니다.
 
@@ -52,6 +52,31 @@
 | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ![도레의 하르피이아, 구니요시의 갓파 등 괴물 그림과 행동, 천적이 적힌 목록](docs/images/enemies.jpg) | <img src="docs/images/mobile-title.jpg" alt="모바일 첫 화면의 신 그림 고리와 ZERO 제목" width="200"> <img src="docs/images/mobile-battle.jpg" alt="모바일 전투 화면의 괴물과 무구 버튼" width="200"> |
 
+## 운영 백오피스
+
+카드·무구 수치와 출시, 덱 밸런스 지표, 오늘의 신화 일정, 전장·괴물·보스 설정, 2인 듀얼 현황을 보는 운영 화면입니다. 같은 배포의 `/backoffice/`에 있고, 게임과 따로 빌드해 게임은 백오피스 코드를 받지 않습니다.
+
+**[백오피스 데모 열기](https://zero-ryushin01.vercel.app/backoffice/)** → 첫 화면의 **「관리자로 둘러보기」**를 누르면 데모 관리자로 들어갑니다(로그인·계정 없음). 오른쪽 띠의 메뉴 단추(또는 휴대폰 오른쪽 위)로 화면을 옮깁니다.
+
+| 대시보드                                                                                                                                       | 카드 편집                                                                                                                                        |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ![액자처럼 둘린 회색 판 위에 Works 제목과, 신 그림 여섯 장 앞에 겹쳐 놓인 Cards 설명 상자와 무구 143점 블록](docs/images/backoffice-works.jpg) | ![오딘 그림 옆에 비용·희귀도·출시와 효과 줄 편집 칸이 있고, 잘못 적은 수치 칸에 오류 문구가 이어진 편집 화면](docs/images/backoffice-editor.jpg) |
+
+| 카드 목록                                                                                                                         | 메뉴                                                                                                             |
+| --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| ![이름·희귀도·속성·계열·상태로 거르는 칸 아래 카드 그림, 계열, 비용, 효과, 출시 단추가 놓인 표](docs/images/backoffice-cards.jpg) | ![Dashboard, Cards, Armaments 등 어두운 막대 여덟 개가 액자 안 가운데 쌓인 메뉴](docs/images/backoffice-nav.jpg) |
+
+| 되는 것                                                                                                                                           | 안 되는 것                                                                                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| 카드 <!--count:figures-->475<!--/count-->장·무구 <!--count:armaments-->143<!--/count-->점 찾기·거르기, 비용·희귀도·효과·쉬는 턴 고치기, 출시·숨김 | 다른 사람·다른 기기에 바로 반영(서버·DB가 없음. 모두에게 반영하려면 아래 「운영 반영」)                 |
+| 카드별 선택률·승률(데모 시드), 오늘의 신화 2주 일정 미리 보기와 날짜 시드 고정                                                                    | 실제 플레이어 통계(게임이 기록을 브라우저에만 두고 고른 카드를 남기지 않아 지표는 데모 시드)            |
+| 전장 효과 수치·판에 나옴, 괴물 체력, 장마다 보스 후보                                                                                             | 다른 기기에서 하는 2인 듀얼 보기(듀얼은 한 기기 핫시트라, 이 브라우저의 진행 중인 듀얼만 실시간으로 봄) |
+| 고친 값 JSON 내보내기·가져오기(검사 뒤 하나라도 틀리면 가져오지 않음), 데모 데이터 초기화                                                         | 계정·권한 관리(데모 관리자 하나)                                                                        |
+
+**편집 → 게임 반영:** 고친 값은 이 브라우저의 저장소 `zero:balance`에 밸런스 패치로 남고, 같은 브라우저로 게임(`/`)을 새로 열면 카드·무구·괴물·전장·보스·오늘의 신화에 덮입니다. **운영 반영**은 「데이터」에서 내보낸 JSON을 [`src/shared/config/balance.json`](src/shared/config/balance.json)에 넣어 PR로 병합하면 배포와 함께 모두에게 적용됩니다(같은 모양의 파일). 숨긴 카드·무구는 보상·도감에서 빠지지만 이미 덱에 든 판은 그대로 이어 합니다. **데이터 초기화**는 「데이터」의 「데모 데이터 초기화」나 브라우저의 사이트 데이터 지우기로 합니다. 인터넷이 끊겨도 백오피스가 내용과 함께 뜹니다(`e2e/backoffice.spec.js`가 바깥 요청을 모두 끊고 입장 → 카드 수정 → 게임 반영을 확인).
+
+디자인은 [Studio Wøy](https://web.archive.org/web/2018/http://www.studiowoy.be/)([CSS Design Awards](https://www.cssdesignawards.com/sites/studio-woy/31257/))의 레이아웃·타이포·색·움직임을 사용 허락을 받아 옮겼습니다(40px 액자 띠, Raleway 큰 제목과 옅은 그림자, 겹친 작품 블록, 덮었다 걷히는 블록 열기, 왼쪽에서 밀려 드는 메뉴). 원본의 사진·글꼴 파일은 쓰지 않고, 같은 이름의 무료 글꼴과 직접 그린 로고(Ø), 게임의 퍼블릭 도메인 그림을 씁니다([출처](#출처)).
+
 ## 주요 기능
 
 | 구분       | 내용                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -94,28 +119,29 @@ Node.js 26(`.nvmrc`)과 pnpm 12가 필요합니다.
 ```bash
 corepack enable pnpm
 pnpm install
-pnpm dev        # http://localhost:5173
+pnpm dev        # http://localhost:5173 (백오피스는 http://localhost:5173/backoffice/)
 ```
 
 `.env` 없이 바로 실행됩니다(`.env.example`의 `VITE_SENTRY_DSN`은 오류 수집용 선택 값). 신·무구 자료, 그림, 글꼴은 모두 저장소에 들어 있고 Ark는 `pnpm sync:ark` 때만 읽으므로, 인터넷이 끊겨도 `pnpm dev`나 `pnpm build && pnpm preview`로 모든 화면을 그대로 볼 수 있습니다. 바깥 주소는 도움말·출처의 링크뿐입니다. `e2e/offline.spec.js`가 localhost 밖 요청을 모두 끊은 채 처음 화면·도감·카드 상세·도움말·한 판을 열어 내용과 axe를 확인하고, 바깥 요청이 하나도 없는지 봅니다.
 
-| 명령                                         | 설명                                                                           |
-| -------------------------------------------- | ------------------------------------------------------------------------------ |
-| `pnpm build` / `pnpm preview`                | 앱과 Storybook(`/storybook/`) 빌드 / 빌드 결과 실행 (`http://localhost:4173`)  |
-| `pnpm lint` / `pnpm lint:fsd` / `pnpm check` | ESLint / FSD 구조 / 타입 검사                                                  |
-| `pnpm test`                                  | 규칙·전투·화면 단위 테스트와 자동 플레이 100판 난이도 검사                     |
-| `pnpm test:e2e`                              | 프로덕션 빌드의 실제 화면과 axe 검사 (먼저 `build` 필요)                       |
-| `pnpm size` / `pnpm lhci`                    | 번들 크기 예산 / Lighthouse 점수 기준 검사 (먼저 `build` 필요)                 |
-| `pnpm fonts`                                 | 한글 웹 폰트 다시 만들기 (화면 글자를 바꾼 뒤, fontTools 필요)                 |
-| `pnpm storybook`                             | Storybook 개발 서버 (`http://localhost:6006`)                                  |
-| `pnpm sync:ark`                              | 옆 폴더의 Ark에서 신·계열·유물·짝·계보·작품과 그림 후보를 가져오기 (매일 자동) |
-| `pnpm illustrations`                         | 고른 그림을 Commons에서 받아 WebP로 줄이고 초점 찾기·출처 목록 다시 만들기     |
-| `pnpm screenshots`                           | README 화면 다시 찍기 (`build` 뒤 `preview`를 띄운 다음 `BASE_URL` 지정)       |
+| 명령                                         | 설명                                                                                                 |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `pnpm build` / `pnpm preview`                | 앱·백오피스(`/backoffice/`)·Storybook(`/storybook/`) 빌드 / 빌드 결과 실행 (`http://localhost:4173`) |
+| `pnpm lint` / `pnpm lint:fsd` / `pnpm check` | ESLint / FSD 구조 / 타입 검사                                                                        |
+| `pnpm test`                                  | 규칙·전투·화면 단위 테스트와 자동 플레이 100판 난이도 검사                                           |
+| `pnpm test:e2e`                              | 프로덕션 빌드의 실제 화면과 axe 검사 (먼저 `build` 필요)                                             |
+| `pnpm size` / `pnpm lhci`                    | 번들 크기 예산 / Lighthouse 점수 기준 검사 (먼저 `build` 필요)                                       |
+| `pnpm fonts`                                 | 한글 웹 폰트 다시 만들기 (화면 글자를 바꾼 뒤, fontTools 필요)                                       |
+| `pnpm storybook`                             | Storybook 개발 서버 (`http://localhost:6006`)                                                        |
+| `pnpm sync:ark`                              | 옆 폴더의 Ark에서 신·계열·유물·짝·계보·작품과 그림 후보를 가져오기 (매일 자동)                       |
+| `pnpm illustrations`                         | 고른 그림을 Commons에서 받아 WebP로 줄이고 초점 찾기·출처 목록 다시 만들기                           |
+| `pnpm screenshots`                           | README 화면 다시 찍기 (`build` 뒤 `preview`를 띄운 다음 `BASE_URL` 지정)                             |
 
 ## 프로젝트 구조
 
 ```
 scripts/         Ark 데이터 동기화, Ark에 없는 전설 확장 데이터 만들기(legends)
+backoffice/      운영 백오피스(/backoffice/, 따로 빌드). src/ 아래 app·pages·widgets·features·entities·shared(FSD)
 e2e/             한 판 흐름, 키보드 조작, 저장, 화면 폭, axe 검사
 src/
 ├─ app/          진입점, 상태 저장소, 해시 라우터, 렌더 루프, 전역 스타일
@@ -123,7 +149,7 @@ src/
 ├─ widgets/      site-header, card-detail, deck-view, battle-stage(전장 3D 배경·연출)
 ├─ features/     run(전투 엔진, 무구 사용, 한 판의 흐름, 사건, 기록, 자동 플레이어)
 ├─ entities/     figure(Ark·전설 확장 데이터), card, armament, bond(탈것·동반자), faction, battlefield, enemy, relic, map
-└─ shared/       DOM 생성·패치, 그림 목록(artwork), 시드 난수, 조사 붙이기, 알림, 대화상자
+└─ shared/       DOM 생성·패치, 그림 목록(artwork), 시드 난수, 조사 붙이기, 알림, 대화상자, 밸런스 패치(config/balance.json)
 ```
 
 ## 문서
@@ -139,22 +165,26 @@ src/
 
 ## 웹 폰트
 
-| 글꼴      | 쓰는 곳                                   | 굵기            | 저작자                                               | 라이선스                              | 원본                                                                                                         |
-| --------- | ----------------------------------------- | --------------- | ---------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Neuton    | 영문·숫자 (제목·본문·이름)                | 300·400·700·800 | Brian Zick                                           | SIL OFL 1.1                           | [Google Fonts](https://fonts.google.com/specimen/Neuton) · [Fontsource](https://fontsource.org/fonts/neuton) |
-| 마루 부리 | 한글 (제목·본문·카드·무구·유물·전장 이름) | 300·400·600·700 | NAVER, NAVER 문화재단 · 디자인 AG 타이포그래피연구소 | 네이버 나눔글꼴 라이선스(SIL OFL 1.1) | [네이버 한글한글 아름답게](https://hangeul.naver.com/font) · [눈누](https://noonnu.cc/font_page/487)         |
+| 글꼴        | 쓰는 곳                                   | 굵기            | 저작자                                               | 라이선스                              | 원본                                                                                                         |
+| ----------- | ----------------------------------------- | --------------- | ---------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Neuton      | 영문·숫자 (제목·본문·이름)                | 300·400·700·800 | Brian Zick                                           | SIL OFL 1.1                           | [Google Fonts](https://fonts.google.com/specimen/Neuton) · [Fontsource](https://fontsource.org/fonts/neuton) |
+| 마루 부리   | 한글 (제목·본문·카드·무구·유물·전장 이름) | 300·400·600·700 | NAVER, NAVER 문화재단 · 디자인 AG 타이포그래피연구소 | 네이버 나눔글꼴 라이선스(SIL OFL 1.1) | [네이버 한글한글 아름답게](https://hangeul.naver.com/font) · [눈누](https://noonnu.cc/font_page/487)         |
+| Raleway     | 백오피스 영문 큰 제목                     | 700             | Matt McInerney, Pablo Impallari, Rodrigo Fuenzalida  | SIL OFL 1.1                           | [Fontsource](https://fontsource.org/fonts/raleway)                                                           |
+| Nunito Sans | 백오피스 영문·숫자 본문                   | 300·400·700     | Vernon Adams, Jacques Le Bailly, Manvel Shmavonyan   | SIL OFL 1.1                           | [Fontsource](https://fontsource.org/fonts/nunito-sans)                                                       |
 
-두 글꼴 모두 저장소에 넣어 같은 사이트에서 제공합니다(외부 글꼴 CDN 없음). 마루 부리는 화면에 쓰는 글자만 담은 작은 파일을 먼저 받고, 나머지 글자는 글자 묶음별 조각으로 나눠 그 글자를 쓸 때만 받습니다. OFL 예약 이름 때문에 줄인 파일의 글꼴 이름은 `ZeroSerif`입니다([개발 가이드](docs/development.md#글꼴)). 라이선스 전문은 `scripts/fonts/maruburi/OFL.txt`에 있습니다.
+모든 글꼴을 저장소(또는 Fontsource 패키지)에서 같은 사이트로 제공합니다(외부 글꼴 CDN 없음). 백오피스의 한글은 운영체제의 고딕 글꼴(Apple SD Gothic Neo, 맑은 고딕 등)로 이어 씁니다. 마루 부리는 화면에 쓰는 글자만 담은 작은 파일을 먼저 받고, 나머지 글자는 글자 묶음별 조각으로 나눠 그 글자를 쓸 때만 받습니다. OFL 예약 이름 때문에 줄인 파일의 글꼴 이름은 `ZeroSerif`입니다([개발 가이드](docs/development.md#글꼴)). 라이선스 전문은 `scripts/fonts/maruburi/OFL.txt`에 있습니다.
 
 ## 출처
 
 화면에는 출처를 적지 않고 여기에 모읍니다. 그림마다의 저작자·사용 허락·원본은 [출처 전체 목록](docs/credits.md)에 있습니다.
 
-| 자료                                                                   | 저작자                                                   | 사용 허락                           | 원본                                             |
-| ---------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------- | ------------------------------------------------ |
-| Ark 소장 그림 <!--count:arkArt-->475<!--/count-->점 (카드 상세)        | 작품마다 다름                                            | 퍼블릭 도메인, CC0, CC BY, CC BY-SA | Wikimedia Commons ([전체 목록](docs/credits.md)) |
-| 무구·전장 소개의 고증                                                  | 위키백과, 나무위키                                       | 참고만 하고 글은 새로 씀            | [전체 목록](docs/credits.md)                     |
-| 무구 <!--count:forgedArmaments-->104<!--/count-->점의 이야기·대가·출전 | 직접 만든 자료 ([Ark](https://ark-ryushin01.vercel.app)) | —                                   | [전체 목록](docs/credits.md)                     |
-| 신·영웅·신화 계열 소개                                                 | 직접 만든 자료 ([Ark](https://ark-ryushin01.vercel.app)) | —                                   | —                                                |
-| 카드·괴물·전장·무구 그림 <!--count:illustrations-->674<!--/count-->점  | 작품마다 다름 (폰 로센, 빙에, 라비 바르마, 요시토시 등)  | 퍼블릭 도메인, CC0, CC BY, CC BY-SA | Wikimedia Commons ([전체 목록](docs/credits.md)) |
-| 히든 카드 유신의 그림                                                  | 원작자                                                   | 허락을 받아 실음                    | —                                                |
+| 자료                                                                   | 저작자                                                   | 사용 허락                             | 원본                                                                         |
+| ---------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------- |
+| Ark 소장 그림 <!--count:arkArt-->475<!--/count-->점 (카드 상세)        | 작품마다 다름                                            | 퍼블릭 도메인, CC0, CC BY, CC BY-SA   | Wikimedia Commons ([전체 목록](docs/credits.md))                             |
+| 무구·전장 소개의 고증                                                  | 위키백과, 나무위키                                       | 참고만 하고 글은 새로 씀              | [전체 목록](docs/credits.md)                                                 |
+| 무구 <!--count:forgedArmaments-->104<!--/count-->점의 이야기·대가·출전 | 직접 만든 자료 ([Ark](https://ark-ryushin01.vercel.app)) | —                                     | [전체 목록](docs/credits.md)                                                 |
+| 신·영웅·신화 계열 소개                                                 | 직접 만든 자료 ([Ark](https://ark-ryushin01.vercel.app)) | —                                     | —                                                                            |
+| 카드·괴물·전장·무구 그림 <!--count:illustrations-->674<!--/count-->점  | 작품마다 다름 (폰 로센, 빙에, 라비 바르마, 요시토시 등)  | 퍼블릭 도메인, CC0, CC BY, CC BY-SA   | Wikimedia Commons ([전체 목록](docs/credits.md))                             |
+| 히든 카드 유신의 그림                                                  | 원작자                                                   | 허락을 받아 실음                      | —                                                                            |
+| 백오피스 디자인(레이아웃·타이포·색·움직임)                             | Studio Wøy (Antony Paquay 제작)                          | 사용 허락을 받아 옮김(자료 복사 없음) | [CSS Design Awards](https://www.cssdesignawards.com/sites/studio-woy/31257/) |
+| 백오피스 로고(Ø)·파비콘·블록 그림                                      | 직접 만든 그림                                           | —                                     | —                                                                            |

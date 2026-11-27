@@ -22,3 +22,12 @@ axe 검사를 통과해도 KWCAG를 모두 지킨 것은 아니므로, 항목마
 | 7.3.1 오류 정정               | 진행 중인 판이 있으면 새 판을 시작하기 전에 알리고, 기록 지우기는 확인을 받습니다. 에너지가 모자란 카드를 누르면 이유를 알립니다.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | 5.4.1 전투 효과               | 떠오르는 숫자는 `aria-hidden` 장식이고, 같은 내용을 전투 기록과 `role="status"` 알림으로 전합니다.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | 8.2.1 웹 애플리케이션 접근성  | 네이티브 `<dialog>`, 고르기 버튼에 `aria-pressed`, 낼 수 없는 카드에 `aria-disabled`, 전투 결과는 `role="status"`로 알립니다. 알림 영역은 `index.html`에 처음부터 두고 내용만 바꾸며(`role="status"`와 겹치는 `aria-live`는 쓰지 않음), 같은 말을 두 영역에서 읽지 않게 대상 고르기 안내 줄은 보이는 안내만 맡습니다. 도감 구분은 `tablist`·`tab`(`aria-selected`, `aria-controls`)·`tabpanel`(`aria-labelledby`, `tabindex="0"`, 고르지 않은 패널은 `hidden`). 듀얼의 클래스 선택 상자는 `appearance: none`과 직접 그린 화살표(`aria-hidden`, `pointer-events: none`)로 화살표와 오른쪽 끝 사이를 글자와 왼쪽 끝 사이와 같게 둡니다. |
+
+## 운영 백오피스
+
+`/backoffice/`도 같은 기준(WCAG 2.2·KWCAG 2.2)을 따르고 `e2e/backoffice.spec.js`가 화면마다 axe로 검사합니다. Lighthouse 접근성은 100점입니다(검색 엔진에 내보이지 않는 `noindex` 화면이라 SEO 점수는 기준에서 뺌).
+
+- 본문 바로가기, 화면마다 다른 `<title>`과 `h1`(화면이 바뀌면 `h1`로 초점), 영문 큰 제목은 `aria-hidden` 장식이고 한국어 제목을 읽습니다.
+- 입력 칸마다 레이블, 오류는 `aria-invalid`·`aria-describedby`로 잇고 첫 오류 칸으로 초점을 옮깁니다. 가져오기 오류 목록은 `role="alert"`로 알리고 그 목록으로 초점을 옮깁니다.
+- 메뉴와 초기화 확인은 네이티브 모달 `<dialog>`(초점 가둠, Escape로 닫기, 닫히면 연 단추로 초점 복귀). 저장·초기화 안내는 늘 그려 둔 `role="status"` 줄에 씁니다.
+- 레퍼런스의 옅은 회색 글자(약 3.5:1)는 같은 회색 계열 `#575757`(5.4:1)로 진하게 했습니다. 단추·켜고 끄기는 44px, 넓은 표는 키보드로 밀 수 있는 영역(`tabindex="0"`, `role="region"`)입니다. 동작 줄이기에서는 블록 열기·메뉴 움직임을 끕니다.

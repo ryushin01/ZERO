@@ -17,9 +17,10 @@
       "#widgets/*": ["./src/widgets/*"],
       "#features/*": ["./src/features/*"],
       "#entities/*": ["./src/entities/*"],
-      "#shared/*": ["./src/shared/*"]
+      "#shared/*": ["./src/shared/*"],
+      "#bo/*": ["./backoffice/src/*"]
     }
   },
-  "include": ["src/**/*.js"],
-  "exclude": ["src/**/*.test.js", "src/**/*.stories.js"]
+  "include": ["src/**/*.js", "backoffice/src/**/*.js"],
+  "exclude": ["src/**/*.test.js", "src/**/*.stories.js", "backoffice/src/**/*.test.js"]
 }

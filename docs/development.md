@@ -48,6 +48,17 @@
 - 기록 파일: `recordsFile`이 기록과 설정을 `{ kind: "zero-records", version: 1, savedAt, records, settings }`로 묶고(진행 중인 판은 빼고), `readRecordsFile`이 이 형식만 읽어 `normalizeRecords`로 맞춥니다. 도움말의 ‘설정’이 파일로 내려받고(`Blob` + `a[download]`), 보이지 않는 파일 입력을 버튼으로 열어 불러옵니다.
 - 웹 앱 설치: `public/manifest.webmanifest`. iOS에서는 홈 화면 앱이 Safari와 저장소를 따로 쓰므로 설치하면 기록이 비어 보입니다. 도움말의 ‘설정’이 설치 전에 판을 끝내고 기록 파일로 옮기라고 안내합니다(기록 파일에는 진행 중인 판이 들지 않음).
 
+## 운영 백오피스
+
+`backoffice/`는 같은 배포의 `/backoffice/`에 놓이는 운영 화면입니다. 게임과 같은 방식(`h()`·morph·`data-action` 위임·해시 주소·네이티브 `<dialog>`)으로 만들고, 게임의 엔티티(카드·무구·괴물·전장)와 판 함수(오늘의 신화 시드·길잡이 후보·전장·보스)를 읽기만 합니다.
+
+- **구조:** `backoffice/src`가 따로 FSD 뿌리(app·pages·widgets·features·entities·shared)이고 별칭은 `#bo/*`입니다. `pnpm lint:fsd`가 `src`와 함께 검사합니다. 게임 듀얼 화면의 모델은 `backoffice/src/shared/game`에서만 가져옵니다(화면·CSS·전장 3D 묶음을 끌어오지 않으려고).
+- **빌드:** `backoffice/vite.config.js`로 따로 빌드해 `dist/backoffice`에 둡니다(`pnpm build`가 게임 다음에 부름). 한 번에 빌드하면 둘이 함께 쓰는 모듈이 공용 묶음이 되어 게임 첫 화면이 커집니다. 그림(`/illust`)은 게임 빌드가 넣은 것을 같은 출처에서 씁니다. 개발 서버는 `pnpm dev` 하나로 `/backoffice/`까지 띄웁니다.
+- **편집 → 게임 반영:** 고친 값은 밸런스 패치(`src/shared/lib/balance/index.js`의 모양, `kind: "zero-balance"`)입니다. 게임은 엔티티를 처음 읽을 때 저장소 파일 `src/shared/config/balance.json` 위에 브라우저 저장소 `zero:balance`를 필드 단위로 덮어 씁니다. 카드는 비용·희귀도·효과·출시, 무구는 에너지·쉬는 턴·효과·출시, 괴물은 체력, 전장은 효과 수치·판에 나옴, 보스는 장마다 후보, 오늘의 신화는 날짜별 시드입니다. 숨긴 카드·무구는 보상·도감·듀얼 덱에서 빠지지만 목록(`getCard`)에는 남아 이미 든 판을 이어 합니다. 망가진 값은 버리고(검사 `parseBalance`) 원래 수치로 돌아갑니다.
+- **운영 반영:** 백오피스 「데이터」의 내보내기 JSON은 저장소 파일과 같은 모양입니다. `src/shared/config/balance.json`에 넣어 PR로 병합하면 배포와 함께 모두에게 반영됩니다. 서버·DB·비밀값은 없습니다. 여러 운영자가 실시간으로 함께 고쳐야 한다면 서버리스 함수와 무료 DB가 필요하므로 따로 결정합니다.
+- **지표:** 게임은 판 기록에 고른 카드를 남기지 않아 카드별 선택률·승률은 데모 시드(카드 아이디의 시드 + 비용당 효과의 몫)로 만듭니다. 화면 첫머리에 그렇게 밝힙니다.
+- **디자인:** Studio Wøy 레퍼런스의 40px 액자 띠, Raleway 700 큰 제목과 옅은 그림자(7px 7px 16px), 겹친 작품 블록, 덮개가 덮었다 걷히는 블록 열기(0.5 s × 2, easeInOutQuint), 0.9 s로 밀려 드는 메뉴를 CSS로 옮겼습니다(`backoffice/src/app/styles`). 동작 줄이기에서는 움직임을 끕니다. 레퍼런스의 옅은 회색 글자(대비 약 3.5:1)는 같은 회색 계열 `#575757`(5.4:1)로 진하게 했습니다.
+
 ## 계층 (Feature-Sliced Design v2.1)
 
 | 계층       | 슬라이스                                                      | 하는 일                                                                                 |

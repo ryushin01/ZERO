@@ -4,11 +4,13 @@
  */
 export { battlefieldArt } from "./lib/illustration.js";
 export {
+  BASE_BATTLEFIELDS,
   BATTLEFIELDS,
   battlefieldsOf,
   describeField,
   getBattlefield,
   hasBattlefield,
+  isFieldEnabled,
   REALMS,
   realmOfAct,
   TERRAIN_RATE,

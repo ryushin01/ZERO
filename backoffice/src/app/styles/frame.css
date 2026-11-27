@@ -1,0 +1,269 @@
+/* 액자: 레퍼런스처럼 화면 가장자리에 40px 띠를 고정하고, 본문 판이 그 안에서 흐릅니다. */
+.rail {
+  position: fixed;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--rail);
+}
+
+.rail--top,
+.rail--bottom {
+  left: 0;
+  right: 0;
+  height: var(--rail-size);
+}
+
+.rail--top {
+  top: 0;
+}
+
+.rail--bottom {
+  bottom: 0;
+}
+
+.rail--left,
+.rail--right {
+  top: 0;
+  bottom: 0;
+  width: var(--rail-size);
+}
+
+.rail--left {
+  left: 0;
+}
+
+.rail--right {
+  right: 0;
+}
+
+.rail__note {
+  margin: 0;
+  font-size: 0.675rem;
+  font-weight: 300;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* 로고와 메뉴 단추는 레퍼런스처럼 띠 밖으로 조금 걸쳐 본문 판 가장자리에 놓입니다. */
+.logo {
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  color: var(--ink);
+  transition: transform 0.3s var(--ease-ui);
+}
+
+.logo:hover {
+  transform: rotate(-12deg);
+}
+
+/* 메뉴 단추: 막대 셋(가운데·아래는 65%), 손대면 아래 막대가 끝까지 */
+.burger {
+  display: grid;
+  grid-template-columns: 100%;
+  justify-items: end;
+  align-content: center;
+  gap: 5px;
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  padding: 12px 7px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.burger[hidden] {
+  display: none;
+}
+
+.burger__line {
+  display: block;
+  width: 100%;
+  height: 3px;
+  border-radius: 10px;
+  background: var(--ink);
+  transition: all 0.3s var(--ease-ui);
+}
+
+.burger__line:nth-child(2),
+.burger__line:last-child {
+  width: 65%;
+}
+
+.burger:hover .burger__line:last-child,
+.burger:focus-visible .burger__line:last-child {
+  width: 100%;
+}
+
+.burger--active .burger__line:first-child {
+  transform: translateY(8px) rotate(45deg);
+}
+
+.burger--active .burger__line:nth-child(2) {
+  opacity: 0;
+}
+
+.burger--active .burger__line:last-child {
+  width: 100%;
+  transform: translateY(-8px) rotate(-45deg);
+}
+
+/* 메뉴: 액자 안을 왼쪽에서 밀려 들어오는 판, 어두운 막대 항목 */
+.nav {
+  position: fixed;
+  inset: var(--rail-size);
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--panel);
+  color: var(--ink);
+  overflow: auto;
+}
+
+.nav[open] {
+  display: grid;
+  place-content: center;
+  animation: nav-in 0.9s var(--ease-nav) both;
+}
+
+.nav::backdrop {
+  background: rgba(242, 243, 243, 0.6);
+}
+
+@keyframes nav-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.nav__list {
+  width: min(700px, 80vw);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav__link {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 6px 16px;
+  border-bottom: 1px solid rgba(231, 234, 234, 0.25);
+  background: var(--ink);
+  color: var(--ink-on-dark);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-decoration: none;
+  transition: background 0.3s var(--ease-ui);
+}
+
+.nav__link span {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 2px;
+}
+
+.nav__link:hover,
+.nav__link[aria-current="page"] {
+  background: #2f2f2f;
+}
+
+.nav__link[aria-current="page"]::before {
+  content: "Ø";
+  font-size: 0.7em;
+}
+
+.nav__link:focus-visible {
+  outline-offset: -6px;
+  outline-color: var(--ink-on-dark);
+}
+
+.nav__foot {
+  margin: 24px 0 0;
+  text-align: center;
+}
+
+.nav__close {
+  right: 8px;
+}
+
+/* 휴대폰: 레퍼런스처럼 액자를 걷고 위쪽에 로고와 메뉴 단추만 둡니다. */
+@media (max-width: 768px) {
+  :root {
+    --rail-size: 0px;
+  }
+
+  body {
+    padding: 64px 0 0;
+  }
+
+  .rail--top,
+  .rail--bottom {
+    display: none;
+  }
+
+  .rail--left,
+  .rail--right {
+    bottom: auto;
+    height: 64px;
+    width: 64px;
+    background: transparent;
+  }
+
+  .rail--left {
+    z-index: 60;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 40;
+    height: 64px;
+    background: var(--panel);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .nav {
+    inset: 0;
+  }
+
+  .logo,
+  .burger {
+    top: 10px;
+    margin-top: 0;
+  }
+
+  .logo {
+    left: 10px;
+  }
+
+  .burger,
+  .nav__close {
+    right: 10px;
+  }
+}

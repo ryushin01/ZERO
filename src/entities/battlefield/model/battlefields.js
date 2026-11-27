@@ -1,3 +1,4 @@
+import { BALANCE } from "#shared/lib/balance/index.js";
 import { describeCombatEffect } from "#shared/lib/index.js";
 
 /**
@@ -51,8 +52,8 @@ export const TERRAIN_RATE = 1.25;
 const wiki = (title) => `https://ko.wikipedia.org/wiki/${title}`;
 const enwiki = (title) => `https://en.wikipedia.org/wiki/${title}`;
 
-/** @type {Battlefield[]} */
-export const BATTLEFIELDS = [
+/** 밸런스 패치 전의 전장 전체. 백오피스가 원래 값과 비교할 때 씁니다. @type {Battlefield[]} */
+export const BASE_BATTLEFIELDS = [
   // 성역: 사람의 땅에 남은 전설의 장소
   {
     id: "avalon",
@@ -388,6 +389,15 @@ export const BATTLEFIELDS = [
   },
 ];
 
+/** 전장 전체: 밸런스 패치의 효과 수치를 덮은 것 @type {Battlefield[]} */
+export const BATTLEFIELDS = BASE_BATTLEFIELDS.map((field) => {
+  const value = BALANCE.battlefields[field.id]?.value;
+  return value === undefined ? field : { ...field, value };
+});
+
+/** 판에 나오는 전장인지: 밸런스 패치에서 끈 전장은 새 판에 고르지 않습니다. @param {string} id */
+export const isFieldEnabled = (id) => BALANCE.battlefields[id]?.enabled !== false;
+
 const BY_ID = new Map(BATTLEFIELDS.map((b) => [b.id, b]));
 
 /** @param {string} id */
@@ -401,7 +411,12 @@ export function getBattlefield(id) {
 export const hasBattlefield = (id) => typeof id === "string" && BY_ID.has(id);
 
 /** 그 영역의 전장들 @param {Realm} realm */
-export const battlefieldsOf = (realm) => BATTLEFIELDS.filter((b) => b.realm === realm);
+export function battlefieldsOf(realm) {
+  const all = BATTLEFIELDS.filter((b) => b.realm === realm);
+  const enabled = all.filter((b) => isFieldEnabled(b.id));
+  // 영역의 전장을 모두 끄면 판을 만들 수 없으므로 그때는 모두 씁니다.
+  return enabled.length ? enabled : all;
+}
 
 /** 장마다 지나는 영역 @param {1 | 2 | 3} act @returns {Realm} */
 export const realmOfAct = (act) => (act === 1 ? "sanctuary" : act === 2 ? "divine" : "outer");

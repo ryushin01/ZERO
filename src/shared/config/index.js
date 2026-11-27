@@ -17,4 +17,6 @@ export const STORAGE_KEYS = {
   duel: "zero:duel",
   settings: "zero:settings",
   records: "zero:records",
+  // 운영 백오피스(/backoffice)가 고친 게임 수치. 같은 출처라 게임이 시작할 때 읽어 저장소 파일 위에 덮습니다.
+  balance: "zero:balance",
 };
