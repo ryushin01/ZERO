@@ -62,6 +62,7 @@
     "vitest": "5.1.0"
   },
   "dependencies": {
+    "@babylonjs/core": "9.37.2",
     "@fontsource/neuton": "5.3.0",
     "@sentry/browser": "11.12.0",
     "web-vitals": "6.2.3"

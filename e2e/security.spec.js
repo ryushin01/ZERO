@@ -1,21 +1,6 @@
-import { readFileSync } from "node:fs";
-
 import { expect, test } from "@playwright/test";
 
-import { startRun } from "./helpers.js";
-
-/** 운영(Vercel)에서 앱 문서에 붙는 헤더. vercel.json에서 읽어 미리보기 서버의 응답에 똑같이 붙입니다. */
-function productionHeaders(path) {
-  const config = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
-  /** @type {Record<string, string>} */
-  const headers = {};
-  for (const rule of config.headers) {
-    const pattern = new RegExp(`^${rule.source.replace(/\(\.\*\)/g, ".*")}$`);
-    if (!pattern.test(path)) continue;
-    for (const { key, value } of rule.headers) headers[key.toLowerCase()] = value;
-  }
-  return headers;
-}
+import { productionHeaders, startRun } from "./helpers.js";
 
 test.describe("보안 헤더", () => {
   test("앱 문서에 CSP·nosniff·Referrer-Policy·틀 막기가 있고, Storybook에는 CSP를 걸지 않습니다", () => {

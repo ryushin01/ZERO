@@ -21,9 +21,41 @@ function firstScreen() {
   return { js: [...chunks].map((key) => `dist/${manifest[key].file}`), css: [...css] };
 }
 
+/**
+ * 전장 3D 묶음: 전장에 처음 들어갈 때 받는 Babylon.js 장면과 그것이 정적으로 가져오는 묶음.
+ * 첫 화면과 판·듀얼 화면이 이미 받은 묶음은 빼고, Babylon 때문에 더 받는 몫만 잽니다.
+ */
+function battleStage() {
+  const manifest = JSON.parse(readFileSync(MANIFEST, "utf8"));
+  const reach = (start) => {
+    const seen = new Set();
+    const walk = (key) => {
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      for (const next of manifest[key].imports ?? []) walk(next);
+    };
+    walk(start);
+    return seen;
+  };
+  const find = (part) => Object.keys(manifest).find((key) => key.endsWith(part));
+  const stage = find("widgets/battle-stage/ui/scene.js");
+  if (!stage) throw new Error("전장 3D 장면 묶음(widgets/battle-stage/ui/scene.js)을 찾지 못했습니다.");
+  const loaded = new Set(
+    [
+      Object.keys(manifest).find((key) => manifest[key].isEntry),
+      find("pages/run/index.js"),
+      find("pages/duel/index.js"),
+    ]
+      .filter(Boolean)
+      .flatMap((key) => [...reach(key)]),
+  );
+  return [...reach(stage)].filter((key) => !loaded.has(key)).map((key) => `dist/${manifest[key].file}`);
+}
+
 const { js, css } = firstScreen();
 
 export default [
   { name: "첫 화면 JS (진입 묶음과 함께 받는 묶음)", path: js, gzip: true, limit: "115 kB" },
   { name: "첫 화면 CSS", path: css, gzip: true, limit: "12 kB" },
+  { name: "전장 3D JS (전장에 들어갈 때 받는 Babylon.js)", path: battleStage(), gzip: true, limit: "270 kB" },
 ];

@@ -1,8 +1,10 @@
 import { CLASS_GROUPS, CLASSES, classesOf, describePassive, getClass } from "../model/classes.js";
 import { ASPECTS, cardFace, getCard } from "#entities/card/index.js";
 import { canPlayDuel, endDuelTurn, isDuelUsable, playDuelCard, reveal, startDuel } from "../model/duel.js";
+import { duelRealm, duelStageEvents } from "../model/stage-events.js";
 import { STORAGE_KEYS } from "#shared/config/index.js";
 import { h, randomSeed, storage, svg, withJosa } from "#shared/lib/index.js";
+import { hideStage, playStage, showStage } from "#widgets/battle-stage/index.js";
 
 import "./duel-page.css";
 
@@ -252,6 +254,9 @@ function overView(ctx, duel) {
   );
 }
 
+/** 3D 연출이 비교할 지난 듀얼 상태 @type {DuelState | null} */
+let lastDuel = null;
+
 /** @param {Ctx} ctx */
 function view(ctx) {
   const duel = duelOf(ctx);
@@ -280,6 +285,18 @@ export const duelPage = {
     return duel ? `duel:${duel.phase}:${duel.turn}` : "duel:setup";
   },
   view,
+  // 차례·단계가 바뀌면 3D 배경을 멈춥니다. 패를 펼친 차례(어두운 화면)에서만 켭니다.
+  mount: () => () => {
+    lastDuel = null;
+    hideStage();
+  },
+  afterRender: (ctx) => {
+    const duel = duelOf(ctx);
+    if (duel?.phase !== "play") return;
+    if (showStage({ realm: duelRealm(duel.seed), motion: ctx.settings.motion }))
+      playStage(duelStageEvents(lastDuel, duel));
+    lastDuel = duel;
+  },
   actions: {
     "random-class"(ctx, el) {
       const side = Number(el.dataset.side);

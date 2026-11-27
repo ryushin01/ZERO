@@ -18,6 +18,7 @@ AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때
   - `features/run`의 전투·판 흐름 함수는 상태를 복사해 새 상태를 돌려주는 순수 함수입니다.
 - 신화 데이터는 Ark를 그대로 따릅니다(`pnpm sync:ark`, 결과물은 커밋). 게임 규칙(카드·무구 수치, 짝 효과)은 ZERO에 둡니다(`docs/card-rules.md`).
 - 긴 글·Ark 소장 자료는 첫 화면 묶음에 넣지 않고 따로 받습니다(`shared/lib/defer/lazy.js`, `loadArkArt()`).
+- 전장 3D 배경은 `widgets/battle-stage`(Babylon.js, `@babylonjs/core`를 모듈 경로로만 가져옴)이고 전장에 들어갈 때 `import()`로 받습니다. 게임 규칙·UI는 건드리지 않는 장식 층이며, 연출 이벤트는 상태 앞뒤 비교(`pages/*/model/stage-events.js`)로만 만듭니다.
 
 ## 3. 설치·개발 명령
 
@@ -42,7 +43,7 @@ pnpm dev   # http://localhost:5173
 | `pnpm check`                        | `tsc` JSDoc 타입 검사                                                                  |
 | `pnpm test`                         | 규칙·전투·화면 단위 테스트, 자동 플레이 100판 난이도(승률 3~40%)                       |
 | `pnpm build`                        | 앱 + Storybook(`dist/storybook`)                                                       |
-| `pnpm size`                         | 첫 화면 JS 115 kB, CSS 12 kB(gzip) 예산(`.size-limit.js`)                              |
+| `pnpm size`                         | 첫 화면 JS 115 kB, CSS 12 kB, 전장 3D(Babylon) 270 kB(gzip) 예산(`.size-limit.js`)     |
 | `pnpm test:e2e`                     | 프로덕션 빌드 E2E(한 판 흐름·키보드·이어 하기·넘침·axe·CSP·오프라인), 동작 줄이기 환경 |
 | `pnpm lhci` / `pnpm lhci:mobile`    | 데스크톱 / 휴대폰(느린 4G·CPU 4배) Lighthouse 기준                                     |
 
