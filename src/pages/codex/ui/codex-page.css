@@ -290,3 +290,10 @@
   text-underline-offset: 3px;
   cursor: pointer;
 }
+
+/* 화면 밖 카드(수백 장)는 그리기·배치를 미뤄, 도감에 들어가거나 거를 때의 작업을 줄입니다.
+   접근성 트리와 찾기(Ctrl+F)에는 그대로 남습니다. 크기는 카드 기본 크기로 자리만 잡아 둡니다. */
+.codex__cards > li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 168px auto 249px;
+}
