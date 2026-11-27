@@ -1,9 +1,10 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
 import figureData from "../data/figures.json" with { type: "json" };
+import art from "../data/art.json" with { type: "json" };
 import summaries from "../data/summaries.json" with { type: "json" };
 
 /** 전설 확장 원본(게임에는 pnpm legends가 고른 것만 들어감). 테스트는 저장소 맨 위에서 돕니다. */
@@ -39,6 +40,17 @@ describe("신과 영웅", () => {
 
   it("Ark의 신화 계열은 모두 신화권이 정해져 있습니다 (세력 효과의 기본값)", () => {
     const missing = [...new Set(FIGURES.map((f) => f.pantheonSlug))].filter((slug) => !PANTHEON_REGION[slug]);
+    expect(missing).toEqual([]);
+  });
+});
+
+describe("Ark 소장 자료", () => {
+  it("그림은 모두 저장소(public/art)의 파일이라, 바깥 연결이 끊겨도 카드 상세에 뜹니다", () => {
+    const remote = Object.entries(art).filter(([, item]) => !item.src.startsWith("/art/"));
+    expect(remote.map(([slug]) => slug)).toEqual([]);
+    const missing = Object.values(art)
+      .map((item) => join(process.cwd(), "public", item.src))
+      .filter((path) => !existsSync(path));
     expect(missing).toEqual([]);
   });
 });

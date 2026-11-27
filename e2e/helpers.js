@@ -11,6 +11,26 @@ export async function expectAccessible(page, include) {
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
 }
 
+/**
+ * localhost(와 E2E_BASE_URL로 검사하는 배포 주소) 밖으로 나가는 요청을 모두 끊고, 끊긴 주소를 모읍니다.
+ * 브라우저가 인터넷에 닿지 못하는 상황(오프라인·바깥 서비스 장애)을 흉내 냅니다.
+ * @param {import("@playwright/test").BrowserContext} context
+ */
+export async function goOffline(context) {
+  const allowed = new Set(["localhost", "127.0.0.1"]);
+  if (process.env.E2E_BASE_URL) allowed.add(new URL(process.env.E2E_BASE_URL).hostname);
+  /** @type {string[]} */
+  const blocked = [];
+  await context.route(
+    (url) => !allowed.has(url.hostname),
+    (route) => {
+      blocked.push(route.request().url());
+      return route.abort("internetdisconnected");
+    },
+  );
+  return blocked;
+}
+
 /** 새 판을 시작하고 지도 화면까지 갑니다. */
 export async function startRun(page) {
   await page.goto("/#/new");

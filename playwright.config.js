@@ -1,6 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 4179;
+// 다른 작업이 기본 포트를 쓰고 있으면 E2E_PORT로 바꿉니다.
+const PORT = Number(process.env.E2E_PORT ?? 4179);
+// E2E_BASE_URL을 주면 미리보기 서버를 띄우지 않고 그 주소(배포본)를 검사합니다. (예: 오프라인 대체 확인)
+const BASE_URL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: "e2e",
@@ -9,15 +12,17 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? "github" : "list",
   // 화면 전환 효과가 끝나기 전에 명도 대비를 재지 않도록 동작 줄이기 환경에서 검사합니다.
-  use: { baseURL: `http://localhost:${PORT}`, trace: "retain-on-failure", reducedMotion: "reduce" },
+  use: { baseURL: BASE_URL, trace: "retain-on-failure", reducedMotion: "reduce" },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] }, grep: /@mobile/ },
   ],
-  webServer: {
-    // 배포와 같은 결과물(dist)을 검사합니다. 먼저 pnpm build를 실행하세요.
-    command: `pnpm exec vite preview --port ${PORT} --strictPort`,
-    url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: process.env.E2E_BASE_URL
+    ? undefined
+    : {
+        // 배포와 같은 결과물(dist)을 검사합니다. 먼저 pnpm build를 실행하세요.
+        command: `pnpm exec vite preview --port ${PORT} --strictPort`,
+        url: `http://localhost:${PORT}`,
+        reuseExistingServer: !process.env.CI,
+      },
 });

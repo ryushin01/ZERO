@@ -1,25 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-import { expectAccessible, productionHeaders } from "./helpers.js";
+import { expectAccessible, goOffline, productionHeaders } from "./helpers.js";
 
 /**
  * 운영 백오피스(/backoffice/) 공개 데모.
  * 데모 입장 → 카드 수정 → 게임 데모에 반영을 바깥 요청을 모두 끊은 채(오프라인) 확인합니다.
  */
-
-/** localhost 밖 요청을 끊고 끊긴 주소를 모읍니다. */
-async function goOffline(context) {
-  /** @type {string[]} */
-  const blocked = [];
-  await context.route(
-    (url) => !["localhost", "127.0.0.1"].includes(url.hostname),
-    (route) => {
-      blocked.push(route.request().url());
-      return route.abort("internetdisconnected");
-    },
-  );
-  return blocked;
-}
 
 /** 입장 화면에서 데모 관리자로 들어갑니다. */
 async function enter(page, hash = "") {

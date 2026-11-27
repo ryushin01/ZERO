@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { expectAccessible, productionHeaders, startRun } from "./helpers.js";
+import { expectAccessible, goOffline, productionHeaders, startRun } from "./helpers.js";
 
 /**
  * 전장 3D 배경(Babylon.js). 다른 E2E는 동작 줄이기 환경이라 3D가 꺼진 2D 화면을 검사하고,
@@ -153,15 +153,7 @@ test.describe("전장 3D", () => {
   });
 
   test("바깥 요청 없이 3D 배경이 뜹니다(텍스처·셰이더는 저장소 파일)", async ({ page, context }) => {
-    /** @type {string[]} */
-    const blocked = [];
-    await context.route(
-      (url) => !["localhost", "127.0.0.1"].includes(url.hostname),
-      (route) => {
-        blocked.push(route.request().url());
-        return route.abort("internetdisconnected");
-      },
-    );
+    const blocked = await goOffline(context);
     await enterBattle(page);
     await expect(stage(page)).toHaveAttribute("data-stage-state", "running");
     await playOneCard(page);
