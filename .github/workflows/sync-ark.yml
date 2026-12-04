@@ -3,7 +3,8 @@ name: Ark 동기화
 # Ark(세계 신화 도서관)의 신화 계열·신·영웅·몬스터·유물·탈것과 동반자 짝이 바뀌었는지 매일 확인해 ZERO에 그대로 가져옵니다.
 # 1. sync: Ark를 받아 `pnpm sync:ark` → 바뀌었으면 그림·글꼴까지 만들어 sync/ark에 커밋하고 PR을 엽니다.
 # 2. verify: CI 전체(ci.yml: 형식·린트·타입·단위·빌드·용량·E2E·Lighthouse)로 sync/ark를 검사합니다.
-# 3. merge: 검사를 통과하면 PR을 스쿼시로 합칩니다(Vercel이 배포). 실패하면 PR을 열어 둡니다.
+# 3. merge: 검사를 통과하면 검사한 커밋(작성자 ryushin0)을 main에 그대로 fast-forward로 올립니다(Vercel이 배포).
+#    스쿼시 병합은 커밋 작성자가 github-actions[bot]이 되어 쓰지 않습니다. 실패하면 PR을 열어 둡니다.
 # 바로 돌리려면: gh workflow run sync-ark.yml
 
 on:
@@ -130,10 +131,21 @@ jobs:
     needs: [sync, verify]
     runs-on: ubuntu-latest
     steps:
-      - name: 검사를 통과한 동기화 PR 합치기
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: 검사를 통과한 동기화 커밋을 main에 올리기
         env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
           SHA: ${{ needs.sync.outputs.sha }}
-        # 검사한 커밋 그대로일 때만 합칩니다. (그 사이 브랜치가 바뀌었으면 멈춤)
-        run: gh pr merge sync/ark --squash --delete-branch --match-head-commit "$SHA"
+        # 검사한 커밋 그대로이고 main이 그 사이 바뀌지 않았을 때만 fast-forward로 올립니다.
+        # 커밋 작성자(ryushin0)가 그대로 남고, PR은 head 커밋이 main에 들어가 병합됨으로 닫힙니다.
+        run: |
+          git fetch origin main sync/ark
+          if [ "$(git rev-parse origin/sync/ark)" != "$SHA" ]; then
+            echo "검사한 뒤 sync/ark가 바뀌어 멈춥니다. PR은 열어 둡니다."; exit 1
+          fi
+          if ! git merge-base --is-ancestor origin/main "$SHA"; then
+            echo "그 사이 main이 바뀌어 fast-forward할 수 없어 멈춥니다. 다음 동기화가 다시 만듭니다."; exit 1
+          fi
+          git push origin "$SHA:refs/heads/main"
+          git push origin --delete sync/ark
