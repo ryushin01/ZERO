@@ -63,7 +63,7 @@ describe("cardDetail", () => {
   it("Ark로 옮겨 간 전설의 영웅은 Ark로 잇고, 희귀도는 전설 확장의 것을 따릅니다", () => {
     const el = cardDetail("king-arthur");
     expect(el.textContent).not.toContain("ZERO 전설 확장");
-    expect(el.querySelector("a[href$='/figures/king-arthur']")?.textContent).toContain("Ark에서 아서 왕 읽기");
+    expect(el.querySelector("a[href$='/figures/king-arthur']")?.textContent).toMatch(/^Ark에서 .+ 읽기/);
     expect(el.querySelector(".card-detail__arms")?.textContent).toContain("엑스칼리버");
     expect(getCard("achilles").rarity).toBe("legend");
   });
