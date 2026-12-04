@@ -20,7 +20,7 @@ ZERO가 쓰는 외부 자료의 전체 목록입니다. 화면에는 출처를 �
 | 카드 프레이야 | Freja Seeking her Husband (1852) | Nils Blommér | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Freja_Seeking_her_Husband_(Nils_Blomm%C3%A9r)_-_Nationalmuseum_-_18201.tif) |
 | 카드 로키 | Loke and Sigyn (1863) | Mårten Eskil Winge | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Loke_and_Sigyn_(M%C3%A5rten_Winge)_-_Nationalmuseum_-_18041.tif) |
 | 카드 오시리스 | Osiris-tomb-of-Nefertari (2012-03-14) | mursal | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Osiris-tomb-of-Nefertari.jpg) |
-| 카드 이시스 | Queen Nefertari being led by Isis (circa 1279) | Charles Wilkinson | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Queen_Nefertari_being_led_by_Isis_MET_DP167142.jpg) |
+| 카드 이시스 | Queen Nefertari being led by Isis (circa 1279) | Charles K. Wilkinson | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Queen_Nefertari_being_led_by_Isis_MET_DP167142.jpg) |
 | 카드 아누비스 | Papyrus of Hunefer (circa 1275 BCE) | Hunefer | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:El_pesado_del_coraz%C3%B3n_en_el_Papiro_de_Hunefer.jpg) |
 | 카드 길가메시 | Hero mastering a lion, AO19862 (1818) (2016-07-01) | Darafsh | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Hero_mastering_a_lion,_AO19862_(1818).jpg) |
 | 카드 이슈타르 | Myths and legends of Babylonia and Assyria (1916) (14801964123) (1916) | Internet Archive Book Images | [제한 없음](https://www.flickr.com/commons/usage/) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Myths_and_legends_of_Babylonia_and_Assyria_(1916)_(14801964123).jpg) |
@@ -169,7 +169,7 @@ ZERO가 쓰는 외부 자료의 전체 목록입니다. 화면에는 출처를 �
 | 카드 신드바드 | Sinbad the Sailor (5th Voyage) (1865) | Gustave Doré | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sinbad_the_Sailor_(5th_Voyage).jpg) |
 | 카드 알라딘 | FOCDarley-Aladdin-finds-the-lamp (2012-06-20) | Felix Octavius Carr Darley (1821-1888) | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:FOCDarley-Aladdin-finds-the-lamp.JPG) |
 | 카드 알리바바 | Ali Baba in the Wood (1897) | Aubrey Beardsley | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ali_Baba_in_the_Wood.jpg) |
-| 카드 아서 왕 | Charles Ernest Butler - King Arthur (1903) | Charles Ernest Butler | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Charles_Ernest_Butler_-_King_Arthur.jpg) |
+| 카드 아더 왕 | Charles Ernest Butler - King Arthur (1903) | Charles Ernest Butler | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Charles_Ernest_Butler_-_King_Arthur.jpg) |
 | 카드 멀린 | Merlin (illustration from middle ages) (French 13th century minature) | 작자 미상 | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Merlin_(illustration_from_middle_ages).jpg) |
 | 카드 랜슬롯 | Lancelot battles Palamedes (14 th century) | anonymous | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Lancelot_battles_Palamedes_(5152629).jpg) |
 | 카드 가웨인 | Arthur-Pyle Sir Gawaine the Son of Lot, King of Orkney (1903) | Howard Pyle | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Arthur-Pyle_Sir_Gawaine_the_Son_of_Lot,_King_of_Orkney.JPG) |
@@ -529,7 +529,7 @@ ZERO가 쓰는 외부 자료의 전체 목록입니다. 화면에는 출처를 �
 | 전장 곤륜산 | Peach Festival of the Queen Mother of the West, Freer Gallery of Art (4 August 2007 (original upload date)) | 작자 미상 | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Peach_Festival_of_the_Queen_Mother_of_the_West,_Freer_Gallery_of_Art.jpg) |
 | 전장 다카마가하라 | Origin of the Cave Door Dance (Amaterasu) by Shunsai Toshimasa 1889 (1889) | Shunsai Toshimasa | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Origin_of_the_Cave_Door_Dance_(Amaterasu)_by_Shunsai_Toshimasa_1889.jpg) |
 | 전장 딜문 | Dilmun stamp seal with hunters and goats, rectangular pen, ca early 2nd millennium BC (2019-03-27) | Metropolitan Museum of Art | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Dilmun_stamp_seal_with_hunters_and_goats,_rectangular_pen,_ca_early_2nd_millennium_BC.jpg) |
-| 전장 아아루 | Sennedjem and Iineferti in the Fields of Iaru (A.D. 1922; original ca. 1295–1213 B.C. P) | Charles Wilkinson | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sennedjem_and_Iineferti_in_the_Fields_of_Iaru_MET_DT11771.jpg) |
+| 전장 아아루 | Sennedjem and Iineferti in the Fields of Iaru (A.D. 1922; original ca. 1295–1213 B.C. P) | Charles K. Wilkinson | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sennedjem_and_Iineferti_in_the_Fields_of_Iaru_MET_DT11771.jpg) |
 | 전장 엘리시온 | Elysian Fields (1903) | Carlos Schwabe | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Schwabe_Carlos_Elysian_Fields.jpg) |
 | 전장 티르 나 노그 | Heroes of the dawn (1914) (14749671561) (1914) | Internet Archive Book Images | [제한 없음](https://www.flickr.com/commons/usage/) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Heroes_of_the_dawn_(1914)_(14749671561).jpg) |
 | 전장 하데스의 명계 | Gustave Doré - Dante Alighieri - Inferno - Plate 9 (Canto III - Charon) (Originally 1857) | Gustave Doré | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gustave_Dor%C3%A9_-_Dante_Alighieri_-_Inferno_-_Plate_9_(Canto_III_-_Charon).jpg) |
@@ -885,14 +885,14 @@ ZERO가 쓰는 외부 자료의 전체 목록입니다. 화면에는 출처를 �
 | 알라딘 | 등잔을 찾은 알라딘 | Felix Octavius Carr Darley | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:FOCDarley-Aladdin-finds-the-lamp.JPG) |
 | 알리바바 | 숲속의 알리바바 | Aubrey Beardsley | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ali_Baba_in_the_Wood.jpg) |
 | 로크 | 로크 | Edmund Dulac | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sinbad_the_sailor_%26_other_stories_from_the_Arabian_nights_-_Dulac_color_plate_facing_page_024.jpg) |
-| 아서 왕 | 아서 왕 | Charles Ernest Butler | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Charles_Ernest_Butler_-_King_Arthur.jpg) |
+| 아더 왕 | 아더 왕 | Charles Ernest Butler | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Charles_Ernest_Butler_-_King_Arthur.jpg) |
 | 멀린 | 예언을 받아 적게 하는 멀린 | 작자 미상 | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Merlin_(illustration_from_middle_ages).jpg) |
 | 랜슬롯 | 팔라메데스와 싸우는 랜슬롯 | 작자 미상 | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Lancelot_battles_Palamedes_(5152629).jpg) |
 | 가웨인 | 로트 왕의 아들 가웨인 경 | Howard Pyle | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Arthur-Pyle_Sir_Gawaine_the_Son_of_Lot,_King_of_Orkney.JPG) |
 | 트리스탄 | 트리스탄과 아내 이죄, 그 오빠 카헤댕 | 작자 미상 | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tristan,_his_wife_Yzeut_and_her_brother_Kahedin_(5152712).jpg) |
 | 베디비어 | 엑스칼리버를 호수에 던지는 베디비어 | Walter Crane | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:King_Arthur_Sir_Bedivere_throwing_Excalibur_into_the_lake_by_Walter_Crane.jpg) |
 | 퍼시벌 | 요정 비비안을 이기는 퍼시벌 경 | Howard Pyle | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sir_Percival_overcometh_ye_Enchantress_Vivien.png) |
-| 모드레드 | 아서 왕과 모드레드의 싸움 | William Hatherell | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Battle_Between_King_Arthur_and_Sir_Mordred_by_William_Hatherell.jpg) |
+| 모드레드 | 아더 왕과 모드레드의 싸움 | William Hatherell | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Battle_Between_King_Arthur_and_Sir_Mordred_by_William_Hatherell.jpg) |
 | 모르간 르 페이 | 모르간 르 페이 | Frederick Sandys | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sandys,_Frederick_-_Morgan_le_Fay.JPG) |
 | 가레스 | 오크니의 가레스 경 | Howard Pyle | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sir_Gareth_of_Orkney.png) |
 | 갤러해드 | 갤러해드 경 | Joseph Noel Paton | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Joseph_Noel_Paton_Sir_Galahad_JKAM.jpg) |
@@ -901,7 +901,7 @@ ZERO가 쓰는 외부 자료의 전체 목록입니다. 화면에는 출처를 �
 | 이졸데 | 아름다운 이졸데 (라 벨 이죄) | William Morris | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:La_Belle_Iseult_-_Willam_Morris_(1858).jpg) |
 | 우서 펜드래건 | 우서 펜드래건 | Howard Pyle | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Pyle_Uther_Pendragon.jpg) |
 | 녹색 기사 | 자기 머리를 든 녹색 기사 | 작자 미상 | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gawain_and_the_Green_Knight.jpg) |
-| 호수의 여인 | 호수의 여인에게 엑스칼리버를 청하는 아서 왕 | Walter Crane | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:CRANE_King_Arthur_asks_the_lady_of_the_lake_for_the_sword_Excalibur.jpg) |
+| 호수의 여인 | 호수의 여인에게 엑스칼리버를 청하는 아더 왕 | Walter Crane | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:CRANE_King_Arthur_asks_the_lady_of_the_lake_for_the_sword_Excalibur.jpg) |
 | 키르타 | 바알 이야기가 적힌 우가리트 서판 | Shonagon | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tablette_avec_po%C3%A8me_mythologique_du_cycle_de_Ba%27al_-_Mus%C3%A9e_du_Louvre_Antiquit%C3%A9s_orientales_AO_16636.jpg) |
 | 엘 | 메기도의 금박 신상 | Daderot | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:El,_the_Canaanite_creator_deity,_Megiddo,_Stratum_VII,_Late_Bronze_II,_1400-1200_BC,_bronze_with_gold_leaf_-_Oriental_Institute_Museum,_University_of_Chicago_-_DSC07734.JPG) |
 | 아낫 | 람세스 2세와 아낫 | A. Parrot | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Anat_and_Ramesses_II.JPG) |
@@ -1254,7 +1254,7 @@ ZERO가 쓰는 외부 자료의 전체 목록입니다. 화면에는 출처를 �
 | 바리공주의 약수와 꽃 | 무가 「바리공주」 |
 | 오룡거 | 이규보 「동명왕편」 |
 | 구지봉의 금합 | 「삼국유사」 가락국기 |
-| 성배 | 토머스 맬러리 「아서의 죽음」 |
+| 성배 | 토머스 맬러리 「아더의 죽음」 |
 | 칸텔레 | 「칼레발라」 |
 | 황금 신부 | 「칼레발라」 |
 | 코셰이의 바늘 | 러시아 민담 「마리야 모레브나」 |
@@ -1268,7 +1268,7 @@ ZERO가 쓰는 외부 자료의 전체 목록입니다. 화면에는 출처를 �
 | 니벨룽의 보물 | 「니벨룽의 노래」 |
 | 사랑의 묘약 | 베룰과 토마의 「트리스탄 이야기」, 고트프리트 폰 슈트라스부르크 「트리스탄」 |
 | 녹색 띠 | 「가웨인 경과 녹색 기사」 |
-| 원탁 | 바스 「브뤼 이야기」, 로베르 드 보롱 「멀린」, 토머스 맬러리 「아서의 죽음」 |
+| 원탁 | 바스 「브뤼 이야기」, 로베르 드 보롱 「멀린」, 토머스 맬러리 「아더의 죽음」 |
 | 다이달로스의 날개 | 오비디우스 「변신 이야기」, 아폴로도로스 「비블리오테케」 |
 | 판도라의 항아리 | 헤시오도스 「일과 날」 |
 | 프시케의 상자 | 아풀레이우스 「황금 당나귀」 |

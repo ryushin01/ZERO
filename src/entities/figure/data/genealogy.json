@@ -1792,7 +1792,7 @@
   },
   {
     "pantheonSlug": "arthurian",
-    "source": "몬머스의 제프리 「브리타니아 열왕사」, 맬러리 「아서 왕의 죽음」",
+    "source": "몬머스의 제프리 「브리타니아 열왕사」, 맬러리 「아더 왕의 죽음」",
     "roots": [
       {
         "name": "이그레인",
@@ -1806,7 +1806,7 @@
             },
             "children": [
               {
-                "name": "아서 왕",
+                "name": "아더 왕",
                 "nameEn": "King Arthur",
                 "slug": "king-arthur",
                 "unions": [
@@ -1857,7 +1857,7 @@
                   },
                   {
                     "partner": {
-                      "name": "아서 왕",
+                      "name": "아더 왕",
                       "nameEn": "King Arthur",
                       "slug": "king-arthur"
                     },
