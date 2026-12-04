@@ -101,7 +101,7 @@ ZERO의 신화 데이터는 Ark를 그대로 따릅니다. `pnpm sync:ark`는 �
 
 1. **가져오기**(macOS 러너): `pnpm sync:ark` 뒤 바뀐 것이 있으면 새 그림을 받고(`pnpm illustrations`, Vision 초점), 화면 글자가 늘었으면 글꼴을 다시 만들어 `sync/ark` 브랜치에 커밋하고 PR을 엽니다(이미 열려 있으면 고침). 바뀐 내용은 커밋 메시지와 실행 요약에 남고, 새로 들어온 것은 CHANGELOG의 오늘 날짜 항목에 한 줄로 적습니다(`scripts/changelog-sync.mjs`).
 2. **검사**: `ci.yml`을 그대로 불러 형식·린트·FSD·타입·단위(밸런스·짝마다 효과·무구마다 그림·글꼴 포함)·빌드·용량·E2E·Lighthouse를 모두 봅니다.
-3. **합치기**: 모두 통과하면 검사한 그 커밋 그대로인 PR을 스쿼시로 합칩니다(Vercel이 배포). 하나라도 실패하면 PR을 열어 두며, GitHub가 실패 알림을 보냅니다. 새 짝에 효과가 없거나(`bonds.test.js`) 새 계열에 신화권이 없으면(`figures.test.js`) 여기서 멈추므로, 규칙을 더하는 PR을 따로 합치면 다음 동기화가 이어서 맞춥니다.
+3. **합치기**: 모두 통과하면 검사한 그 커밋을 main에 fast-forward로 올리고(작성자 ryushin0 그대로) `deploy.yml`을 불러 Cloudflare Pages에 배포합니다. 하나라도 실패하면 PR을 열어 두며, GitHub가 실패 알림을 보냅니다. 새 짝에 효과가 없거나(`bonds.test.js`) 새 계열에 신화권이 없으면(`figures.test.js`) 여기서 멈추므로, 규칙을 더하는 PR을 따로 합치면 다음 동기화가 이어서 맞춥니다.
 
 ## 출처
 
@@ -190,26 +190,24 @@ Sentry에는 오류 내용만 보내고 사용자 정보·쿠키·헤더·쿼리
 
 ## 배포
 
-Vercel 프로젝트 `zero-myth`가 GitHub에 연결되어 `main`에 합치면 프로덕션(https://zero-ryushin01.vercel.app/)에 배포합니다.
+Cloudflare Pages 프로젝트 `zero-ryushin01`에 올립니다(https://zero-ryushin01.pages.dev/). `.github/workflows/deploy.yml`이 `main` 푸시 때(그리고 Ark 동기화가 끝날 때 불려서) `pnpm build` 뒤 `wrangler pages deploy dist`를 돌립니다. 2026-12-05 Vercel에서 옮겼습니다(Vercel 계정 전체 하루 배포 한도를 아끼려고).
 
-- `vercel.json`의 `git.deploymentEnabled`로 모든 브랜치(`**`)의 배포를 끄고 `main`만 켭니다. 한 브랜치가 여러 규칙에 걸리면 하나라도 켜진 규칙이 이기므로 `main`만 배포되고, PR 브랜치는 이름과 상관없이 배포하지 않습니다. 무료 플랜은 하루 배포가 100회라, PR마다 미리보기를 만들면 하루에 한도를 다 써 버리기 때문입니다. 빌드를 건너뛰는 `ignoreCommand`는 취소된 배포도 한도에 세므로 쓰지 않습니다.
 - 미리보기 대신 CI가 프로덕션 빌드로 E2E(axe 포함)를 돌립니다. 화면을 직접 보려면 `pnpm build && pnpm preview`로 확인합니다.
-- 한도는 달력의 하루가 아니라 최근 24시간(86,400초)에 만든 배포 수로 세므로, 자정이 지나도 바로 풀리지 않을 수 있습니다. 한도에 걸렸을 때는 여유가 생긴 뒤 임시 복제본에서 `vercel link --yes --project zero-myth`, `vercel deploy --prod --yes`로 올리고, 끝나면 복제본을 `.env.local`째 지웁니다.
 
-### 응답 헤더 (`vercel.json`)
+### 응답 헤더 (`public/_headers`)
 
-| 경로                        | 헤더                                                                                                                                                                                                                                                                                                                                                                          |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 모든 경로                   | `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`(카메라·마이크·위치·결제·USB 끔), `X-Frame-Options: SAMEORIGIN`, `Cross-Origin-Opener-Policy: same-origin`                                                                                                                                                         |
-| 앱 문서(`/`, `/index.html`) | CSP: 스크립트·글꼴·그림은 같은 출처만, `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'self'`. 다시 그리기(morph)가 `style` 속성을 옮기므로 `style-src`에 `'unsafe-inline'`을 둡니다. Sentry DSN을 넣으면 오류를 보낼 수신 주소(`*.ingest.sentry.io` 등)를 `connect-src`에 미리 열어 둡니다. Storybook(`/storybook/`)은 인라인 스크립트를 써서 CSP를 걸지 않습니다. |
-| `/illust/`, `/art/`         | 7일 캐시 + `stale-while-revalidate` 하루. 파일 이름에 해시가 없어 영구 캐시는 쓰지 않습니다.                                                                                                                                                                                                                                                                                  |
-| `/assets/`                  | 1년 `immutable` (Vite가 해시를 붙인 파일)                                                                                                                                                                                                                                                                                                                                     |
-| 아이콘·공유 그림            | 하루 캐시 + `stale-while-revalidate` 7일                                                                                                                                                                                                                                                                                                                                      |
+| 경로                | 헤더                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 모든 경로           | `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`(카메라·마이크·위치·결제·USB 끔), `X-Frame-Options: SAMEORIGIN`, `Cross-Origin-Opener-Policy: same-origin`                                                                                                                                                         |
+| 앱 문서(`/`)        | CSP: 스크립트·글꼴·그림은 같은 출처만, `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'self'`. 다시 그리기(morph)가 `style` 속성을 옮기므로 `style-src`에 `'unsafe-inline'`을 둡니다. Sentry DSN을 넣으면 오류를 보낼 수신 주소(`*.ingest.sentry.io` 등)를 `connect-src`에 미리 열어 둡니다. Storybook(`/storybook/`)은 인라인 스크립트를 써서 CSP를 걸지 않습니다. |
+| `/illust/`, `/art/` | 7일 캐시 + `stale-while-revalidate` 하루. 파일 이름에 해시가 없어 영구 캐시는 쓰지 않습니다.                                                                                                                                                                                                                                                                                  |
+| `/assets/`          | 1년 `immutable` (Vite가 해시를 붙인 파일)                                                                                                                                                                                                                                                                                                                                     |
+| 아이콘·공유 그림    | 하루 캐시 + `stale-while-revalidate` 7일                                                                                                                                                                                                                                                                                                                                      |
 
-미리보기 서버(`vite preview`)는 `vercel.json`을 읽지 않으므로, E2E(`e2e/security.spec.js`)가 `vercel.json`의 헤더를 앱 문서 응답에 똑같이 붙여 한 판·도감·카드 상세·듀얼을 돌며 CSP 위반이 없는지 확인합니다. CSP를 바꾸면 이 검사로 확인합니다.
+미리보기 서버(`vite preview`)는 `_headers`를 읽지 않으므로, E2E(`e2e/security.spec.js`)가 `public/_headers`의 헤더를 앱 문서 응답에 똑같이 붙여 한 판·도감·카드 상세·듀얼을 돌며 CSP 위반이 없는지 확인합니다. CSP를 바꾸면 이 검사로 확인합니다.
 
 ### 검색·공유
 
 - `public/robots.txt`(Storybook은 빼고)와 `public/sitemap.xml`(해시 주소라 처음 화면 하나), `index.html`의 canonical과 공유 메타(`og:*`, `twitter:*`)를 둡니다.
 - 공유 그림 `public/og.jpg`(1200×630)는 `pnpm screenshots`가 지금 첫 화면으로 다시 찍습니다.
-- 해시 없이 `/codex`처럼 들어오면 Vercel이 `public/404.html`(게임과 같은 먹색 화면, 처음 화면으로 가는 링크)을 보여 줍니다.
+- 해시 없이 `/codex`처럼 들어오면 Cloudflare Pages가 `404.html`(게임과 같은 먹색 화면, 처음 화면으로 가는 링크)을 보여 줍니다.

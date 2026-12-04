@@ -6,7 +6,7 @@ AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때
 
 - 세계 신화 도서관 Ark의 신·영웅·몬스터를 카드로 모으고 신화 무구를 휘둘러 괴물과 태초의 공허 '영(零)'에 맞서는 웹 덱빌딩 게임입니다. 프레임워크 없이 순수 자바스크립트로 만든 포트폴리오이며, 진행 상황은 브라우저에만 저장합니다.
 - 화면 축: 웹 게임(로그인 없음), 운영 백오피스(`/backoffice/`, 「관리자로 둘러보기」로 데모 입장).
-- 운영: https://zero-ryushin01.vercel.app/ · 백오피스 https://zero-ryushin01.vercel.app/backoffice/ · Storybook https://zero-ryushin01.vercel.app/storybook/index.html
+- 운영: https://zero-ryushin01.pages.dev/ · 백오피스 https://zero-ryushin01.pages.dev/backoffice/ · Storybook https://zero-ryushin01.pages.dev/storybook/index.html
 
 ## 2. 기술 스택과 구조
 
@@ -88,10 +88,10 @@ pnpm dev   # http://localhost:5173
 
 ## 7. 배포·릴리스
 
-- Vercel 프로젝트 `zero-myth`. **main만 배포**하고 PR 미리보기는 끔(`vercel.json`의 `git.deploymentEnabled`). 취소된 배포도 한도에 세므로 `ignoreCommand`는 쓰지 않습니다. 그래서 문서만 바꿔도 병합하면 배포됩니다.
-- Vercel Hobby 한도(계정 전체, 최근 24시간 100회)에 걸리면 여유가 생긴 뒤 임시 복제본에서 `vercel link --yes --project zero-myth`, `vercel deploy --prod --yes`로 올리고 복제본을 `.env.local`째 지웁니다.
+- Cloudflare Pages 프로젝트 `zero-ryushin01`(https://zero-ryushin01.pages.dev/). `.github/workflows/deploy.yml`이 main 푸시 때 `pnpm build` 뒤 `wrangler pages deploy dist`로 올립니다(시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`). PR 미리보기는 만들지 않습니다. 2026-12-05 Vercel(`zero-myth`)에서 옮김.
+- 응답 헤더는 `public/_headers`(빌드하면 `dist/_headers`)에 둡니다. Pages는 `/storybook/`·`/backoffice/`의 `index.html`을 알아서 돌려주므로 리디렉션 규칙은 두지 않습니다(넣으면 `index.html`을 떼는 Pages 동작과 맞물려 무한 반복).
 - 데모 모드: 별도 플래그 없이 늘 브라우저 저장소만 씁니다. 백오피스도 서버·DB·비밀값 없이 `zero:balance`에만 씁니다.
-- `sync-ark.yml`: 매일 한국 시각 새벽 4시(또는 `gh workflow run sync-ark.yml`, `repository_dispatch: ark-updated`) Ark를 받아 바뀌면 `sync/ark` PR을 열고, CI 전체를 통과하면 스쿼시로 합칩니다(→ 운영 배포). 실패하면 PR을 열어 둡니다.
+- `sync-ark.yml`: 매일 한국 시각 새벽 4시(또는 `gh workflow run sync-ark.yml`, `repository_dispatch: ark-updated`) Ark를 받아 바뀌면 `sync/ark` PR을 열고, CI 전체를 통과하면 검사한 커밋을 main에 fast-forward로 올리고 `deploy.yml`을 불러 운영에 배포합니다. 실패하면 PR을 열어 둡니다.
 - 배포 뒤 운영 주소·백오피스·Storybook이 200인지, 백오피스 데모 입장이 되는지 확인합니다.
 - 릴리스는 만들지 않습니다(버전 고정). 백업 `bash ~/Documents/Archive/Backup/backup.sh`는 태그가 아니라 기본 브랜치 최신 커밋을 `<커밋 시각>_<짧은 해시>` 폴더로 받습니다.
 - 보관함 계획 문서: `~/Documents/Obsidian Vault/ZERO v1.0.0 고도화 계획.md`. 진행 기록을 날짜와 함께 남깁니다.
@@ -100,9 +100,9 @@ pnpm dev   # http://localhost:5173
 ## 8. 보안·주의사항
 
 - 비밀값·`.env`(`.env.local` 포함)를 커밋하지 않습니다. 유료 API 키를 쓰지 않습니다.
-- **먼저 묻기:** 새 런타임 의존성(프레임워크 포함) 추가, 빌드·배포 설정(`vite.config.js`, `vercel.json`, 워크플로) 변경.
+- **먼저 묻기:** 새 런타임 의존성(프레임워크 포함) 추가, 빌드·배포 설정(`vite.config.js`, `public/_headers`, 워크플로) 변경.
 - **절대 금지:** 비밀값을 `VITE_*` 변수에 넣기(`VITE_SENTRY_DSN`처럼 공개돼도 되는 값만), `.env` 커밋, `eslint-disable`·`--no-verify`로 검사 우회, `main` 직접 푸시.
-- 보안 헤더와 앱 문서 CSP(`vercel.json`)를 유지합니다. CSP를 바꾸면 `e2e/security.spec.js`로 확인합니다.
+- 보안 헤더와 앱 문서 CSP(`public/_headers`)를 유지합니다. CSP를 바꾸면 `e2e/security.spec.js`로 확인합니다.
 - Sentry에는 오류 내용만 보내고 사용자 정보·쿠키·쿼리·브레드크럼·콜백 인수는 모으지 않습니다.
 - **그림 저작권:** 카드·괴물·전장·무구 그림은 Wikimedia Commons의 퍼블릭 도메인·CC0·CC 자료만 씁니다. 저작권이 남은 그림(작가 사후 70년이 지나지 않은 것, Pinterest 등에 다시 올라온 것)은 쓰지 않습니다. 히든 카드 유신 그림(`public/art/hidden/`)은 그린 분의 허락을 받은 파일을 그대로 씁니다.
 - 화면에는 출처를 적지 않고 README 출처 표로 가는 링크(`CREDITS_URL`) 하나만 둡니다. 전체 목록은 `docs/credits.md`.

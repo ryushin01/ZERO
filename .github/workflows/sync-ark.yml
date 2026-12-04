@@ -3,7 +3,8 @@ name: Ark 동기화
 # Ark(세계 신화 도서관)의 신화 계열·신·영웅·몬스터·유물·탈것과 동반자 짝이 바뀌었는지 매일 확인해 ZERO에 그대로 가져옵니다.
 # 1. sync: Ark를 받아 `pnpm sync:ark` → 바뀌었으면 그림·글꼴까지 만들어 sync/ark에 커밋하고 PR을 엽니다.
 # 2. verify: CI 전체(ci.yml: 형식·린트·타입·단위·빌드·용량·E2E·Lighthouse)로 sync/ark를 검사합니다.
-# 3. merge: 검사를 통과하면 검사한 커밋(작성자 ryushin0)을 main에 그대로 fast-forward로 올립니다(Vercel이 배포).
+# 3. merge: 검사를 통과하면 검사한 커밋(작성자 ryushin0)을 main에 그대로 fast-forward로 올립니다.
+# 4. deploy: GITHUB_TOKEN 푸시는 다른 워크플로를 깨우지 않으므로 deploy.yml을 직접 불러 Cloudflare Pages에 올립니다.
 #    스쿼시 병합은 커밋 작성자가 github-actions[bot]이 되어 쓰지 않습니다. 실패하면 PR을 열어 둡니다.
 # 바로 돌리려면: gh workflow run sync-ark.yml
 
@@ -149,3 +150,9 @@ jobs:
           fi
           git push origin "$SHA:refs/heads/main"
           git push origin --delete sync/ark
+
+  deploy:
+    name: 배포
+    needs: merge
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit
