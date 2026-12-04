@@ -107,16 +107,16 @@
 
 ![JavaScript, HTML, CSS, Vite, Vitest, pnpm, GitHub Actions](https://skillicons.dev/icons?i=js,html,css,vite,vitest,pnpm,githubactions)
 
-| 구분      | 사용 기술                                                                                                                       |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| 런타임    | 순수 자바스크립트(ES 모듈, 프레임워크 없음), 직접 만든 DOM 패치·이벤트 위임·해시 라우터, 네이티브 `<dialog>`                    |
-| 그림      | Wikimedia Commons API로 받아 `sips`·`cwebp`로 줄인 WebP 두 벌(`srcset`), macOS Vision으로 찾은 초점을 `object-position`으로     |
-| 스타일    | CSS 변수(먹색·뼈색 두 표면), 컨테이너 쿼리, 웹 폰트 Neuton(영문·숫자)·마루 부리(한글, 화면 글자만 담은 파일과 나머지 글자 조각) |
-| 구조      | Feature-Sliced Design v2.1(Steiger), JSDoc + `tsc --checkJs`                                                                    |
-| 3D        | Babylon.js 9(`@babylonjs/core` ES 모듈, 쓰는 모듈만 경로로 가져와 전장에 들어갈 때 받음), 저장소에 둔 GLSL 셰이더               |
-| 품질      | ESLint, Prettier, Vitest(jsdom), Storybook 10(`@storybook/html-vite`, addon-a11y), Playwright + axe, size-limit, Lighthouse CI  |
-| 모니터링  | Sentry(DSN이 있을 때만, 나중에 불러옴), web-vitals                                                                              |
-| 빌드·배포 | Vite 8, GitHub Actions, Vercel(정적 배포)                                                                                       |
+| 구분      | 사용 기술                                                                                                                                                                                             |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 런타임    | 순수 자바스크립트(ES 모듈, 프레임워크 없음), 직접 만든 DOM 패치·이벤트 위임·해시 라우터, 네이티브 `<dialog>`                                                                                          |
+| 그림      | Wikimedia Commons API로 받아 `sips`·`cwebp`로 줄인 WebP 두 벌(`srcset`), macOS Vision으로 찾은 초점을 `object-position`으로                                                                           |
+| 스타일    | CSS 변수(먹색·뼈색 두 표면), 컨테이너 쿼리, PostCSS(postcss-preset-env: browserslist 기준 하위 호환·벤더 접두사), 웹 폰트 Neuton(영문·숫자)·마루 부리(한글, 화면 글자만 담은 파일과 나머지 글자 조각) |
+| 구조      | Feature-Sliced Design v2.1(Steiger), JSDoc + `tsc --checkJs`                                                                                                                                          |
+| 3D        | Babylon.js 9(`@babylonjs/core` ES 모듈, 쓰는 모듈만 경로로 가져와 전장에 들어갈 때 받음), 저장소에 둔 GLSL 셰이더                                                                                     |
+| 품질      | ESLint, Prettier, Vitest(jsdom), Storybook 10(`@storybook/html-vite`, addon-a11y), Playwright + axe, size-limit, Lighthouse CI                                                                        |
+| 모니터링  | Sentry(DSN이 있을 때만, 나중에 불러옴), web-vitals                                                                                                                                                    |
+| 빌드·배포 | Vite 8, GitHub Actions, Vercel(정적 배포)                                                                                                                                                             |
 
 ## 시작하기
 

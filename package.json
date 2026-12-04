@@ -57,6 +57,7 @@
     "globals": "17.14.0",
     "harfbuzzjs": "1.6.4",
     "jsdom": "31.0.1",
+    "postcss-preset-env": "11.6.3",
     "prettier": "3.10.1",
     "size-limit": "14.3.0",
     "steiger": "0.10.0",
@@ -75,5 +76,10 @@
     "@fontsource/raleway": "5.3.0",
     "@sentry/browser": "11.17.0",
     "web-vitals": "6.2.3"
-  }
+  },
+  "browserslist": [
+    "> 0.5%",
+    "last 2 versions",
+    "not dead"
+  ]
 }
