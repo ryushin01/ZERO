@@ -4,3 +4,10 @@ allowBuilds:
 overrides:
   # @lhci/cli → proxy-agent → get-uri가 쓰는 basic-ftp 5.x의 알려진 취약점(GHSA-r4jh-29pc-gfqr 등) 대신 고친 버전
   basic-ftp: 6.2.6
+  # ESLint 등이 쓰는 cross-spawn 7.0.x의 알려진 취약점(critical·high) 대신 같은 메이저의 고친 버전
+  "cross-spawn@<7.1.0": ^7.1.0
+  # Lighthouse(Sentry) 경로의 glob 14.0.x, minimatch 11.0.x 알려진 취약점(medium) 대신 같은 메이저의 고친 버전
+  "glob@>=13.0.5 <14.0.6": ^14.0.6
+  "minimatch@>=7.4.0 <11.0.8": ^11.0.8
+  # Storybook·Lighthouse가 쓰는 ws 8.x의 알려진 취약점(GHSA-37g9-w4hg-h9qr, high) 대신 고친 버전
+  "ws@>=8.0.0 <8.23.0": ^8.23.0
