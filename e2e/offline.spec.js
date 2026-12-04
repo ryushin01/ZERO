@@ -9,7 +9,7 @@ import { expectAccessible, goOffline, phaseOf } from "./helpers.js";
  * 전장 3D(Babylon.js)의 오프라인 검사는 소프트웨어 렌더러가 필요해 e2e/stage.spec.js에 있습니다.
  *
  * 배포본도 같은 검사로 확인합니다(배포 주소 밖 요청을 모두 끊음):
- * `E2E_BASE_URL=https://zero-ryushin01.vercel.app pnpm exec playwright test offline stage`
+ * `E2E_BASE_URL=https://zero-ryushin01.pages.dev pnpm exec playwright test offline stage`
  */
 
 /** 깨진 그림: 받기를 마쳤는데 크기가 0인(받지 못한) 그림의 주소 */

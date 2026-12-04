@@ -6,7 +6,7 @@
 
 세계 신화 도서관 [Ark](https://github.com/ryushin01/Ark)의 신과 영웅, 아더 왕·아킬레우스·손오공 같은 전설의 영웅, 메두사·케르베로스 같은 신화 속 괴물까지 <!--count:figures-->475<!--/count-->명을 카드로 모으고, 엑스칼리버·묠니르·글레이프니르 같은 신화 무구 <!--count:armaments-->143<!--/count-->점을 휘둘러 기록을 지우려는 괴물과 태초의 공허 ‘영(零)’에 맞서는 웹 덱빌딩 게임입니다.
 
-**[바로 플레이하기](https://zero-ryushin01.vercel.app/)** · [운영 백오피스 데모](https://zero-ryushin01.vercel.app/backoffice/) · [Storybook](https://zero-ryushin01.vercel.app/storybook/index.html) · 설치 없이 브라우저에서 키보드나 마우스, 터치로 플레이합니다.
+**[바로 플레이하기](https://zero-ryushin01.pages.dev/)** · [운영 백오피스 데모](https://zero-ryushin01.pages.dev/backoffice/) · [Storybook](https://zero-ryushin01.pages.dev/storybook/index.html) · 설치 없이 브라우저에서 키보드나 마우스, 터치로 플레이합니다.
 
 > **프로젝트 상태:** 프레임워크 없이 순수 자바스크립트로 만든 **포트폴리오 프로젝트**입니다. 신·영웅·몬스터와 신화 계열, 유물, 탈것·동반자 짝은 Ark의 기록을 그대로 가져오고 매일 자동으로 맞춥니다([Ark 동기화](docs/development.md#ark-데이터-동기화)). Ark에 아직 없던 전설의 영웅은 위키백과로 확인해 ZERO가 먼저 더한 뒤 Ark로 옮겼습니다. 카드·괴물·전장·무구 그림은 그 신화를 그린 옛 회화·판화·삽화를 Wikimedia Commons의 퍼블릭 도메인·CC 자료에서 골라 썼고, 출처는 [README의 출처](#출처)에 모았습니다. 진행 상황은 브라우저에만 저장합니다.
 
@@ -58,7 +58,7 @@
 
 카드·무구 수치와 출시, 덱 밸런스 지표, 오늘의 신화 일정, 전장·괴물·보스 설정, 2인 듀얼 현황을 보는 운영 화면입니다. 같은 배포의 `/backoffice/`에 있고, 게임과 따로 빌드해 게임은 백오피스 코드를 받지 않습니다.
 
-**[백오피스 데모 열기](https://zero-ryushin01.vercel.app/backoffice/)** → 첫 화면의 **「관리자로 둘러보기」**를 누르면 데모 관리자로 들어갑니다(로그인·계정 없음). 오른쪽 띠의 메뉴 단추(또는 휴대폰 오른쪽 위)로 화면을 옮깁니다.
+**[백오피스 데모 열기](https://zero-ryushin01.pages.dev/backoffice/)** → 첫 화면의 **「관리자로 둘러보기」**를 누르면 데모 관리자로 들어갑니다(로그인·계정 없음). 오른쪽 띠의 메뉴 단추(또는 휴대폰 오른쪽 위)로 화면을 옮깁니다.
 
 | 대시보드                                                                                                                                       | 카드 편집                                                                                                                                        |
 | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -116,7 +116,7 @@
 | 3D        | Babylon.js 9(`@babylonjs/core` ES 모듈, 쓰는 모듈만 경로로 가져와 전장에 들어갈 때 받음), 저장소에 둔 GLSL 셰이더                                                                                     |
 | 품질      | ESLint, Prettier, Vitest(jsdom), Storybook 10(`@storybook/html-vite`, addon-a11y), Playwright + axe, size-limit, Lighthouse CI                                                                        |
 | 모니터링  | Sentry(DSN이 있을 때만, 나중에 불러옴), web-vitals                                                                                                                                                    |
-| 빌드·배포 | Vite 8, GitHub Actions, Vercel(정적 배포)                                                                                                                                                             |
+| 빌드·배포 | Vite 8, GitHub Actions, Cloudflare Pages(정적 배포)                                                                                                                                                   |
 
 ## 시작하기
 
@@ -128,7 +128,7 @@ pnpm install
 pnpm dev        # http://localhost:5173 (백오피스는 http://localhost:5173/backoffice/)
 ```
 
-`.env` 없이 바로 실행됩니다(`.env.example`의 `VITE_SENTRY_DSN`은 오류 수집용 선택 값). 신·무구 자료, 그림, 글꼴은 모두 저장소에 들어 있고 Ark는 `pnpm sync:ark` 때만 읽으므로, 인터넷이 끊겨도 `pnpm dev`나 `pnpm build && pnpm preview`로 모든 화면을 그대로 볼 수 있습니다. 바깥 주소는 도움말·출처의 링크뿐이고, 2인 듀얼은 한 기기에서 번갈아 두는 대전이라 서버가 없습니다. `e2e/offline.spec.js`가 localhost 밖 요청을 모두 끊은 채 게임의 모든 주소(처음 화면·새 판·오늘의 신화·도감 모든 탭·카드 상세·도움말·듀얼·없는 주소)와 백오피스 모든 화면을 열어 내용·깨진 그림·axe를 확인하고, 한 판과 2인 듀얼을 끝까지 둔 뒤 바깥 요청이 하나도 없는지 봅니다. 전장 3D의 오프라인 검사는 `e2e/stage.spec.js`에 있습니다. 첫 화면을 받은 뒤 연결이 끊겨 아직 받지 않은 화면을 열지 못하면, 새로 고치지 않고 게임 안에서 안내하다가 연결되면 그 화면을 엽니다. 배포본은 `E2E_BASE_URL=https://zero-ryushin01.vercel.app pnpm exec playwright test offline stage`로 같은 검사를 돌립니다(배포 주소 밖 요청을 모두 끊음).
+`.env` 없이 바로 실행됩니다(`.env.example`의 `VITE_SENTRY_DSN`은 오류 수집용 선택 값). 신·무구 자료, 그림, 글꼴은 모두 저장소에 들어 있고 Ark는 `pnpm sync:ark` 때만 읽으므로, 인터넷이 끊겨도 `pnpm dev`나 `pnpm build && pnpm preview`로 모든 화면을 그대로 볼 수 있습니다. 바깥 주소는 도움말·출처의 링크뿐이고, 2인 듀얼은 한 기기에서 번갈아 두는 대전이라 서버가 없습니다. `e2e/offline.spec.js`가 localhost 밖 요청을 모두 끊은 채 게임의 모든 주소(처음 화면·새 판·오늘의 신화·도감 모든 탭·카드 상세·도움말·듀얼·없는 주소)와 백오피스 모든 화면을 열어 내용·깨진 그림·axe를 확인하고, 한 판과 2인 듀얼을 끝까지 둔 뒤 바깥 요청이 하나도 없는지 봅니다. 전장 3D의 오프라인 검사는 `e2e/stage.spec.js`에 있습니다. 첫 화면을 받은 뒤 연결이 끊겨 아직 받지 않은 화면을 열지 못하면, 새로 고치지 않고 게임 안에서 안내하다가 연결되면 그 화면을 엽니다. 배포본은 `E2E_BASE_URL=https://zero-ryushin01.pages.dev pnpm exec playwright test offline stage`로 같은 검사를 돌립니다(배포 주소 밖 요청을 모두 끊음).
 
 | 명령                                             | 설명                                                                                                 |
 | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |

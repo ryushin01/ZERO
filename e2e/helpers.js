@@ -81,15 +81,26 @@ export async function fightToEnd(page) {
   }
 }
 
-/** 운영(Vercel)에서 앱 문서에 붙는 헤더. vercel.json에서 읽어 미리보기 서버의 응답에 똑같이 붙입니다. */
+/**
+ * 운영(Cloudflare Pages)에서 붙는 헤더. public/_headers에서 읽어 미리보기 서버의 응답에 똑같이 붙입니다.
+ * 형식: 들여쓰지 않은 줄이 경로(끝의 *는 그 아래 전부), 들여쓴 줄이 "이름: 값". 여러 규칙에 맞으면 모두 합칩니다.
+ */
 export function productionHeaders(path) {
-  const config = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+  const text = readFileSync(new URL("../public/_headers", import.meta.url), "utf8");
   /** @type {Record<string, string>} */
   const headers = {};
-  for (const rule of config.headers) {
-    const pattern = new RegExp(`^${rule.source.replace(/\(\.\*\)/g, ".*")}$`);
-    if (!pattern.test(path)) continue;
-    for (const { key, value } of rule.headers) headers[key.toLowerCase()] = value;
+  let matches = false;
+  for (const line of text.split("\n")) {
+    if (!line.trim() || line.trimStart().startsWith("#")) continue;
+    if (!/^\s/.test(line)) {
+      const rule = line.trim();
+      const pattern = new RegExp(`^${rule.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*")}$`);
+      matches = pattern.test(path);
+      continue;
+    }
+    if (!matches) continue;
+    const at = line.indexOf(":");
+    headers[line.slice(0, at).trim().toLowerCase()] = line.slice(at + 1).trim();
   }
   return headers;
 }

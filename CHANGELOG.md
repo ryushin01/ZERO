@@ -4,6 +4,7 @@
 
 ## 2026-12-05
 
+- 변경: 배포를 Vercel(`zero-myth`, https://zero-ryushin01.vercel.app/)에서 Cloudflare Pages(`zero-ryushin01`, https://zero-ryushin01.pages.dev/)로 옮김. `deploy.yml`이 main 푸시 때 빌드 뒤 `wrangler pages deploy dist`로 올리고, Ark 동기화도 끝나면 `deploy.yml`을 불러 배포함(GITHUB_TOKEN 푸시는 다른 워크플로를 깨우지 않음). 응답 헤더는 `vercel.json`에서 `public/_headers`로 옮기고 E2E가 그 파일을 읽어 같은 헤더로 CSP를 검사. 운영 주소를 쓰던 canonical·공유 메타·robots·sitemap·결과 공유 링크를 새 주소로 바꿈
 - 추가: PostCSS(`postcss-preset-env` 11.6.3, `postcss.config.js`). 게임과 백오피스 두 Vite 빌드가 함께 쓰며, `package.json`의 browserslist(`> 0.5%, last 2 versions, not dead`)에 맞춰 최신 CSS 문법의 하위 호환과 벤더 접두사를 붙임(빌드 CSS의 `-webkit-` 5 → 19곳). 화면은 그대로
 - 변경: Ark 자동 동기화가 검사를 통과한 동기화 커밋을 스쿼시 병합하지 않고 `main`에 그대로 fast-forward로 올림. 스쿼시 병합은 커밋 작성자가 `github-actions[bot]`이 되어 기여자 규칙(ryushin01만)에 어긋났음. 검사 뒤 `sync/ark`나 `main`이 바뀌었으면 멈추고 PR을 열어 둠
 - 보안: 개발 도구가 쓰는 하위 의존성의 알려진 취약점을 `pnpm-workspace.yaml`의 `overrides`로 같은 메이저 안의 고친 버전으로 올림. `cross-spawn` 7.0.6 → 7.1.2(critical·high, ESLint 경로), `glob` 14.0.4 → 14.0.7·`minimatch` 11.0.7 → 11.0.10(medium, Lighthouse 경로), `ws` → 8.23.1(high, Storybook 경로). 게임·백오피스 화면과 기능은 그대로

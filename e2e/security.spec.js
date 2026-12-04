@@ -15,7 +15,7 @@ test.describe("보안 헤더", () => {
 
   test("운영과 같은 CSP에서 한 판·도감·카드 상세·듀얼을 돌아도 위반이 없습니다", async ({ page }) => {
     const headers = productionHeaders("/");
-    // 앱 문서(/) 응답에만 운영 헤더를 붙입니다. (미리보기 서버는 vercel.json을 읽지 않음)
+    // 앱 문서(/) 응답에만 운영 헤더를 붙입니다. (미리보기 서버는 _headers를 읽지 않음)
     await page.route(
       (url) => url.pathname === "/" || url.pathname === "/index.html",
       async (route) => {

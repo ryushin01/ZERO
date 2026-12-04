@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /storybook/
 
-Sitemap: https://zero-ryushin01.vercel.app/sitemap.xml
+Sitemap: https://zero-ryushin01.pages.dev/sitemap.xml

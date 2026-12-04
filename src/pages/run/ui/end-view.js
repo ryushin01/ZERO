@@ -7,7 +7,7 @@ import { h } from "#shared/lib/index.js";
 
 /** @typedef {import("#app/render/app.js").PageContext} Ctx */
 
-const SITE_URL = "https://zero-ryushin01.vercel.app/";
+const SITE_URL = "https://zero-ryushin01.pages.dev/";
 
 /** 지난 판 한 줄 @param {import("#features/run/index.js").Records["history"][number]} past */
 const pastLine = (past) =>

@@ -62,10 +62,10 @@ describe("오늘의 신화", () => {
 
   it("나눌 글에 날짜와 결과, 주소가 들어갑니다", () => {
     const run = { ...createRun({ seed: 4, guide: "greek", daily: "2026-11-10" }), phase: "defeat" };
-    const text = shareText(run, "https://zero-ryushin01.vercel.app/");
+    const text = shareText(run, "https://zero-ryushin01.pages.dev/");
     expect(text).toContain("오늘의 신화 11월 10일");
     expect(text).toContain("그리스 신화 · 1장에서 쓰러짐");
-    expect(text).toContain("https://zero-ryushin01.vercel.app/");
+    expect(text).toContain("https://zero-ryushin01.pages.dev/");
   });
 });
 
