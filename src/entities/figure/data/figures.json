@@ -2871,7 +2871,7 @@
     "pantheonSlug": "arthurian",
     "kind": "hero",
     "grade": null,
-    "name": "아서 왕",
+    "name": "아더 왕",
     "nameEn": "King Arthur",
     "epithet": "브리튼의 왕",
     "domains": [
@@ -3049,7 +3049,7 @@
     "grade": null,
     "name": "귀네비어",
     "nameEn": "Guinevere",
-    "epithet": "아서 왕의 왕비",
+    "epithet": "아더 왕의 왕비",
     "domains": [
       "왕비",
       "궁정의 사랑"
@@ -3077,7 +3077,7 @@
     "grade": null,
     "name": "우서 펜드래건",
     "nameEn": "Uther Pendragon",
-    "epithet": "아서 왕의 아버지",
+    "epithet": "아더 왕의 아버지",
     "domains": [
       "왕권",
       "브리튼"
