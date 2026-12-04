@@ -261,13 +261,13 @@
   },
   {
     "slug": "arthurian",
-    "name": "아서왕 전설",
+    "name": "아더왕 전설",
     "nameEn": "Arthurian",
     "region": "브리튼",
     "continent": "europe",
     "eraLabel": "12세기경",
     "eraYear": 1136,
-    "summary": "브리튼의 왕 아서와 원탁의 기사들, 마법사 멀린과 성배 탐색을 그린 중세 유럽의 기사 전설입니다."
+    "summary": "브리튼의 왕 아더와 원탁의 기사들, 마법사 멀린과 성배 탐색을 그린 중세 유럽의 기사 전설입니다."
   },
   {
     "slug": "hungarian",
