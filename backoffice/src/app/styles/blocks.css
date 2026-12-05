@@ -403,7 +403,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: grayscale(0.85) contrast(0.95);
+  filter: grayscale(0.85) contrast(0.95) brightness(calc(1 - var(--night) * 0.3)); /* 밤이 되면 그림도 어두워짐(빛 변화) */
 }
 
 /* 어두운 이름표(레퍼런스의 구성원 이름 상자) */
@@ -468,7 +468,7 @@
 }
 
 .btn--solid:hover {
-  background: #2f2f2f;
+  background: var(--ink-hover);
   box-shadow: var(--shadow);
 }
 
@@ -984,7 +984,7 @@ legend {
 }
 
 .confirm::backdrop {
-  background: rgba(72, 72, 72, 0.35);
+  background: var(--scrim);
 }
 
 .confirm h2 {

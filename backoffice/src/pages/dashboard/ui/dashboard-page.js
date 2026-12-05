@@ -76,7 +76,7 @@ export const dashboardPage = {
       ),
       h(
         "section",
-        { class: "section section--tint", "aria-labelledby": "works-title" },
+        { class: "section section--tint", "aria-labelledby": "works-title", "data-night-trigger": "" },
         h("h2", { class: "section__title", id: "works-title" }, h("small", null, "운영 영역"), "Works"),
         h(
           "div",

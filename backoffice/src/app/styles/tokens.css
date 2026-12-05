@@ -1,20 +1,65 @@
 /* 레퍼런스(Studio Wøy)에서 잰 값. 대비를 맞추려고 고친 값은 따로 적었습니다. */
 :root {
-  /* 색 */
-  --rail: #f2f3f3; /* 액자 띠 */
-  --panel: #e8e7e7; /* 본문 판 */
-  --section: #e0e0e0; /* 작품 구역 */
-  --block: #e7eaea; /* 그림 상자 */
-  --paper: #f2f3f3; /* 설명 상자 */
-  --cover-soft: #f6f6f6; /* 블록 열기 덮개 1 */
-  --cover-deep: #d2d2d2; /* 블록 열기 덮개 2 */
-  --ink: #484848; /* 글자·어두운 상자 */
-  --ink-on-dark: #e7eaea;
-  --ink-soft: #575757; /* 레퍼런스의 옅은 회색 rgba(72,72,72,.6)은 판 위 대비 약 3.5:1이라, 같은 회색 계열에서 5.4:1로 진하게 */
-  --line: rgba(72, 72, 72, 0.2);
-  --danger: #8a1f1f; /* 오류(레퍼런스에 없는 색. 같은 무채색 판 위 대비 7:1) */
-  --shadow: 7px 7px 16px rgba(72, 72, 72, 0.2);
-  --shadow-soft: 7px 7px 16px rgba(72, 72, 72, 0.1);
+  /* 낮↔밤 진행률(0=낮 라이트, 1=밤 다크). Works 구역에 닿으면 day-night 기능이 0→1로 올립니다. */
+  --night: 0;
+
+  /* 낮(라이트) 색 */
+  --day-rail: #f2f3f3; /* 액자 띠 */
+  --day-panel: #e8e7e7; /* 본문 판 */
+  --day-section: #e0e0e0; /* 작품 구역 */
+  --day-block: #e7eaea; /* 그림 상자 */
+  --day-paper: #f2f3f3; /* 설명 상자 */
+  --day-cover-soft: #f6f6f6; /* 블록 열기 덮개 1 */
+  --day-cover-deep: #d2d2d2; /* 블록 열기 덮개 2 */
+  --day-ink: #484848; /* 글자·어두운 상자 */
+  --day-ink-on-dark: #e7eaea;
+  --day-ink-soft: #575757; /* 레퍼런스의 옅은 회색 rgba(72,72,72,.6)은 판 위 대비 약 3.5:1이라, 같은 회색 계열에서 5.4:1로 진하게 */
+  --day-ink-hover: #2f2f2f;
+  --day-line: rgba(72, 72, 72, 0.2);
+  --day-veil: rgba(242, 243, 243, 0.6);
+  --day-scrim: rgba(72, 72, 72, 0.35);
+  --day-danger: #8a1f1f; /* 오류(레퍼런스에 없는 색. 같은 무채색 판 위 대비 7:1) */
+  --day-shadow-ink: rgba(72, 72, 72, 0.2);
+
+  /* 밤(다크) 색: 같은 무채색 계열을 어둡게. 모든 글자는 바탕 위 대비 4.5:1 이상 */
+  --night-rail: #141515;
+  --night-panel: #1b1c1c;
+  --night-section: #101111;
+  --night-block: #262828;
+  --night-paper: #212323;
+  --night-cover-soft: #2b2d2d;
+  --night-cover-deep: #0c0d0d;
+  --night-ink: #e7eaea;
+  --night-ink-on-dark: #181919;
+  --night-ink-soft: #b9bdbd;
+  --night-ink-hover: #ffffff;
+  --night-line: rgba(231, 234, 234, 0.22);
+  --night-veil: rgba(20, 21, 21, 0.6);
+  --night-scrim: rgba(0, 0, 0, 0.6);
+  --night-danger: #ff9d9d;
+  --night-shadow-ink: rgba(0, 0, 0, 0.5);
+
+  /* 지금 색: 진행률만큼 낮→밤으로 섞습니다(CSS 변수 하나만 바뀌므로 자바스크립트는 색을 계산하지 않음) */
+  /* 글자색은 배경이 중간 회색일 때 빠르게 뒤집어(0.45→0.55) 회색 위 회색 글자로 머무는 구간을 줄입니다 */
+  --flip: clamp(0, calc((var(--night) - 0.45) * 10), 1);
+  --rail: color-mix(in oklab, var(--night-rail) calc(var(--night) * 100%), var(--day-rail));
+  --panel: color-mix(in oklab, var(--night-panel) calc(var(--night) * 100%), var(--day-panel));
+  --section: color-mix(in oklab, var(--night-section) calc(var(--night) * 100%), var(--day-section));
+  --block: color-mix(in oklab, var(--night-block) calc(var(--night) * 100%), var(--day-block));
+  --paper: color-mix(in oklab, var(--night-paper) calc(var(--night) * 100%), var(--day-paper));
+  --cover-soft: color-mix(in oklab, var(--night-cover-soft) calc(var(--night) * 100%), var(--day-cover-soft));
+  --cover-deep: color-mix(in oklab, var(--night-cover-deep) calc(var(--night) * 100%), var(--day-cover-deep));
+  --ink: color-mix(in oklab, var(--night-ink) calc(var(--flip) * 100%), var(--day-ink));
+  --ink-on-dark: color-mix(in oklab, var(--night-ink-on-dark) calc(var(--flip) * 100%), var(--day-ink-on-dark));
+  --ink-soft: color-mix(in oklab, var(--night-ink-soft) calc(var(--flip) * 100%), var(--day-ink-soft));
+  --ink-hover: color-mix(in oklab, var(--night-ink-hover) calc(var(--flip) * 100%), var(--day-ink-hover));
+  --line: color-mix(in oklab, var(--night-line) calc(var(--night) * 100%), var(--day-line));
+  --veil: color-mix(in oklab, var(--night-veil) calc(var(--night) * 100%), var(--day-veil));
+  --scrim: color-mix(in oklab, var(--night-scrim) calc(var(--night) * 100%), var(--day-scrim));
+  --danger: color-mix(in oklab, var(--night-danger) calc(var(--night) * 100%), var(--day-danger));
+  --shadow-ink: color-mix(in oklab, var(--night-shadow-ink) calc(var(--night) * 100%), var(--day-shadow-ink));
+  --shadow: 7px 7px 16px var(--shadow-ink);
+  --shadow-soft: 7px 7px 16px color-mix(in oklab, var(--shadow-ink) 50%, transparent);
 
   /* 글꼴 */
   --font-ko: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", sans-serif;
