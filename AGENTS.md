@@ -1,6 +1,6 @@
 # AGENTS.md — ZERO (신화 덱빌딩)
 
-AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때 지킬 규칙입니다. 자세한 내용은 `docs/development.md`, `docs/card-rules.md`, `docs/accessibility.md`, `README.md`에 있습니다.
+AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때 지킬 규칙입니다. 자세한 내용은 `docs/development.md`, `docs/ARCHITECTURE.md`, `docs/adr/`, `docs/RUNBOOK.md`, `docs/card-rules.md`, `docs/accessibility.md`, `DEPLOYMENT.md`, `ROADMAP.md`, `SECURITY.md`, `README.md`에 있습니다.
 
 ## 1. 프로젝트 개요
 
@@ -41,6 +41,7 @@ pnpm dev   # http://localhost:5173
 | ----------------------------------- | --------------------------------------------------------------------------------------- |
 | `pnpm format:check` / `pnpm format` | Prettier 검사 / 정리(Markdown 포함)                                                     |
 | `pnpm lint`                         | ESLint                                                                                  |
+| `pnpm lint:css`                     | Stylelint(`stylelint-config-standard`)                                                  |
 | `pnpm lint:fsd`                     | Steiger(FSD)                                                                            |
 | `pnpm check`                        | **CI와 같은 검사 전부**(`scripts/check.mjs`). `pnpm check static build`처럼 단계를 고름 |
 | `pnpm typecheck`                    | `tsc` JSDoc 타입 검사                                                                   |
@@ -55,7 +56,7 @@ pnpm dev   # http://localhost:5173
 - 시각 회귀(`e2e/visual.spec.js`, `e2e/storybook.spec.js`)는 Linux에서만 비교합니다. 기준 이미지는 `pnpm test:visual:update` 또는 CI를 「시각 회귀 기준 이미지 다시 만들기」(`gh workflow run ci.yml --ref <브랜치> -f update_snapshots=true`)로 돌린 결과물 `visual-snapshots-*`로 만듭니다.
 - 백오피스 E2E: `e2e/backoffice.spec.js`가 오프라인으로 데모 입장 → 카드 수정 → 게임 반영, 숨김·초기화, 오류 초점, 메뉴 모달, 화면별 제목·axe, CSP를 봅니다.
 - 오프라인 검사: `e2e/offline.spec.js`가 localhost 밖 요청을 모두 막은 채 게임 모든 주소·도감 모든 탭·카드 상세·한 판과 듀얼 끝까지·백오피스 모든 화면이 내용과 함께 뜨고 axe 통과·바깥 요청 0건인지 봅니다. 배포본은 `E2E_BASE_URL=<주소>`, 포트는 `E2E_PORT`. 실행 중 Ark·Commons 등 바깥 API를 부르지 않습니다(자료는 `sync:ark`·`illustrations`로 미리 받아 커밋).
-- 커밋 훅(husky 등)은 없으므로 PR 전에 위 검사를 직접 돌립니다. CI·배포·동기화 상태는 명령 결과(`gh pr checks`, `gh run list`, 주소 200 확인)로 확인한 뒤에만 말합니다.
+- 커밋할 때 Husky + lint-staged(`.lintstagedrc.json`)가 바뀐 파일에 ESLint·Stylelint·Prettier를 돌립니다(`prepare`가 설치, `--no-verify` 금지). PR 전에는 위 검사를 직접 돌립니다. CI·배포·동기화 상태는 명령 결과(`gh pr checks`, `gh run list`, 주소 200 확인)로 확인한 뒤에만 말합니다.
 - **테스트 원칙: Testing Library.** 구현 세부가 아니라 사용자가 보는 동작을 검사하고, 요소는 역할·이름으로 찾습니다. 표준과 다른 점: 프레임워크가 없어 `@testing-library/*`를 쓰지 않고 Vitest + jsdom에서 직접 DOM을 다룹니다(카드 앞면의 접근 가능한 이름 등 사용자가 보는 결과를 검사). 화면 흐름은 Playwright E2E, 접근성은 axe(`@axe-core/playwright`, 스토리마다 axe를 돌려 위반이면 실패 — `e2e/storybook.spec.js`).
 
 ## 5. 코드 스타일

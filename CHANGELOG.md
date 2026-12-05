@@ -4,6 +4,7 @@
 
 ## 2026-12-05
 
+- 추가: 검사·문서 정비(버전 1.2.3 그대로). Husky + lint-staged(커밋 때 바뀐 파일에 ESLint·Stylelint·Prettier, `prepare`는 `husky || true`), Stylelint(`stylelint-config-standard`, `pnpm lint:css`, `pnpm check static`에 포함, 클래스·변수 이름 규칙과 `no-descending-specificity`는 끔). 기존 CSS 위반 수정: 값 표기 정리, 숨김 요소의 `clip`을 `clip-path: inset(50%)`로, 카드 그림(`.card__art img`)의 중복 선언을 합침(실제 적용되던 `transform` 전환만 남김). 문서: SECURITY.md, ROADMAP.md, DEPLOYMENT.md, docs/ARCHITECTURE.md, docs/RUNBOOK.md, docs/adr/001, PR 템플릿. README CI 배지를 main 기준으로. 화면과 기능은 그대로
 - 추가: 백오피스 대시보드에서 스크롤해 Works 구역에 닿으면 낮(라이트)에서 밤(다크)으로 바뀌는 효과(Lumenstate 레퍼런스의 스크롤 연동 시간대 전환). 구역 윗변의 화면 위치로 진행률 `--night`(0~1)를 정하고(rAF·passive 스크롤), 색은 CSS `color-mix`로 섞음. 글자색은 배경이 중간 회색일 때 빠르게 뒤집고 그림은 밤에 어두워짐. 위로 올라가면 라이트로 돌아옴. 동작 줄이기에서는 보간 없이 바로 바뀜. 다크 색도 대비 4.5:1 이상(axe E2E로 확인)
 - 변경: 배포를 Vercel(`zero-myth`, https://zero-ryushin01.vercel.app/)에서 Cloudflare Pages(`zero-ryushin01`, https://zero-ryushin01.pages.dev/)로 옮김. `deploy.yml`이 main 푸시 때 빌드 뒤 `wrangler pages deploy dist`로 올리고, Ark 동기화도 끝나면 `deploy.yml`을 불러 배포함(GITHUB_TOKEN 푸시는 다른 워크플로를 깨우지 않음). 응답 헤더는 `vercel.json`에서 `public/_headers`로 옮기고 E2E가 그 파일을 읽어 같은 헤더로 CSP를 검사. 운영 주소를 쓰던 canonical·공유 메타·robots·sitemap·결과 공유 링크를 새 주소로 바꿈
 - 추가: PostCSS(`postcss-preset-env` 11.6.3, `postcss.config.js`). 게임과 백오피스 두 Vite 빌드가 함께 쓰며, `package.json`의 browserslist(`> 0.5%, last 2 versions, not dead`)에 맞춰 최신 CSS 문법의 하위 호환과 벤더 접두사를 붙임(빌드 CSS의 `-webkit-` 5 → 19곳). 화면은 그대로
