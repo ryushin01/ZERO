@@ -143,7 +143,7 @@
 }
 
 .nav::backdrop {
-  background: rgba(242, 243, 243, 0.6);
+  background: var(--veil);
 }
 
 @keyframes nav-in {
@@ -189,7 +189,7 @@
 
 .nav__link:hover,
 .nav__link[aria-current="page"] {
-  background: #2f2f2f;
+  background: var(--ink-hover);
 }
 
 .nav__link[aria-current="page"]::before {

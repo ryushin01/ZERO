@@ -156,6 +156,59 @@ test.describe("운영 백오피스", () => {
     expect(await page.evaluate(() => /** @type {any} */ (window).__cspViolations)).toEqual([]);
   });
 
+  test("Works 구역에 닿으면 라이트에서 다크로 바뀌고, 위로 올라가면 라이트로 돌아옵니다", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" }); // 설정 기본값은 동작 줄이기라 보간을 보려면 끕니다
+    await enter(page);
+    const night = () => page.evaluate(() => Number(document.documentElement.style.getPropertyValue("--night") || 0));
+    const tone = () => page.evaluate(() => document.documentElement.dataset.tone);
+    const scrollToWorks = (offset) =>
+      page.evaluate((offset) => {
+        const works = /** @type {HTMLElement} */ (document.querySelector("[data-night-trigger]"));
+        window.scrollTo(0, works.getBoundingClientRect().top + window.scrollY - offset);
+      }, offset);
+    const bg = () => page.evaluate(() => getComputedStyle(document.querySelector("main")).backgroundColor);
+
+    await expect(page.getByRole("heading", { name: "Works" })).toBeAttached();
+    expect(await night()).toBe(0);
+    const dayBg = await bg();
+
+    // 구역이 화면 아래쪽에 닿는 만큼 진행률이 오릅니다.
+    const height = page.viewportSize()?.height ?? 800;
+    await scrollToWorks(height * 0.65);
+    await expect.poll(night).toBeGreaterThan(0);
+    await expect.poll(night).toBeLessThan(1);
+
+    // 충분히 올라오면 다크: 배경이 바뀌고 모든 글자가 대비 기준을 지킵니다.
+    await scrollToWorks(height * 0.3);
+    await expect.poll(night).toBe(1);
+    expect(await tone()).toBe("night");
+    expect(await bg()).not.toBe(dayBg);
+    await expectAccessible(page);
+
+    // 다시 위로 올라가면 라이트로 돌아옵니다.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(night).toBe(0);
+    expect(await tone()).toBe("day");
+    expect(await bg()).toBe(dayBg);
+    await expectAccessible(page);
+  });
+
+  test("동작 줄이기에서는 중간 색 없이 바로 바뀝니다", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await enter(page);
+    await expect(page.getByRole("heading", { name: "Works" })).toBeAttached();
+    const seen = new Set();
+    for (const offset of [0.8, 0.7, 0.6, 0.5, 0.4, 0.3]) {
+      await page.evaluate((fraction) => {
+        const works = /** @type {HTMLElement} */ (document.querySelector("[data-night-trigger]"));
+        window.scrollTo(0, works.getBoundingClientRect().top + window.scrollY - innerHeight * fraction);
+      }, offset);
+      await page.waitForTimeout(100);
+      seen.add(await page.evaluate(() => document.documentElement.style.getPropertyValue("--night") || "0"));
+    }
+    expect([...seen].sort()).toEqual(["0", "1"]);
+  });
+
   test("휴대폰에서도 입장하고 메뉴를 엽니다 @mobile", async ({ page }) => {
     await enter(page);
     await expect(page).toHaveTitle("대시보드 — ZERO 백오피스");
