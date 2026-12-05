@@ -17,7 +17,7 @@ html {
   word-break: keep-all;
   font-variant-numeric: lining-nums;
   overflow-wrap: break-word;
-  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -54,7 +54,7 @@ select {
   padding: 0;
   margin: -1px;
   overflow: hidden;
-  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }

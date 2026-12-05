@@ -10,7 +10,6 @@
   padding: 0 var(--gutter);
   background: color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   color: var(--fg);
   transition:
     background-color 0.5s var(--ease),
@@ -70,7 +69,7 @@
   text-underline-offset: 0.4em;
 }
 
-@media (max-width: 640px) {
+@media (width <= 640px) {
   .site-header {
     grid-template-columns: auto 1fr;
   }

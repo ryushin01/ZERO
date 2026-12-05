@@ -213,7 +213,7 @@
   stroke-width: 2;
 }
 
-@media (max-width: 900px) {
+@media (width <= 900px) {
   .map__layout {
     grid-template-columns: 1fr;
     gap: 32px;
@@ -224,7 +224,7 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (width <= 640px) {
   .floor {
     grid-template-columns: 40px 1fr;
     min-height: 96px;

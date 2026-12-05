@@ -15,11 +15,11 @@
   --day-ink-on-dark: #e7eaea;
   --day-ink-soft: #575757; /* 레퍼런스의 옅은 회색 rgba(72,72,72,.6)은 판 위 대비 약 3.5:1이라, 같은 회색 계열에서 5.4:1로 진하게 */
   --day-ink-hover: #2f2f2f;
-  --day-line: rgba(72, 72, 72, 0.2);
-  --day-veil: rgba(242, 243, 243, 0.6);
-  --day-scrim: rgba(72, 72, 72, 0.35);
+  --day-line: rgb(72 72 72 / 20%);
+  --day-veil: rgb(242 243 243 / 60%);
+  --day-scrim: rgb(72 72 72 / 35%);
   --day-danger: #8a1f1f; /* 오류(레퍼런스에 없는 색. 같은 무채색 판 위 대비 7:1) */
-  --day-shadow-ink: rgba(72, 72, 72, 0.2);
+  --day-shadow-ink: rgb(72 72 72 / 20%);
 
   /* 밤(다크) 색: 같은 무채색 계열을 어둡게. 모든 글자는 바탕 위 대비 4.5:1 이상 */
   --night-rail: #141515;
@@ -32,14 +32,15 @@
   --night-ink: #e7eaea;
   --night-ink-on-dark: #181919;
   --night-ink-soft: #b9bdbd;
-  --night-ink-hover: #ffffff;
-  --night-line: rgba(231, 234, 234, 0.22);
-  --night-veil: rgba(20, 21, 21, 0.6);
-  --night-scrim: rgba(0, 0, 0, 0.6);
+  --night-ink-hover: #fff;
+  --night-line: rgb(231 234 234 / 22%);
+  --night-veil: rgb(20 21 21 / 60%);
+  --night-scrim: rgb(0 0 0 / 60%);
   --night-danger: #ff9d9d;
-  --night-shadow-ink: rgba(0, 0, 0, 0.5);
+  --night-shadow-ink: rgb(0 0 0 / 50%);
 
   /* 지금 색: 진행률만큼 낮→밤으로 섞습니다(CSS 변수 하나만 바뀌므로 자바스크립트는 색을 계산하지 않음) */
+
   /* 글자색은 배경이 중간 회색일 때 빠르게 뒤집어(0.45→0.55) 회색 위 회색 글자로 머무는 구간을 줄입니다 */
   --flip: clamp(0, calc((var(--night) - 0.45) * 10), 1);
   --rail: color-mix(in oklab, var(--night-rail) calc(var(--night) * 100%), var(--day-rail));
@@ -63,7 +64,7 @@
 
   /* 글꼴 */
   --font-ko: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", sans-serif;
-  --font-display: Raleway, var(--font-ko);
+  --font-display: raleway, var(--font-ko);
   --font-body: "Nunito Sans", var(--font-ko);
 
   /* 크기 */

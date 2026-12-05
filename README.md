@@ -1,6 +1,6 @@
 # ZERO - 신화 덱빌딩
 
-[![CI](https://github.com/ryushin01/ZERO/actions/workflows/ci.yml/badge.svg)](https://github.com/ryushin01/ZERO/actions/workflows/ci.yml)
+[![CI](https://github.com/ryushin01/ZERO/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/ZERO/actions/workflows/ci.yml)
 ![version](https://img.shields.io/badge/version-1.2.3-060403)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES2022-F7DF1E?logo=javascript&logoColor=black)
 
@@ -161,14 +161,17 @@ src/
 
 ## 문서
 
-| 문서                                           | 내용                                                                                                                                                                        |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [개발 가이드](docs/development.md)             | 구조 규칙, 렌더링 방식, 그림 받기, 데이터 동기화·전설 확장, 검사                                                                                                            |
-| [카드 규칙](docs/card-rules.md)                | 영역에서 효과를 계산하는 방식, 무구·세력, 전투 규칙, 난이도                                                                                                                 |
-| [접근성 점검](docs/accessibility.md)           | KWCAG 2.2 항목별 대응                                                                                                                                                       |
-| [시퀀스 다이어그램](docs/sequence-diagrams.md) | 전투 한 턴, 한 판의 진행과 자동 저장                                                                                                                                        |
-| [변경 기록](CHANGELOG.md)                      | 버전별 변경 사항                                                                                                                                                            |
-| [출처 전체 목록](docs/credits.md)              | 게임 그림 <!--count:illustrations-->674<!--/count-->점과 Ark 소장 그림 <!--count:arkArt-->475<!--/count-->점의 저작자·사용 허락·원본, 무구·전장 고증 자료와 Ark 유물의 출전 |
+| 문서                                                                                        | 내용                                                                                                                                                                        |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [개발 가이드](docs/development.md)                                                          | 구조 규칙, 렌더링 방식, 그림 받기, 데이터 동기화·전설 확장, 검사                                                                                                            |
+| [아키텍처](docs/ARCHITECTURE.md) · [ADR](docs/adr/001-프레임워크-없는-순수-자바스크립트.md) | 화면 축, FSD 계층, 실행 구조, 밸런스 반영 흐름, 기술 선택 이유                                                                                                              |
+| [배포](DEPLOYMENT.md) · [운영 매뉴얼](docs/RUNBOOK.md)                                      | Cloudflare Pages 배포·롤백, 장애 대응                                                                                                                                       |
+| [로드맵](ROADMAP.md) · [보안 정책](SECURITY.md)                                             | 지나온 단계와 다음 후보, 취약점 제보 방법                                                                                                                                   |
+| [카드 규칙](docs/card-rules.md)                                                             | 영역에서 효과를 계산하는 방식, 무구·세력, 전투 규칙, 난이도                                                                                                                 |
+| [접근성 점검](docs/accessibility.md)                                                        | KWCAG 2.2 항목별 대응                                                                                                                                                       |
+| [시퀀스 다이어그램](docs/sequence-diagrams.md)                                              | 전투 한 턴, 한 판의 진행과 자동 저장                                                                                                                                        |
+| [변경 기록](CHANGELOG.md)                                                                   | 버전별 변경 사항                                                                                                                                                            |
+| [출처 전체 목록](docs/credits.md)                                                           | 게임 그림 <!--count:illustrations-->674<!--/count-->점과 Ark 소장 그림 <!--count:arkArt-->475<!--/count-->점의 저작자·사용 허락·원본, 무구·전장 고증 자료와 Ark 유물의 출전 |
 
 ## 웹 폰트
 

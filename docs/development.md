@@ -145,6 +145,7 @@ Ark에 아직 없는 전설의 영웅·인물은 `scripts/legends/`에서 먼저
 | 검사             | 명령                 | 내용                                                                                                                                                                                                                                                                                             |
 | ---------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 한 번에          | `pnpm check`         | CI와 같은 검사 전부. `pnpm check static`·`build`·`e2e`·`lighthouse`로 단계를 고르고, 뒤의 `--옵션`은 Playwright·Lighthouse에 넘깁니다                                                                                                                                                            |
+| 정적 검사        | `pnpm lint:css`      | Stylelint(`stylelint-config-standard`, `.stylelintrc.json`). 폰트 CSS(`zero-serif*`)·`public` 등은 제외. CSS 클래스·변수 이름 규칙과 `no-descending-specificity`(순서 의존이 큰 인트로 CSS와 맞지 않음)는 끔                                                                                     |
 | 단위·화면 테스트 | `pnpm test`          | 카드 생성, 전투 규칙, 한 판의 흐름, DOM 패치, 조사, 카드 앞면의 접근 가능한 이름                                                                                                                                                                                                                 |
 | 커버리지         | `pnpm test:coverage` | 로직 계층(게임 규칙·밸런스 패치·전장 연출 이벤트, `vitest.config.js`의 `LOGIC_LAYERS`)은 줄·문장·함수·분기 80% 이상, 전체는 기준선(2026-11-27 값) 이상                                                                                                                                           |
 | 시각 회귀        | `pnpm test:e2e`      | `e2e/visual.spec.js`(게임·백오피스·인트로, 데스크톱·휴대폰)와 `e2e/storybook.spec.js`(스토리마다)를 Linux 기준 이미지와 비교. 날짜·Math.random 고정, 애니메이션 멈춤, 3D 캔버스·먼지 가림. 기준 이미지는 CI 「시각 회귀 기준 이미지 다시 만들기」 결과물(또는 `pnpm test:visual:update`, Docker) |
@@ -156,6 +157,8 @@ Ark에 아직 없는 전설의 영웅·인물은 `scripts/legends/`에서 먼저
 | 번들 크기 | `pnpm size` | 첫 화면에서 받는 묶음 전체(진입 묶음과 함께 받는 묶음)의 JS 115 kB, CSS 12 kB(gzip) 예산. `.size-limit.js`가 빌드 매니페스트로 묶음을 고름 |
 | Lighthouse | `pnpm lhci` | 처음 화면·도감·도움말을 데스크톱 기준 3번씩 재서 성능 90, 접근성 100, 권장 사항 95, SEO 90점과 LCP 2.5초·TBT 200ms·CLS 0.1 이하인지. `lighthouserc.json` |
 | Lighthouse(휴대폰) | `pnpm lhci:mobile` | 처음 화면을 휴대폰 기준(느린 4G·CPU 4배)으로 3번 재서 성능 90, 접근성 100점과 LCP 2.5초·TBT 200ms·CLS 0.1 이하인지. 데스크톱만 재면 글꼴이 늦게 와서 생기는 밀림을 놓칩니다. `lighthouserc.mobile.json` |
+
+커밋할 때는 Husky(`.husky/pre-commit`)가 lint-staged(`.lintstagedrc.json`)를 돌려 바뀐 파일에만 ESLint(--fix)·Stylelint(--fix)·Prettier를 적용합니다. `pnpm install`의 `prepare` 스크립트가 설치하고(`husky || true`라 CI·Git이 없는 환경에서도 실패하지 않음) `--no-verify`로 건너뛰지 않습니다.
 
 E2E는 동작 줄이기(`reducedMotion: "reduce"`) 환경에서 돕니다. 화면 전환 중 배경색이 바뀌는 사이에 명도 대비를 재는 오탐을 막고, 동작 줄이기 경로도 함께 검사합니다.
 

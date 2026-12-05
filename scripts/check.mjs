@@ -17,7 +17,7 @@ const LOCAL_LH = CI ? [] : ["--upload.target=filesystem"];
 
 /** @type {Record<string, string[][]>} */
 const STAGES = {
-  static: [["format:check"], ["lint"], ["lint:fsd"], ["typecheck"], ["test:coverage"]],
+  static: [["format:check"], ["lint"], ["lint:css"], ["lint:fsd"], ["typecheck"], ["test:coverage"]],
   build: [["build"], ["size"]],
   e2e: [["test:e2e"]],
   "lighthouse:desktop": [["lhci", ...LOCAL_LH]],

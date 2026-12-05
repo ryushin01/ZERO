@@ -11,14 +11,14 @@
   --dark-bg: var(--ink);
   --dark-fg: var(--bone);
   --dark-muted: #9a988f; /* 7.07:1 */
-  --dark-line: rgb(233 234 228 / 0.18);
+  --dark-line: rgb(233 234 228 / 18%);
   --dark-signal: #ff6a33; /* 7.17:1 */
 
   /* 밝은 표면 */
   --light-bg: var(--bone);
   --light-fg: var(--ink);
   --light-muted: #5b5a55; /* 5.71:1 */
-  --light-line: rgb(6 4 3 / 0.16);
+  --light-line: rgb(6 4 3 / 16%);
   --light-signal: #a8360c; /* 5.43:1 */
 
   /*
@@ -26,11 +26,10 @@
    * 제목·본문·이름이 모두 같은 짝을 쓰고, 받기 전에는 고문서 분위기가 남도록 올드스타일 세리프와 운영체제 명조로 잇습니다.
    */
   --font-display:
-    "Neuton", "ZeroSerif", Garamond, Baskerville, "AppleMyungjo", "Noto Serif CJK KR", "Noto Serif KR", "Batang", serif;
+    "Neuton", "ZeroSerif", garamond, baskerville, "AppleMyungjo", "Noto Serif CJK KR", "Noto Serif KR", "Batang", serif;
   --font-serif-ko: var(--font-display);
   --font-name: var(--font-display);
   --font-sans: var(--font-display);
-
   --fs-xxs: 0.6875rem; /* 11 */
   --fs-xs: 0.75rem; /* 12 */
   --fs-s: 0.875rem;
@@ -38,13 +37,12 @@
   --fs-l: 1.5rem;
   --fs-xl: clamp(2rem, 5vw, 3.5rem);
   --fs-xxl: clamp(3rem, 12vw, 9rem);
-
   --tracking-wide: 0.14em;
   --tracking-label: 0.08em;
   --gutter: clamp(16px, 2vw, 24px);
   --header-h: 56px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --focus: 2px solid currentColor;
+  --focus: 2px solid currentcolor;
 }
 
 [data-surface="dark"] {
@@ -53,6 +51,7 @@
   --muted: var(--dark-muted);
   --line: var(--dark-line);
   --signal: var(--dark-signal);
+
   color-scheme: dark;
 }
 
@@ -62,5 +61,6 @@
   --muted: var(--light-muted);
   --line: var(--light-line);
   --signal: var(--light-signal);
+
   color-scheme: light;
 }
