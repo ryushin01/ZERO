@@ -150,6 +150,7 @@
   from {
     transform: translateX(-100%);
   }
+
   to {
     transform: translateX(0);
   }
@@ -169,7 +170,7 @@
   gap: 14px;
   min-height: 56px;
   padding: 6px 16px;
-  border-bottom: 1px solid rgba(231, 234, 234, 0.25);
+  border-bottom: 1px solid rgb(231 234 234 / 25%);
   background: var(--ink);
   color: var(--ink-on-dark);
   font-family: var(--font-display);
@@ -212,7 +213,7 @@
 }
 
 /* 휴대폰: 레퍼런스처럼 액자를 걷고 위쪽에 로고와 메뉴 단추만 둡니다. */
-@media (max-width: 768px) {
+@media (width <= 768px) {
   :root {
     --rail-size: 0px;
   }

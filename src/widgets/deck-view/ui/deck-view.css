@@ -5,7 +5,7 @@
   justify-items: center;
 }
 
-@media (max-width: 640px) {
+@media (width <= 640px) {
   .deck-view {
     grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
   }

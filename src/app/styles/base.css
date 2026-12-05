@@ -7,7 +7,6 @@
 }
 
 html {
-  -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
 
@@ -73,7 +72,7 @@ ol {
   margin: -1px;
   padding: 0;
   overflow: hidden;
-  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }
@@ -119,6 +118,7 @@ main:focus {
  */
 .fit {
   max-width: 100%;
+
   /* 너무 작아지지 않도록 rem 최소값을 두고(글자 크기 설정을 따름), 그래도 넘치면 줄을 바꿉니다. */
   font-size: clamp(var(--fit-min, 1.5rem), calc(100cqi / (var(--len, 8) * 0.92)), var(--fit-max, 3.5rem));
   overflow-wrap: anywhere;
@@ -178,7 +178,7 @@ main:focus {
   gap: 8px;
   min-height: 44px;
   padding: 10px 22px;
-  border: 1px solid currentColor;
+  border: 1px solid currentcolor;
   border-radius: 999px;
   font-size: var(--fs-s);
   font-weight: 500;

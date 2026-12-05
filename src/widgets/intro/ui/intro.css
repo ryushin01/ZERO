@@ -3,9 +3,9 @@
  * 바위 사진 대신 그레이디언트로 그린 틈(문)과 canvas 먼지를 씁니다. 글꼴은 무료 Cinzel·JetBrains Mono(Fontsource).
  * 대비 보정: 작은 글자(소리·건너뛰기)를 mist 45% → 62%, ENTER의 깜빡임 최저 투명도를 0.5 → 0.62로 올렸습니다.
  */
-@import "@fontsource/cinzel/latin-500.css";
-@import "@fontsource/jetbrains-mono/latin-400.css";
-@import "@fontsource/jetbrains-mono/latin-500.css";
+@import url("@fontsource/cinzel/latin-500.css");
+@import url("@fontsource/jetbrains-mono/latin-400.css");
+@import url("@fontsource/jetbrains-mono/latin-500.css");
 
 .has-intro,
 .has-intro body {
@@ -17,8 +17,10 @@
   --mist: 201 212 220;
   --signal: rgb(111 227 224);
   --pale: rgb(214 236 250);
+
   position: fixed;
   inset: 0;
+
   /* 처음 화면의 고리·제목(z-index 300)보다 위 */
   z-index: 1000;
   display: flex;
@@ -54,7 +56,7 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 34% 52% at 50% 45%, rgb(64 92 110 / 0.55), rgb(22 32 42 / 0.35) 48%, transparent 72%),
+    radial-gradient(ellipse 34% 52% at 50% 45%, rgb(64 92 110 / 55%), rgb(22 32 42 / 35%) 48%, transparent 72%),
     linear-gradient(180deg, rgb(8 11 15) 0%, rgb(12 17 22) 55%, rgb(4 6 8) 100%);
   animation: intro-breathe-zoom 18s ease-in-out infinite;
 }
@@ -68,12 +70,12 @@
   height: 74%;
   transform: translateX(-50%);
   background:
-    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.018) 0 2px, transparent 2px 13px),
-    repeating-linear-gradient(180deg, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 37px),
-    linear-gradient(90deg, rgb(10 15 20 / 0.95), rgb(46 68 82 / 0.7) 46%, rgb(46 68 82 / 0.7) 54%, rgb(10 15 20 / 0.95));
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 1.8%) 0 2px, transparent 2px 13px),
+    repeating-linear-gradient(180deg, rgb(0 0 0 / 16%) 0 1px, transparent 1px 37px),
+    linear-gradient(90deg, rgb(10 15 20 / 95%), rgb(46 68 82 / 70%) 46%, rgb(46 68 82 / 70%) 54%, rgb(10 15 20 / 95%));
   box-shadow:
-    inset 0 40px 60px rgb(3 5 7 / 0.9),
-    0 0 80px rgb(3 5 7 / 0.8);
+    inset 0 40px 60px rgb(3 5 7 / 90%),
+    0 0 80px rgb(3 5 7 / 80%);
 }
 
 .intro__wall {
@@ -82,11 +84,11 @@
   bottom: 12%;
   width: 46%;
   background:
-    radial-gradient(ellipse 18% 9% at 70% 30%, rgb(70 66 60 / 0.35), transparent 70%),
-    radial-gradient(ellipse 14% 12% at 82% 64%, rgb(84 72 58 / 0.4), transparent 70%),
-    radial-gradient(ellipse 22% 8% at 58% 82%, rgb(60 56 50 / 0.3), transparent 70%),
-    repeating-linear-gradient(97deg, rgb(255 255 255 / 0.012) 0 3px, transparent 3px 29px),
-    repeating-linear-gradient(183deg, rgb(0 0 0 / 0.18) 0 2px, transparent 2px 53px),
+    radial-gradient(ellipse 18% 9% at 70% 30%, rgb(70 66 60 / 35%), transparent 70%),
+    radial-gradient(ellipse 14% 12% at 82% 64%, rgb(84 72 58 / 40%), transparent 70%),
+    radial-gradient(ellipse 22% 8% at 58% 82%, rgb(60 56 50 / 30%), transparent 70%),
+    repeating-linear-gradient(97deg, rgb(255 255 255 / 1.2%) 0 3px, transparent 3px 29px),
+    repeating-linear-gradient(183deg, rgb(0 0 0 / 18%) 0 2px, transparent 2px 53px),
     linear-gradient(90deg, rgb(4 5 7), rgb(18 20 23) 55%, rgb(44 39 34) 88%, rgb(24 23 22));
 }
 
@@ -107,8 +109,8 @@
   inset: auto 0 0;
   height: 20%;
   background:
-    linear-gradient(90deg, transparent 49.4%, rgb(214 238 255 / 0.22) 50%, transparent 50.6%),
-    linear-gradient(180deg, rgb(14 18 22 / 0.95), rgb(3 4 5));
+    linear-gradient(90deg, transparent 49.4%, rgb(214 238 255 / 22%) 50%, transparent 50.6%),
+    linear-gradient(180deg, rgb(14 18 22 / 95%), rgb(3 4 5));
   filter: blur(1px);
 }
 
@@ -144,9 +146,9 @@
   background: linear-gradient(
     180deg,
     transparent 0%,
-    rgb(214 238 255 / 0.9) 16%,
-    rgb(255 255 255 / 0.95) 50%,
-    rgb(214 238 255 / 0.9) 84%,
+    rgb(214 238 255 / 90%) 16%,
+    rgb(255 255 255 / 95%) 50%,
+    rgb(214 238 255 / 90%) 84%,
     transparent 100%
   );
   filter: blur(7px);
@@ -173,9 +175,9 @@
   background: linear-gradient(
     180deg,
     transparent,
-    rgb(255 255 255 / 0.95) 12%,
+    rgb(255 255 255 / 95%) 12%,
     #fff 50%,
-    rgb(255 255 255 / 0.95) 88%,
+    rgb(255 255 255 / 95%) 88%,
     transparent
   );
   filter: blur(0.6px);
@@ -198,9 +200,9 @@
   background: radial-gradient(
     ellipse at 50% 45%,
     transparent 9%,
-    rgb(2 3 4 / 0.38) 32%,
-    rgb(2 3 4 / 0.74) 62%,
-    rgb(2 3 4 / 0.9) 100%
+    rgb(2 3 4 / 38%) 32%,
+    rgb(2 3 4 / 74%) 62%,
+    rgb(2 3 4 / 90%) 100%
   );
 }
 
@@ -208,7 +210,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(180deg, rgb(0 0 0 / 0.35), transparent 50%, rgb(0 0 0 / 0.55));
+  background: linear-gradient(180deg, rgb(0 0 0 / 35%), transparent 50%, rgb(0 0 0 / 55%));
 }
 
 .intro__dust {
@@ -227,9 +229,9 @@
   background: linear-gradient(
     90deg,
     transparent 18%,
-    rgb(214 236 250 / 0.7) 38%,
+    rgb(214 236 250 / 70%) 38%,
     rgb(236 246 255) 50%,
-    rgb(214 236 250 / 0.7) 62%,
+    rgb(214 236 250 / 70%) 62%,
     transparent 82%
   );
   mix-blend-mode: screen;
@@ -249,7 +251,7 @@
   height: 50vh;
   transform: translate(-50%, -50%);
   pointer-events: none;
-  background: radial-gradient(closest-side, rgb(2 3 4 / 0.3), rgb(2 3 4 / 0.12) 55%, rgb(2 3 4 / 0));
+  background: radial-gradient(closest-side, rgb(2 3 4 / 30%), rgb(2 3 4 / 12%) 55%, rgb(2 3 4 / 0%));
   transition: opacity 300ms ease-out;
 }
 
@@ -291,17 +293,17 @@
 
 .intro__line {
   display: block;
-  font-family: Cinzel, "Neuton", ui-serif, Georgia, serif;
+  font-family: Cinzel, Neuton, ui-serif, Georgia, serif;
   font-size: 17px;
   font-weight: 500;
   line-height: 1.5;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: rgb(255 255 255 / 0.95);
+  color: rgb(255 255 255 / 95%);
   text-shadow:
-    0 2px 4px rgb(0 0 0 / 0.7),
-    0 4px 24px rgb(0 0 0 / 0.85),
-    0 0 60px rgb(0 0 0 / 0.5);
+    0 2px 4px rgb(0 0 0 / 70%),
+    0 4px 24px rgb(0 0 0 / 85%),
+    0 0 60px rgb(0 0 0 / 50%);
 }
 
 .intro__cta-wrap {
@@ -317,15 +319,15 @@
   letter-spacing: 0.5em;
   color: var(--signal);
   text-shadow:
-    0 1px 3px rgb(0 0 0 / 0.9),
-    0 2px 14px rgb(0 0 0 / 0.85);
+    0 1px 3px rgb(0 0 0 / 90%),
+    0 2px 14px rgb(0 0 0 / 85%);
   animation: intro-pulse-slow 2.4s ease-in-out infinite;
 }
 
 .intro__enter:hover .intro__cta {
   text-shadow:
-    0 0 22px rgb(111 227 224 / 0.3),
-    0 1px 3px rgb(0 0 0 / 0.9);
+    0 0 22px rgb(111 227 224 / 30%),
+    0 1px 3px rgb(0 0 0 / 90%);
 }
 
 .intro__corner,
@@ -340,7 +342,7 @@
   font-size: 10px;
   line-height: 15px;
   letter-spacing: 0.3em;
-  color: rgb(var(--mist) / 0.62);
+  color: rgb(var(--mist) / 62%);
   transition:
     color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
     opacity 300ms ease-out;
@@ -363,11 +365,11 @@
 
 .intro__sound-icon {
   display: inline-flex;
-  color: rgb(var(--mist) / 0.62);
+  color: rgb(var(--mist) / 62%);
 }
 
 .intro__sound rect {
-  fill: currentColor;
+  fill: currentcolor;
   opacity: 0.35;
 }
 
@@ -418,7 +420,7 @@
 .intro__box {
   width: 12px;
   height: 12px;
-  border: 1px solid currentColor;
+  border: 1px solid currentcolor;
   border-radius: 2px;
 }
 
@@ -449,7 +451,7 @@
   mix-blend-mode: overlay;
 }
 
-@media (min-width: 640px) {
+@media (width >= 640px) {
   .intro__line {
     font-size: 24px;
     letter-spacing: 0.28em;
@@ -460,14 +462,14 @@
   }
 }
 
-@media (min-width: 768px) {
+@media (width >= 768px) {
   .intro__line {
     font-size: 30px;
     line-height: 36px;
   }
 }
 
-@media (max-width: 479px) {
+@media (width <= 479px) {
   .intro__corner {
     flex-direction: column;
     align-items: flex-start;

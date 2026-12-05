@@ -26,10 +26,9 @@
   grid-area: enemies;
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  place-content: center center;
   gap: 24px 48px;
   min-height: 260px;
-  align-content: center;
 }
 
 .enemy {
@@ -51,7 +50,6 @@
   object-fit: cover;
   opacity: 0.5;
   transform: translate(-50%, -50%);
-  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent);
   mask-image: radial-gradient(closest-side, #000 55%, transparent);
   pointer-events: none;
 }
@@ -383,7 +381,7 @@
   padding: 40px 0;
 }
 
-@media (max-width: 1024px) {
+@media (width <= 1024px) {
   .battle {
     grid-template-columns: 1fr;
     grid-template-areas:
@@ -417,7 +415,7 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (width <= 640px) {
   .battle__enemies {
     min-height: 0;
     gap: 24px;
@@ -448,7 +446,7 @@
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
-  text-shadow: 0 2px 12px rgb(0 0 0 / 0.6);
+  text-shadow: 0 2px 12px rgb(0 0 0 / 60%);
 }
 
 .fx-float--damage {

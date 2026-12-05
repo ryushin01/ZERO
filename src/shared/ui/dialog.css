@@ -15,7 +15,7 @@
 }
 
 .dialog::backdrop {
-  background: rgb(6 4 3 / 0.78);
+  background: rgb(6 4 3 / 78%);
 }
 
 .dialog__head {

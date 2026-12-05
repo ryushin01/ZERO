@@ -25,6 +25,7 @@
   left: 50%;
   width: var(--w);
   margin: 0;
+
   /* 자바스크립트가 자리를 잡기 전에도 고리 모양이 되도록 각도로 미리 놓습니다. */
   transform: translate(-50%, -50%) rotate(calc(var(--i) / var(--n) * 360deg)) translateX(min(42vw, 620px))
     rotate(calc(var(--i) / var(--n) * -360deg));
@@ -33,6 +34,7 @@
 
 .title__tile img {
   width: 100%;
+
   /* img의 height 속성(그림마다 다름)이 비율을 덮지 않게 합니다. */
   height: auto;
   aspect-ratio: 200 / 260;
@@ -61,7 +63,7 @@
   /* 그림 위에서도 글자가 읽히도록 가운데를 어둡게 덮습니다. */
   content: "";
   position: absolute;
-  inset: -40px -40px;
+  inset: -40px;
   z-index: -1;
   background: radial-gradient(closest-side, var(--ink) 55%, transparent);
 }
@@ -113,7 +115,7 @@
   color: var(--fg);
 }
 
-@media (max-width: 640px) {
+@media (width <= 640px) {
   .title__stage {
     min-height: 620px;
   }
