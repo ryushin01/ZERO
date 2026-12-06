@@ -64,8 +64,8 @@
 
   /* 글꼴 */
   --font-ko: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", sans-serif;
-  --font-display: questrial, var(--font-ko);
-  --font-body: "Nunito Sans", var(--font-ko);
+  --font-display: questrial, jua, var(--font-ko);
+  --font-body: "Nunito Sans", jua, var(--font-ko);
 
   /* 크기 */
   --rail-size: 40px;

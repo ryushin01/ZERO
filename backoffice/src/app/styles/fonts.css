@@ -1,9 +1,10 @@
 /*
  * 무료(OFL) 글꼴 파일을 직접 둡니다(오프라인에서도 뜸).
  * 제목: Questrial 400(굵기 하나, 굵게 요청해도 가짜 굵게를 만들지 않음) · 본문: Nunito Sans 300·400·700.
- * 한글은 운영체제의 고딕 글꼴로 이어 씁니다.
+ * 한글: Jua 400(굵기 하나, 한글 조각만 필요할 때 받음), 없으면 운영체제의 고딕 글꼴로 이어 씁니다.
  */
 @import url("@fontsource/questrial/latin-400.css");
+@import url("@fontsource/jua/korean-400.css");
 @import url("@fontsource/nunito-sans/latin-300.css");
 @import url("@fontsource/nunito-sans/latin-400.css");
 @import url("@fontsource/nunito-sans/latin-700.css");

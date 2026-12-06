@@ -4,7 +4,7 @@
 
 ## 2026-12-07
 
-- 변경: 백오피스 영문 큰 제목 글꼴을 Raleway에서 Questrial(`@fontsource/questrial` 400, OFL)로 바꾸고 `@fontsource/raleway` 의존성을 지움(버전 1.2.3 그대로). Questrial은 굵기가 하나라 `font-synthesis-weight: none`으로 가짜 굵게를 막음. 한글·게임 글꼴은 그대로
+- 변경: 백오피스 영문 큰 제목 글꼴을 Raleway에서 Questrial(`@fontsource/questrial` 400, OFL)로 바꾸고 `@fontsource/raleway` 의존성을 지움(버전 1.2.3 그대로). 한글은 Jua(`@fontsource/jua` 한글 조각 400, OFL)로 바꿈. Questrial은 굵기가 하나라 `font-synthesis-weight: none`으로 가짜 굵게를 막음. 한글·게임 글꼴은 그대로
 - 변경: 인트로 게이트(문·바위벽·바닥)가 뷰포트 높이 전체를 채우도록 위아래 여백을 없앰(`/ ` 입장 화면). 건너뛰기·"다음부터 바로 시작"·"TAP TO ENABLE SOUND"는 화면에서 숨기고 키보드(Tab)·화면 낭독기에는 그대로 두며 초점이 오면 보임(버전 1.2.3 그대로)
 
 ## 2026-12-06
