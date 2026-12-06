@@ -65,9 +65,9 @@
 .intro__door {
   position: absolute;
   left: 50%;
-  top: 8%;
+  top: 0;
   width: min(40vw, 300px);
-  height: 74%;
+  height: 100%;
   transform: translateX(-50%);
   background:
     repeating-linear-gradient(90deg, rgb(255 255 255 / 1.8%) 0 2px, transparent 2px 13px),
@@ -81,7 +81,7 @@
 .intro__wall {
   position: absolute;
   top: -5%;
-  bottom: 12%;
+  bottom: 0;
   width: 46%;
   background:
     radial-gradient(ellipse 18% 9% at 70% 30%, rgb(70 66 60 / 35%), transparent 70%),
@@ -110,7 +110,7 @@
   height: 20%;
   background:
     linear-gradient(90deg, transparent 49.4%, rgb(214 238 255 / 22%) 50%, transparent 50.6%),
-    linear-gradient(180deg, rgb(14 18 22 / 95%), rgb(3 4 5));
+    linear-gradient(180deg, transparent, rgb(3 4 5 / 55%));
   filter: blur(1px);
 }
 
@@ -384,6 +384,17 @@
 .intro__skip:focus-visible,
 .intro__remember:hover {
   color: var(--pale);
+}
+
+/* 건너뛰기·소리 켜기는 화면에서는 숨기고, 키보드(Tab)·화면 낭독기에는 그대로 둡니다. 초점이 오면 다시 보입니다. */
+.intro__corner:not(:focus-within),
+.intro__sound:not(:focus-visible) {
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
 }
 
 .intro__skip {
