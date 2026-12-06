@@ -113,9 +113,9 @@ ZERO의 신화 데이터는 Ark를 그대로 따릅니다. `pnpm sync:ark`는 �
 
 ## 글꼴
 
-영문·숫자는 Neuton(`@fontsource/neuton`), 한글은 마루 부리를 씁니다. 제목·본문·카드 이름이 모두 같은 짝이고(`tokens.css`의 `--font-display`), 받기 전에는 올드스타일 세리프와 운영체제 명조로 잇습니다. 이전의 이름 전용 글꼴(나눔명조 800, ZeroNames)은 마루 부리로 바꾸며 없앴습니다(Ark와의 이름 글꼴 연결도 끊음).
+영문·숫자는 Alegreya SC(`@fontsource/alegreya-sc`), 한글은 마루 부리를 씁니다. 제목·본문·카드 이름이 모두 같은 짝이고(`tokens.css`의 `--font-display`), 받기 전에는 올드스타일 세리프와 운영체제 명조로 잇습니다. 이전의 이름 전용 글꼴(나눔명조 800, ZeroNames)은 마루 부리로 바꾸며 없앴습니다(Ark와의 이름 글꼴 연결도 끊음).
 
-첫 화면 제목·표어에 쓰는 Neuton 300·400·700은 `index.html`에서 `preload`로 CSS보다 먼저 받습니다(Vite가 CSS와 같은 해시 파일 이름으로 바꿔 씀). 늦게 오면 대체 글꼴로 그린 제목이 다시 배치되어, 휴대폰 첫 화면 CLS가 0.19였습니다.
+첫 화면 제목·표어에 쓰는 Alegreya SC 400·700은 `index.html`에서 `preload`로 CSS보다 먼저 받습니다(Vite가 CSS와 같은 해시 파일 이름으로 바꿔 씀). 늦게 오면 대체 글꼴로 그린 제목이 다시 배치되어, 휴대폰 첫 화면 CLS가 0.19였습니다.
 
 - 마루 부리는 저장소에 넣어 제공합니다. 원본(300·400·600·700)과 라이선스는 `scripts/fonts/maruburi/`, 설정은 `scripts/fonts/config.json`에 있습니다. 네이버 나눔글꼴 라이선스(OFL)의 예약 이름 때문에 줄인 파일은 글꼴 이름을 `ZeroSerif`로 바꿉니다(`scripts/fonts/rename-font.py`, fontTools 필요).
 - `pnpm fonts`가 `src/app/styles/fonts/`에 두 가지를 만듭니다.

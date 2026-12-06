@@ -1,7 +1,6 @@
-import "@fontsource/neuton/300.css";
-import "@fontsource/neuton/400.css";
-import "@fontsource/neuton/700.css";
-import "@fontsource/neuton/800.css";
+import "@fontsource/alegreya-sc/400.css";
+import "@fontsource/alegreya-sc/700.css";
+import "@fontsource/alegreya-sc/800.css";
 // 한글: 마루 부리(ZeroSerif) 중 화면에 쓰는 글자만 담은 파일(pnpm fonts로 만듦)
 import "../styles/fonts/zero-serif.css";
 import "../styles/tokens.css";
