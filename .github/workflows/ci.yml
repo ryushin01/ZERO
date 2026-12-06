@@ -82,7 +82,7 @@ jobs:
           ref: ${{ inputs.ref }}
       - uses: ./.github/actions/setup
       # Vite 의존성 캐시와 Storybook 빌드 캐시
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: |
             node_modules/.vite
@@ -114,7 +114,7 @@ jobs:
       - id: playwright
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
       - id: browsers
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
