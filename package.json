@@ -53,7 +53,7 @@
     "@storybook/addon-a11y": "10.6.8",
     "@storybook/html-vite": "10.6.8",
     "@vitest/coverage-v8": "5.1.1",
-    "eslint": "10.15.0",
+    "eslint": "10.16.0",
     "eslint-config-prettier": "10.1.8",
     "fontverter": "2.1.0",
     "globals": "17.14.0",
