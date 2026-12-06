@@ -93,7 +93,7 @@
 
 입장 인트로는 [Before We Met](https://before-we-met.vercel.app/?lang=en)의 입장 화면(가운데 빛나는 틈, 대문자 문구와 깜빡이는 ENTER, 오른쪽 아래 소리 켜기, 틈으로 1.6배 다가가며 빛에 잠기는 2.4초 전환)의 배치·타이포·색·움직임 값을 참고해 옮겼습니다. 원본의 바위 사진과 음원은 쓰지 않고, 그레이디언트로 그린 틈·canvas 먼지·Web Audio로 만든 낮은 울림, 같은 이름의 무료 글꼴(Cinzel·JetBrains Mono)을 씁니다. 처음 화면 주소로 들어올 때만 보이고, 건너뛰기·「다음부터 바로 시작」(브라우저 저장)·Escape로 지나갈 수 있으며, 동작 줄이기에서는 정지 화면입니다.
 
-디자인은 [Studio Wøy](https://web.archive.org/web/2018/http://www.studiowoy.be/)([CSS Design Awards](https://www.cssdesignawards.com/sites/studio-woy/31257/))의 레이아웃·타이포·색·움직임을 사용 허락을 받아 옮겼습니다(40px 액자 띠, Raleway 큰 제목과 옅은 그림자, 겹친 작품 블록, 덮었다 걷히는 블록 열기, 왼쪽에서 밀려 드는 메뉴). 원본의 사진·글꼴 파일은 쓰지 않고, 같은 이름의 무료 글꼴과 직접 그린 로고(Ø), 게임의 퍼블릭 도메인 그림을 씁니다([출처](#출처)).
+디자인은 [Studio Wøy](https://web.archive.org/web/2018/http://www.studiowoy.be/)([CSS Design Awards](https://www.cssdesignawards.com/sites/studio-woy/31257/))의 레이아웃·타이포·색·움직임을 사용 허락을 받아 옮겼습니다(40px 액자 띠, Questrial 큰 제목과 옅은 그림자, 겹친 작품 블록, 덮었다 걷히는 블록 열기, 왼쪽에서 밀려 드는 메뉴). 원본의 사진·글꼴 파일은 쓰지 않고, 같은 이름의 무료 글꼴과 직접 그린 로고(Ø), 게임의 퍼블릭 도메인 그림을 씁니다([출처](#출처)).
 
 ## 주요 기능
 
@@ -191,7 +191,7 @@ src/
 | -------------- | ----------------------------------------- | --------------- | ---------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | Alegreya SC    | 영문·숫자 (제목·본문·이름)                | 400·700·800     | Juan Pablo del Peral                                 | SIL OFL 1.1                           | [Google Fonts](https://fonts.google.com/specimen/Alegreya+SC) · [Fontsource](https://fontsource.org/fonts/alegreya-sc) |
 | 마루 부리      | 한글 (제목·본문·카드·무구·유물·전장 이름) | 300·400·600·700 | NAVER, NAVER 문화재단 · 디자인 AG 타이포그래피연구소 | 네이버 나눔글꼴 라이선스(SIL OFL 1.1) | [네이버 한글한글 아름답게](https://hangeul.naver.com/font) · [눈누](https://noonnu.cc/font_page/487)                   |
-| Raleway        | 백오피스 영문 큰 제목                     | 700             | Matt McInerney, Pablo Impallari, Rodrigo Fuenzalida  | SIL OFL 1.1                           | [Fontsource](https://fontsource.org/fonts/raleway)                                                                     |
+| Questrial      | 백오피스 영문 큰 제목                     | 400             | Joe Prince                                           | SIL OFL 1.1                           | [Google Fonts](https://fonts.google.com/specimen/Questrial) · [Fontsource](https://fontsource.org/fonts/questrial)     |
 | Nunito Sans    | 백오피스 영문·숫자 본문                   | 300·400·700     | Vernon Adams, Jacques Le Bailly, Manvel Shmavonyan   | SIL OFL 1.1                           | [Fontsource](https://fontsource.org/fonts/nunito-sans)                                                                 |
 | Cinzel         | 입장 인트로 문구                          | 500             | Natanael Gama                                        | SIL OFL 1.1                           | [Fontsource](https://fontsource.org/fonts/cinzel)                                                                      |
 | JetBrains Mono | 입장 인트로 ENTER·소리·건너뛰기           | 400·500         | JetBrains, Philipp Nurullin, Konstantin Bulenkov     | SIL OFL 1.1                           | [Fontsource](https://fontsource.org/fonts/jetbrains-mono)                                                              |

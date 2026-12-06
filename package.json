@@ -79,7 +79,7 @@
     "@fontsource/cinzel": "5.3.0",
     "@fontsource/jetbrains-mono": "5.3.0",
     "@fontsource/nunito-sans": "5.3.0",
-    "@fontsource/raleway": "5.3.0",
+    "@fontsource/questrial": "5.3.0",
     "@sentry/browser": "11.17.0",
     "web-vitals": "6.2.3"
   },

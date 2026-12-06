@@ -34,7 +34,7 @@
   text-shadow: none;
 }
 
-/* 큰 제목: Raleway 700, 넓은 자간, 옅은 그림자, 아래 짧은 막대 */
+/* 큰 제목: Questrial, 넓은 자간, 옅은 그림자, 아래 짧은 막대 */
 .page-head {
   position: relative;
   margin-bottom: clamp(48px, 7vw, 96px);
