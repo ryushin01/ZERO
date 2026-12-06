@@ -2,8 +2,20 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: /
+    cooldown:
+      default-days: 3
+      semver-major-days: 14
+    open-pull-requests-limit: 10
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "build(deps)"
+      prefix-development: "build(deps-dev)"
     schedule:
       interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Seoul
     groups:
       storybook:
         patterns: ["storybook", "@storybook/*"]
