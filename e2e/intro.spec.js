@@ -55,6 +55,8 @@ test.describe("입장 인트로", () => {
       const sound = page.getByRole("button", { name: /TAP TO ENABLE SOUND/ });
       await expect(sound).toHaveAttribute("aria-pressed", "false");
       expect(await page.evaluate(() => /** @type {any} */ (window).__audioContexts)).toBe(0);
+      // 화면에서는 숨겨져 있고 키보드 초점이 오면 보입니다.
+      await sound.focus();
       await sound.click();
       await expect(page.getByRole("button", { name: /SOUND ON/ })).toHaveAttribute("aria-pressed", "true");
       expect(await page.evaluate(() => /** @type {any} */ (window).__audioContexts)).toBe(1);
@@ -63,7 +65,9 @@ test.describe("입장 인트로", () => {
 
   test("건너뛰기는 바로 처음 화면으로 들어가고, Escape도 같습니다", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "건너뛰기" }).click();
+    const skip = page.getByRole("button", { name: "건너뛰기" });
+    await skip.focus();
+    await skip.click();
     await expect(intro(page)).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
 
@@ -76,7 +80,9 @@ test.describe("입장 인트로", () => {
 
   test("「다음부터 바로 시작」을 고르면 다시 방문해도 인트로 없이 처음 화면이 뜹니다", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("checkbox", { name: "다음부터 바로 시작" }).check();
+    const remember = page.getByRole("checkbox", { name: "다음부터 바로 시작" });
+    await remember.focus();
+    await remember.check();
     await enter(page).click();
     await expect(intro(page)).toHaveCount(0);
     await page.reload();
