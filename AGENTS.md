@@ -18,7 +18,7 @@ AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때
   - `features/run`의 전투·판 흐름 함수는 상태를 복사해 새 상태를 돌려주는 순수 함수입니다.
 - 신화 데이터는 Ark를 그대로 따릅니다(`pnpm sync:ark`, 결과물은 커밋). 게임 규칙(카드·무구 수치, 짝 효과)은 ZERO에 둡니다(`docs/card-rules.md`).
 - 긴 글·Ark 소장 자료는 첫 화면 묶음에 넣지 않고 따로 받습니다(`shared/lib/defer/lazy.js`, `loadArkArt()`).
-- **백오피스:** `backoffice/`(별도 FSD 뿌리 `backoffice/src`, 별칭 `#bo/*`)는 게임 엔티티를 읽기만 하고 `backoffice/vite.config.js`로 따로 빌드합니다(게임 묶음과 공유 묶음 없음). 디자인은 Studio Wøy 레퍼런스(액자 띠·Raleway·블록 열기)를 따릅니다.
+- **백오피스:** `backoffice/`(별도 FSD 뿌리 `backoffice/src`, 별칭 `#bo/*`)는 게임 엔티티를 읽기만 하고 `backoffice/vite.config.js`로 따로 빌드합니다(게임 묶음과 공유 묶음 없음). 디자인은 Studio Wøy 레퍼런스(액자 띠·Questrial·블록 열기)를 따릅니다.
 - **편집 → 게임 반영:** 밸런스 패치(`shared/lib/balance/index.js`)를 저장소 파일 `src/shared/config/balance.json`(운영 반영) 위에 브라우저 저장소 `zero:balance`(백오피스 데모)로 덮어, 엔티티가 처음 읽힐 때 카드·무구·괴물·전장·보스·오늘의 신화 시드에 씁니다. `balance.js`는 공용 `index.js`로 다시 내보내지 않고 바로 가져옵니다(첫 화면 묶음이 잘게 나뉨).
 - 전장 3D 배경은 `widgets/battle-stage`(Babylon.js, `@babylonjs/core`를 모듈 경로로만 가져옴)이고 전장에 들어갈 때 `import()`로 받습니다. 게임 규칙·UI는 건드리지 않는 장식 층이며, 연출 이벤트는 상태 앞뒤 비교(`pages/*/model/stage-events.js`)로만 만듭니다.
 
