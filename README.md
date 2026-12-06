@@ -119,16 +119,16 @@
 
 ![JavaScript, HTML, CSS, Vite, Vitest, pnpm, GitHub Actions](https://skillicons.dev/icons?i=js,html,css,vite,vitest,pnpm,githubactions)
 
-| 구분      | 사용 기술                                                                                                                                                                                             |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 런타임    | 순수 자바스크립트(ES 모듈, 프레임워크 없음), 직접 만든 DOM 패치·이벤트 위임·해시 라우터, 네이티브 `<dialog>`                                                                                          |
-| 그림      | Wikimedia Commons API로 받아 `sips`·`cwebp`로 줄인 WebP 두 벌(`srcset`), macOS Vision으로 찾은 초점을 `object-position`으로                                                                           |
-| 스타일    | CSS 변수(먹색·뼈색 두 표면), 컨테이너 쿼리, PostCSS(postcss-preset-env: browserslist 기준 하위 호환·벤더 접두사), 웹 폰트 Neuton(영문·숫자)·마루 부리(한글, 화면 글자만 담은 파일과 나머지 글자 조각) |
-| 구조      | Feature-Sliced Design v2.1(Steiger), JSDoc + `tsc --checkJs`                                                                                                                                          |
-| 3D        | Babylon.js 9(`@babylonjs/core` ES 모듈, 쓰는 모듈만 경로로 가져와 전장에 들어갈 때 받음), 저장소에 둔 GLSL 셰이더                                                                                     |
-| 품질      | ESLint, Prettier, Vitest(jsdom), Storybook 10(`@storybook/html-vite`, addon-a11y), Playwright + axe, size-limit, Lighthouse CI                                                                        |
-| 모니터링  | Sentry(DSN이 있을 때만, 나중에 불러옴), web-vitals                                                                                                                                                    |
-| 빌드·배포 | Vite 8, GitHub Actions, Cloudflare Pages(정적 배포)                                                                                                                                                   |
+| 구분      | 사용 기술                                                                                                                                                                                                  |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 런타임    | 순수 자바스크립트(ES 모듈, 프레임워크 없음), 직접 만든 DOM 패치·이벤트 위임·해시 라우터, 네이티브 `<dialog>`                                                                                               |
+| 그림      | Wikimedia Commons API로 받아 `sips`·`cwebp`로 줄인 WebP 두 벌(`srcset`), macOS Vision으로 찾은 초점을 `object-position`으로                                                                                |
+| 스타일    | CSS 변수(먹색·뼈색 두 표면), 컨테이너 쿼리, PostCSS(postcss-preset-env: browserslist 기준 하위 호환·벤더 접두사), 웹 폰트 Alegreya SC(영문·숫자)·마루 부리(한글, 화면 글자만 담은 파일과 나머지 글자 조각) |
+| 구조      | Feature-Sliced Design v2.1(Steiger), JSDoc + `tsc --checkJs`                                                                                                                                               |
+| 3D        | Babylon.js 9(`@babylonjs/core` ES 모듈, 쓰는 모듈만 경로로 가져와 전장에 들어갈 때 받음), 저장소에 둔 GLSL 셰이더                                                                                          |
+| 품질      | ESLint, Prettier, Vitest(jsdom), Storybook 10(`@storybook/html-vite`, addon-a11y), Playwright + axe, size-limit, Lighthouse CI                                                                             |
+| 모니터링  | Sentry(DSN이 있을 때만, 나중에 불러옴), web-vitals                                                                                                                                                         |
+| 빌드·배포 | Vite 8, GitHub Actions, Cloudflare Pages(정적 배포)                                                                                                                                                        |
 
 ## 시작하기
 
@@ -187,14 +187,14 @@ src/
 
 ## 웹 폰트
 
-| 글꼴           | 쓰는 곳                                   | 굵기            | 저작자                                               | 라이선스                              | 원본                                                                                                         |
-| -------------- | ----------------------------------------- | --------------- | ---------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Neuton         | 영문·숫자 (제목·본문·이름)                | 300·400·700·800 | Brian Zick                                           | SIL OFL 1.1                           | [Google Fonts](https://fonts.google.com/specimen/Neuton) · [Fontsource](https://fontsource.org/fonts/neuton) |
-| 마루 부리      | 한글 (제목·본문·카드·무구·유물·전장 이름) | 300·400·600·700 | NAVER, NAVER 문화재단 · 디자인 AG 타이포그래피연구소 | 네이버 나눔글꼴 라이선스(SIL OFL 1.1) | [네이버 한글한글 아름답게](https://hangeul.naver.com/font) · [눈누](https://noonnu.cc/font_page/487)         |
-| Raleway        | 백오피스 영문 큰 제목                     | 700             | Matt McInerney, Pablo Impallari, Rodrigo Fuenzalida  | SIL OFL 1.1                           | [Fontsource](https://fontsource.org/fonts/raleway)                                                           |
-| Nunito Sans    | 백오피스 영문·숫자 본문                   | 300·400·700     | Vernon Adams, Jacques Le Bailly, Manvel Shmavonyan   | SIL OFL 1.1                           | [Fontsource](https://fontsource.org/fonts/nunito-sans)                                                       |
-| Cinzel         | 입장 인트로 문구                          | 500             | Natanael Gama                                        | SIL OFL 1.1                           | [Fontsource](https://fontsource.org/fonts/cinzel)                                                            |
-| JetBrains Mono | 입장 인트로 ENTER·소리·건너뛰기           | 400·500         | JetBrains, Philipp Nurullin, Konstantin Bulenkov     | SIL OFL 1.1                           | [Fontsource](https://fontsource.org/fonts/jetbrains-mono)                                                    |
+| 글꼴           | 쓰는 곳                                   | 굵기            | 저작자                                               | 라이선스                              | 원본                                                                                                                   |
+| -------------- | ----------------------------------------- | --------------- | ---------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Alegreya SC    | 영문·숫자 (제목·본문·이름)                | 400·700·800     | Juan Pablo del Peral                                 | SIL OFL 1.1                           | [Google Fonts](https://fonts.google.com/specimen/Alegreya+SC) · [Fontsource](https://fontsource.org/fonts/alegreya-sc) |
+| 마루 부리      | 한글 (제목·본문·카드·무구·유물·전장 이름) | 300·400·600·700 | NAVER, NAVER 문화재단 · 디자인 AG 타이포그래피연구소 | 네이버 나눔글꼴 라이선스(SIL OFL 1.1) | [네이버 한글한글 아름답게](https://hangeul.naver.com/font) · [눈누](https://noonnu.cc/font_page/487)                   |
+| Raleway        | 백오피스 영문 큰 제목                     | 700             | Matt McInerney, Pablo Impallari, Rodrigo Fuenzalida  | SIL OFL 1.1                           | [Fontsource](https://fontsource.org/fonts/raleway)                                                                     |
+| Nunito Sans    | 백오피스 영문·숫자 본문                   | 300·400·700     | Vernon Adams, Jacques Le Bailly, Manvel Shmavonyan   | SIL OFL 1.1                           | [Fontsource](https://fontsource.org/fonts/nunito-sans)                                                                 |
+| Cinzel         | 입장 인트로 문구                          | 500             | Natanael Gama                                        | SIL OFL 1.1                           | [Fontsource](https://fontsource.org/fonts/cinzel)                                                                      |
+| JetBrains Mono | 입장 인트로 ENTER·소리·건너뛰기           | 400·500         | JetBrains, Philipp Nurullin, Konstantin Bulenkov     | SIL OFL 1.1                           | [Fontsource](https://fontsource.org/fonts/jetbrains-mono)                                                              |
 
 모든 글꼴을 저장소(또는 Fontsource 패키지)에서 같은 사이트로 제공합니다(외부 글꼴 CDN 없음). 백오피스의 한글은 운영체제의 고딕 글꼴(Apple SD Gothic Neo, 맑은 고딕 등)로 이어 씁니다. 마루 부리는 화면에 쓰는 글자만 담은 작은 파일을 먼저 받고, 나머지 글자는 글자 묶음별 조각으로 나눠 그 글자를 쓸 때만 받습니다. OFL 예약 이름 때문에 줄인 파일의 글꼴 이름은 `ZeroSerif`입니다([개발 가이드](docs/development.md#글꼴)). 라이선스 전문은 `scripts/fonts/maruburi/OFL.txt`에 있습니다.
 

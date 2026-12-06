@@ -2,6 +2,10 @@
 
 > 1.2.3부터 버전을 1.2.3으로 고정합니다. 이후의 변경은 버전을 올리지 않고 날짜(`## 2026-11-16`)로 적으며, 릴리스 태그도 새로 만들지 않습니다.
 
+## 2026-12-06
+
+- 변경: 게임 영문·숫자 글꼴을 Neuton에서 Alegreya SC(`@fontsource/alegreya-sc` 400·700·800, SIL OFL)로 바꾸고 `@fontsource/neuton` 의존성을 지움(버전 1.2.3 그대로). Neuton 300은 Alegreya SC에 없어 400으로 그려짐. 한글(마루 부리)은 그대로: 선택된 눈누 명원체(라이선스 불분명)와 백오피스 MICE고딕(복제·배포 금지)은 적용 보류. 첫 화면 `preload`는 Alegreya SC 400·700
+
 ## 2026-12-05
 
 - 추가: 검사·문서 정비(버전 1.2.3 그대로). Husky + lint-staged(커밋 때 바뀐 파일에 ESLint·Stylelint·Prettier, `prepare`는 `husky || true`), Stylelint(`stylelint-config-standard`, `pnpm lint:css`, `pnpm check static`에 포함, 클래스·변수 이름 규칙과 `no-descending-specificity`는 끔). 기존 CSS 위반 수정: 값 표기 정리, 숨김 요소의 `clip`을 `clip-path: inset(50%)`로, 카드 그림(`.card__art img`)의 중복 선언을 합침(실제 적용되던 `transform` 전환만 남김). 문서: SECURITY.md, ROADMAP.md, DEPLOYMENT.md, docs/ARCHITECTURE.md, docs/RUNBOOK.md, docs/adr/001, PR 템플릿. README CI 배지를 main 기준으로. 화면과 기능은 그대로
