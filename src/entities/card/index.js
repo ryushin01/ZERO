@@ -1,4 +1,5 @@
 /**
+ * card(카드) 엔티티의 공개 API. 자료(model)·그림(lib)·앞면 부품(ui)을 한곳에서 내보냅니다.
  * @typedef {import("./model/build.js").CardDef} CardDef
  */
 export { ASPECT_DOMAINS, ASPECTS } from "./model/aspects.js";

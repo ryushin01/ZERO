@@ -1,10 +1,12 @@
 /**
  * 신의 관장 영역(Ark의 domains)을 여섯 속성으로 묶습니다.
  * 카드 효과는 이 속성으로 정해지므로, 같은 신이라면 Ark에서 읽은 성격이 카드에도 그대로 드러납니다.
+ * 예: 아레스의 영역 "전쟁" → war(전투) 속성 → 피해를 주는 카드
  *
  * @typedef {"war" | "guard" | "wisdom" | "life" | "doom" | "sky"} Aspect
  */
 
+// 속성마다의 표시 글자(한자), 한글·영문 이름, 한 줄 설명
 /** @type {Record<Aspect, { mark: string, label: string, en: string, summary: string }>} */
 export const ASPECTS = {
   war: { mark: "戰", label: "전투", en: "WAR", summary: "적에게 피해를 줍니다." },
@@ -15,6 +17,7 @@ export const ASPECTS = {
   sky: { mark: "天", label: "하늘", en: "SKY", summary: "힘을 키우거나 빛으로 모두를 칩니다." },
 };
 
+// 속성마다 그 속성에 드는 영역 낱말. Ark에 새 낱말이 생기면 여기에 더해 속성을 정해 줍니다.
 /** @type {Record<Aspect, string[]>} */
 export const ASPECT_DOMAINS = {
   war: [
@@ -46,7 +49,8 @@ export const ASPECT_DOMAINS = {
     "마귀",
     "지진",
     "말",
-    // Ark 1.1~1.2에서 새로 들어온 인물의 영역 (기존 카드의 수치를 바꾸는 낱말은 넣지 않음)
+
+    // Ark 1.1~1.2에서 새로 들어온 인물의 영역 (기존 카드의 수치를 바꾸는 낱말은 넣지 않음. 아래 속성들도 같음)
     "용맹",
     "무예",
     "싸움",
@@ -88,7 +92,8 @@ export const ASPECT_DOMAINS = {
     "질서",
     "국토",
     "하늘을 기움",
-    // Ark 1.1~1.2에서 새로 들어온 인물의 영역 (기존 카드의 수치를 바꾸는 낱말은 넣지 않음)
+
+    // Ark 1.1~1.2에서 새로 들어온 영역
     "충성",
     "충절",
     "명예",
@@ -144,7 +149,8 @@ export const ASPECT_DOMAINS = {
     "정치",
     "연극",
     "춤",
-    // Ark 1.1~1.2에서 새로 들어온 인물의 영역 (기존 카드의 수치를 바꾸는 낱말은 넣지 않음)
+
+    // Ark 1.1~1.2에서 새로 들어온 영역
     "신탁",
     "꿈",
     "학문",
@@ -205,7 +211,8 @@ export const ASPECT_DOMAINS = {
     "새",
     "헌신",
     "선",
-    // Ark 1.1~1.2에서 새로 들어온 인물의 영역 (기존 카드의 수치를 바꾸는 낱말은 넣지 않음)
+
+    // Ark 1.1~1.2에서 새로 들어온 영역
     "봄",
     "젊음",
     "탄생",
@@ -252,7 +259,8 @@ export const ASPECT_DOMAINS = {
     "땅속의 부",
     "조상",
     "달",
-    // Ark 1.1~1.2에서 새로 들어온 인물의 영역 (기존 카드의 수치를 바꾸는 낱말은 넣지 않음)
+
+    // Ark 1.1~1.2에서 새로 들어온 영역
     "재앙",
     "홍수",
     "교만",
@@ -292,7 +300,8 @@ export const ASPECT_DOMAINS = {
     "시조",
     "건국",
     "왕가의 시작",
-    // Ark 1.1~1.2에서 새로 들어온 인물의 영역 (기존 카드의 수치를 바꾸는 낱말은 넣지 않음)
+
+    // Ark 1.1~1.2에서 새로 들어온 영역
     "우주",
     "별",
     "대기",
@@ -305,22 +314,27 @@ export const ASPECT_DOMAINS = {
   ],
 };
 
-/** 하늘 속성 안에서도 결이 다른 영역 */
+/** 하늘 속성 안에서도 결이 다른 영역: 해와 빛의 신은 모두를 치고, 창조의 신은 매 턴 방어를 쌓습니다. */
 export const SKY_SUN = ["태양", "해", "빛", "금성"];
 export const SKY_CREATION = ["창조", "인류 창조", "유지", "화신(아바타라)", "시조", "건국", "왕가의 시작"];
 
 /** 효과 모양을 바꾸는 영역 */
 export const TRAITS = {
-  /** 모든 적을 칩니다 */
+  // 모든 적을 칩니다
   thunder: ["번개", "천둥"],
-  /** 두 번 나눠 칩니다 */
+
+  // 두 번 나눠 칩니다
   storm: ["폭풍", "바람"],
-  /** 비용 0의 가벼운 수 */
+
+  // 비용 0의 가벼운 수
   trick: ["속임수", "장난", "꾀", "도둑", "변신"],
-  /** 턴이 끝나도 손에 남습니다 */
+
+  // 턴이 끝나도 손에 남습니다(보존)
   rebirth: ["부활", "재생", "불사", "불멸", "죽음과 영생"],
 };
 
+// 영역 낱말 → 속성을 바로 찾는 표.
+// flatMap은 "map으로 바꾼 뒤 한 겹 펴기"입니다: 속성마다의 [낱말, 속성] 쌍 목록을 한 줄로 이어 Map에 넣습니다.
 const LOOKUP = new Map(
   /** @type {[string, Aspect][]} */ (
     Object.entries(ASPECT_DOMAINS).flatMap(([aspect, list]) => list.map((domain) => [domain, aspect]))
@@ -335,6 +349,7 @@ const LOOKUP = new Map(
 export function aspectOf(domain) {
   const exact = LOOKUP.get(domain);
   if (exact) return exact;
+  // 꼭 같은 낱말이 없으면 서로 포함하는 낱말을 찾습니다("전쟁의 신" ⊃ "전쟁").
   for (const [known, aspect] of LOOKUP) {
     if (domain.includes(known) || known.includes(domain)) return aspect;
   }
@@ -347,10 +362,13 @@ export function aspectOf(domain) {
  * @returns {{ primary: Aspect, secondary: Aspect | null, primaryDomain: string }}
  */
 export function pickAspects(domains) {
+  // 영역마다 속성을 찾고, 찾지 못한 것(null)은 뺍니다.
   const found = domains
     .map((domain) => ({ domain, aspect: aspectOf(domain) }))
     .filter((entry) => entry.aspect !== null);
+  // 아는 영역이 하나도 없으면 전투 속성으로 둡니다.
   if (found.length === 0) return { primary: "war", secondary: null, primaryDomain: domains[0] ?? "" };
+  // 첫 번째가 주 속성, 주 속성과 "다른" 속성 가운데 첫 번째가 보조 속성입니다.
   const [first] = found;
   const second = found.find((entry) => entry.aspect !== first.aspect);
   return {
@@ -360,5 +378,6 @@ export function pickAspects(domains) {
   };
 }
 
+// 영역 가운데 하나라도 목록에 들어 있는지
 /** @param {string[]} domains @param {string[]} list */
 export const hasAny = (domains, list) => domains.some((d) => list.includes(d));

@@ -19,7 +19,8 @@ import { armamentIdOf, RELIC_FOES } from "./ark.js";
  * @typedef {{ op: string, value: number, all?: boolean, times?: number, pierce?: boolean }} ForgedEffect
  */
 
-/** 생김새마다 비용, 대기시간, 효과 @type {Record<Form, { cost: number, cooldown: number, effects: ForgedEffect[] }>} */
+// 생김새마다 비용(cost), 대기시간(cooldown: 쓰고 나서 쉬는 턴), 효과
+/** @type {Record<Form, { cost: number, cooldown: number, effects: ForgedEffect[] }>} */
 export const FORMS = {
   blade: { cost: 1, cooldown: 3, effects: [{ op: "damage", value: 10 }] },
   spear: { cost: 1, cooldown: 4, effects: [{ op: "damage", value: 11, pierce: true }] },
@@ -121,9 +122,11 @@ export const FORMS = {
   },
 };
 
-/** 이름으로 생김새를 가리지 못한 도구는 주인의 주 속성을 따릅니다. @type {Record<Aspect, Form>} */
+// 이름으로 생김새를 가리지 못한 도구는 주인의 주 속성을 따릅니다.
+/** @type {Record<Aspect, Form>} */
 const TOOL_BY_ASPECT = { war: "horn", guard: "stone", wisdom: "scroll", life: "elixir", doom: "bind", sky: "staff" };
 
+// 무기 모양과 방어구 모양. 이 둘만 주인의 속성이 덧붙는 효과를 받습니다.
 const ATTACK_FORMS = new Set(["blade", "spear", "bow", "blunt", "bolt", "disc"]);
 const GUARD_FORMS = new Set(["shield", "armor", "stone"]);
 
@@ -140,7 +143,8 @@ const ATTACK_TOUCH = {
   sky: { scale: 0.8, add: { op: "strength", value: 1 } },
 };
 
-/** 주인의 주 속성이 방어구에 덧붙이는 효과. 수호의 신은 방어구를 온전히 씁니다. @type {typeof ATTACK_TOUCH} */
+// 주인의 주 속성이 방어구에 덧붙이는 효과. 수호의 신은 방어구를 온전히 씁니다.
+/** @type {typeof ATTACK_TOUCH} */
 const GUARD_TOUCH = {
   war: { scale: 0.75, add: { op: "damage", value: 5 } },
   guard: null,
@@ -150,7 +154,8 @@ const GUARD_TOUCH = {
   sky: { scale: 0.8, add: { op: "strength", value: 1 } },
 };
 
-/** 무구 카드에 적는 주인 이름. 넷 이상이면 셋까지 적고 "등"을 붙입니다. @param {string[]} names */
+// 무구 카드에 적는 주인 이름. 넷 이상이면 셋까지 적고 "등"을 붙입니다.
+/** @param {string[]} names */
 const ownerLabel = (names) => (names.length > 3 ? `${names.slice(0, 3).join("·")} 등` : names.join("·"));
 
 /**
@@ -159,13 +164,18 @@ const ownerLabel = (names) => (names.length > 3 ? `${names.slice(0, 3).join("·"
  * @returns {ForgedEffect[]}
  */
 export function forgeEffects(form, aspect) {
+  // 표의 효과를 복사해 씁니다(표 자체를 고치지 않게).
   const effects = FORMS[form].effects.map((effect) => ({ ...effect }));
+  // 무기면 무기용, 방어구면 방어구용 덧붙임을 고릅니다. 그 밖의 도구는 덧붙임이 없습니다.
   const touch = ATTACK_FORMS.has(form) ? ATTACK_TOUCH[aspect] : GUARD_FORMS.has(form) ? GUARD_TOUCH[aspect] : null;
   if (!touch) return effects;
+  // 주 효과(첫 번째)를 줄입니다.
   const [main] = effects;
   main.value = Math.max(1, Math.round(main.value * touch.scale));
+
   // 모두를 치는 무기에는 한 적에게 남는 침식 대신 모두에게 취약을 겁니다.
   const add = touch.add.op === "erosion" && main.all ? { op: "vulnerable", value: 1, all: true } : touch.add;
+  // 같은 모양의 효과가 이미 있으면 수치를 더하고, 없으면 새 효과로 붙입니다.
   const same = effects.find(
     (e) => e.op === add.op && Boolean(e.all) === Boolean(add.all) && (e.times ?? 1) === 1 && !e.pierce,
   );
@@ -181,12 +191,15 @@ export function forgeEffects(form, aspect) {
  */
 export function forgeArmament(relic) {
   const foes = RELIC_FOES[relic.slug] ?? [];
+  // 유물에 얽힌 인물 가운데 적(foes)을 빼고, 게임에 있는 인물만 남깁니다.
   const owners = relic.figureSlugs
     .filter((slug) => !foes.includes(slug))
     .map((slug) => getFigure(slug))
     .filter((figure) => figure !== undefined);
+  // 첫 번째 주인. 주인이 없는 유물이면 전투 속성으로 봅니다.
   const [lead] = owners;
   const aspect = lead ? pickAspects(lead.domains).primary : "war";
+
   // 생김새는 동기화 때 이름으로 가려 두었습니다(ark.js의 formOf). 가리지 못한 도구는 주인의 속성을 따릅니다.
   const form = relic.form ?? TOOL_BY_ASPECT[aspect];
   const { cost, cooldown } = FORMS[form];

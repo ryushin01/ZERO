@@ -5,6 +5,7 @@
  * @typedef {import("./build.js").CardDef} CardDef
  */
 
+// 히든 카드 목록. 계산으로 만들지 않고 수치를 직접 적습니다(카드 정의의 각 칸은 build.js의 CardDef 참고).
 /** @type {CardDef[]} */
 export const HIDDEN_CARDS = [
   {
@@ -38,6 +39,7 @@ export const HIDDEN_CARDS = [
 
 /**
  * 히든 카드의 그림. 코드로 그리지 않고, 그린 분의 허락을 받은 그림을 그대로 씁니다.
+ * position은 잘라 보일 때의 초점(얼굴이 잘리지 않게), alt는 화면 낭독기가 읽는 그림 설명입니다.
  * @type {Record<string, { src: string, width: number, height: number, position: string, alt: string, credit: string }>}
  */
 export const HIDDEN_ART = {
