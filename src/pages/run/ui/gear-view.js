@@ -7,7 +7,8 @@ import { h, withJosa } from "#shared/lib/index.js";
 /** @typedef {import("#app/render/app.js").PageContext} Ctx */
 /** @typedef {import("#features/run/model/combat.js").CardInstance} CardInstance */
 
-/** 카드에 끼운 것을 짧게 @param {CardInstance} instance */
+// 카드에 끼운 것을 짧게(무구 이름, 탈것·동반자 이름)
+/** @param {CardInstance} instance */
 function gearLabel(instance) {
   const parts = [];
   if (instance.gear?.arm) parts.push(getArmament(instance.gear.arm).name);
@@ -17,14 +18,18 @@ function gearLabel(instance) {
 
 /**
  * 장착 화면: 덱의 신·영웅 카드에 무구·도구와 탈것·동반자를 끼웁니다.
+ * 왼쪽에서 카드를 고르면 오른쪽에 그 카드에 끼울 수 있는 것들이 나옵니다.
  * @param {Ctx} ctx
  */
 export function gearView(ctx) {
   const run = /** @type {NonNullable<Ctx["run"]>} */ (ctx.run);
+  // 장착할 수 있는 카드(신·영웅)만, 정렬해서
   const cards = sortDeck(run.deck.filter(canWearGear));
   const chosen = cards.find((c) => c.uid === ctx.ui.gearUid) ?? null;
   const card = chosen ? getCard(chosen.id, chosen.up) : null;
+  // 끼울 수 있는 탈것·동반자: 고른 카드 자신이 아니고, 아직 다른 장착이 없는 카드
   const partners = chosen ? sortDeck(run.deck.filter((c) => c.uid !== chosen.uid && isPartnerCard(c) && !c.gear)) : [];
+  // 그 무구의 주인이 이 카드인지(주인이면 더 강해진다고 표시)
   const owner = (/** @type {string} */ armId) =>
     Boolean(card?.figureSlug && getArmament(armId).owners.includes(card.figureSlug));
 
@@ -71,6 +76,7 @@ export function gearView(ctx) {
                   run.armaments.map((id) => {
                     const arm = getArmament(id);
                     const on = chosen.gear?.arm === id;
+                    // 다른 카드가 끼고 있는 무구면 "옮겨 끼우기"가 됩니다.
                     const elsewhere = run.deck.find((c) => c.uid !== chosen.uid && c.gear?.arm === id);
                     return h(
                       "li",
@@ -169,6 +175,7 @@ export function gearView(ctx) {
   );
 }
 
+// 장착 화면의 동작들: 카드 고르기, 무구 끼우기·빼기, 탈것·동반자 끼우기·빼기, 닫기
 /** @type {Record<string, (ctx: Ctx, el: HTMLElement) => void>} */
 export const gearActions = {
   "select-gear-card"(ctx, el) {
@@ -177,6 +184,7 @@ export const gearActions = {
   },
   "equip-arm"(ctx, el) {
     const run = /** @type {NonNullable<Ctx["run"]>} */ (ctx.run);
+    // data-id가 비어 있으면("") 빼기(null)로 다룹니다.
     const id = el.dataset.id || null;
     ctx.setRun(equipArm(run, ctx.ui.gearUid, id));
     ctx.announce(id ? `${withJosa(getArmament(id).name, "을/를")} 끼웠습니다.` : "무구를 뺐습니다.");

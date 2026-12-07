@@ -44,6 +44,7 @@ const PASSIVE_TEXT = {
 };
 
 /** [id, 이름, 영문, 갈래, 능력, 값, 속성들, 기본 클래스?] */
+// 클래스를 한 줄씩 배열로 적어 두고(표처럼 읽기 쉽게), 아래에서 이름 붙은 객체로 바꿉니다.
 const ROWS = /** @type {[string, string, string, ClassGroup, PassiveKind, number, Aspect[], boolean?][]} */ ([
   // 근접
   ["warrior", "전사", "Warrior", "melee", "damageBonus", 2, ["war", "guard"], true],
@@ -169,6 +170,7 @@ const ROWS = /** @type {[string, string, string, ClassGroup, PassiveKind, number
 ]);
 
 /** @type {ClassDef[]} */
+// 배열 구조 분해로 칸마다 이름을 붙입니다. 마지막 칸(base)은 적지 않으면 false입니다.
 export const CLASSES = ROWS.map(([id, name, en, group, passive, value, aspects, base = false]) => ({
   id,
   name,
@@ -180,6 +182,7 @@ export const CLASSES = ROWS.map(([id, name, en, group, passive, value, aspects, 
   aspects,
 }));
 
+// id로 바로 찾는 표
 const BY_ID = new Map(CLASSES.map((c) => [c.id, c]));
 
 /** 지금 있는 클래스인지. 저장된 듀얼을 확인할 때 씁니다. @param {unknown} id */

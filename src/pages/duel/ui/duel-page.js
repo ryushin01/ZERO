@@ -15,13 +15,16 @@ import "./duel-page.css";
  * @typedef {import("../model/duel.js").DuelState} DuelState
  */
 
+// 처음 골라져 있는 두 클래스
 const DEFAULT = /** @type {[string, string]} */ (["warrior", "mage"]);
 
+// 지금 고른 클래스 둘(고른 적이 없으면 기본값)
 /** @param {Ctx} ctx */
 const picks = (ctx) => /** @type {[string, string]} */ (ctx.ui.classes ?? DEFAULT);
 
 /** 저장해 둔 듀얼을 읽습니다. 모양이 맞지 않으면 버립니다. @returns {DuelState | null} */
 function savedDuel() {
+  // 저장된 듀얼은 바깥에서 온 값이라 isDuelUsable로 검사한 뒤에만 씁니다.
   const saved = storage.read(STORAGE_KEYS.duel, null);
   if (!isDuelUsable(saved)) return null;
   // 새로 고침하면 누가 보고 있는지 모르므로, 손을 펼친 차례라도 넘기기 화면부터 다시 보여 줍니다.
@@ -35,6 +38,7 @@ function savedDuel() {
 const duelOf = (ctx) => (ctx.ui.duel === undefined ? savedDuel() : ctx.ui.duel);
 
 /** 듀얼을 바꾸고 저장합니다. null이면 지웁니다. @param {Ctx} ctx @param {DuelState | null} duel */
+// 화면 상태와 브라우저 저장소를 함께 바꿉니다(다른 탭·백오피스가 storage 이벤트로 따라옴).
 function setDuel(ctx, duel) {
   ctx.setUi({ duel });
   if (duel) storage.write(STORAGE_KEYS.duel, duel);
@@ -63,6 +67,7 @@ function classSummary(id) {
   );
 }
 
+// 클래스 고르기 화면
 /** @param {Ctx} ctx */
 function setupView(ctx) {
   const chosen = picks(ctx);
@@ -159,6 +164,7 @@ function status(p, label) {
   );
 }
 
+// 넘기기 화면: 기기를 상대에게 넘기는 동안 손패를 가립니다.
 /** @param {Ctx} ctx @param {DuelState} duel */
 function handoffView(ctx, duel) {
   const p = duel.players[duel.active];
@@ -181,6 +187,7 @@ function handoffView(ctx, duel) {
   );
 }
 
+// 내 차례 화면: 두 사람의 상태, 기록, 내 손패
 /** @param {Ctx} ctx @param {DuelState} duel */
 function playView(ctx, duel) {
   const me = duel.players[duel.active];
@@ -230,6 +237,7 @@ function playView(ctx, duel) {
   );
 }
 
+// 결과 화면
 /** @param {Ctx} ctx @param {DuelState} duel */
 function overView(ctx, duel) {
   const winner = duel.players[/** @type {0 | 1} */ (duel.winner)];
@@ -257,6 +265,7 @@ function overView(ctx, duel) {
 /** 3D 연출이 비교할 지난 듀얼 상태 @type {DuelState | null} */
 let lastDuel = null;
 
+// 듀얼의 단계에 맞는 화면을 고릅니다.
 /** @param {Ctx} ctx */
 function view(ctx) {
   const duel = duelOf(ctx);
@@ -267,6 +276,7 @@ function view(ctx) {
 }
 
 /** @type {import("#app/render/app.js").Page} */
+// 듀얼 화면의 규약 객체. stableUi라 단계가 바뀌어도 같은 임시 상태(ui.duel)를 씁니다.
 export const duelPage = {
   title: (ctx) => {
     const duel = duelOf(ctx);

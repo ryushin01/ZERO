@@ -19,10 +19,14 @@ import { h, withJosa } from "#shared/lib/index.js";
 import "./battle-view.css";
 
 /**
+ * 전투 화면. 위에 적들, 가운데에 사서의 상태와 무구, 아래에 손에 든 카드가 놓입니다.
+ * 이 파일은 "그리기(view)"와 "누르면 할 일(actions)"만 맡고, 규칙 계산은 features/run의 순수 함수에 맡깁니다:
+ * 누름 → 규칙 함수로 새 전투 상태 계산 → ctx.setRun으로 저장 → 앱이 화면을 다시 그림.
  * @typedef {import("#app/render/app.js").PageContext} Ctx
  * @typedef {import("#features/run/index.js").CombatState} CombatState
  */
 
+// 상태 이상의 한글 이름
 const STATUS_LABEL = {
   strength: "힘",
   weak: "약화",
@@ -32,6 +36,7 @@ const STATUS_LABEL = {
   foundation: "매 턴 방어",
 };
 
+// 걸려 있는 상태 이상만(수치가 0보다 큰 것) 목록으로 그립니다.
 /** @param {Record<string, number>} statuses */
 function statusList(statuses) {
   const items = Object.entries(statuses).filter(([, value]) => value > 0);
@@ -45,6 +50,7 @@ function statusList(statuses) {
   );
 }
 
+// 체력 막대. 막대 모양은 장식이고, 낭독기에는 "체력 30/72" 같은 글로 전합니다.
 /** @param {number} value @param {number} max @param {string} label */
 function bar(value, max, label) {
   return h(
@@ -64,11 +70,13 @@ function bar(value, max, label) {
   );
 }
 
+// 적 한 마리의 판: 그림, 이름, 체력, 상태 이상, 다음 행동. targeting이면(대상 고르는 중) 누를 수 있는 단추가 됩니다.
 /** @param {CombatState} combat @param {CombatState["enemies"][number]} enemy @param {boolean} targeting */
 function enemyPlate(combat, enemy, targeting) {
   const def = getEnemy(enemy.id);
   const dead = enemy.hp <= 0;
   const intent = def.intents[enemy.intent];
+  // 다음 행동을 글로 풉니다(힘·약화·취약을 반영한 실제 수치).
   const actionText = intent.actions
     .map((a) =>
       describeAction(a, {
@@ -79,6 +87,7 @@ function enemyPlate(combat, enemy, targeting) {
       }),
     )
     .join(" · ");
+  // 이 괴물의 천적(어떤 카드가 더 아픈지)을 알려 줍니다.
   const nemesisNames = def.nemesis
     ? [
         ...(def.nemesis.figures ?? []).map((slug) => getFigure(slug)?.name ?? slug),
@@ -152,10 +161,12 @@ function enemyPlate(combat, enemy, targeting) {
   );
 }
 
+// 전투 화면 그리기
 /** @param {Ctx} ctx */
 export function battleView(ctx) {
   const run = /** @type {NonNullable<Ctx["run"]>} */ (ctx.run);
   const combat = /** @type {CombatState} */ (run.combat);
+  // 고른 카드(대상을 고르는 중인 카드). 손에 아직 있을 때만 유효합니다.
   const selectedUid = combat.hand.some((c) => c.uid === ctx.ui.selected) ? ctx.ui.selected : null;
   const selectedCard = selectedUid ? combat.hand.find((c) => c.uid === selectedUid) : null;
   const selectedArm =
@@ -165,6 +176,7 @@ export function battleView(ctx) {
     : selectedArm
       ? getArmament(selectedArm).name
       : null;
+  // 살아 있는 적들
   const alive = livingEnemies(combat);
 
   return h(
@@ -247,6 +259,7 @@ export function battleView(ctx) {
               null,
               combat.armaments.map((slot) => {
                 const { arm, withOwner, effects } = previewArmament(combat, slot.id);
+                // 무구 단추: 쓸 수 없어도 누를 수 있게 두고(aria-disabled), 누르면 까닭을 알립니다.
                 const ok = canUseArmament(combat, slot.id).ok;
                 return h(
                   "li",
@@ -284,7 +297,7 @@ export function battleView(ctx) {
       h(
         "div",
         { class: "player__turn" },
-        // 대상 고르기 안내는 공용 알림이 읽어 주므로 이 줄은 보이는 안내만 맡습니다. (role="status"를 또 두면 두 번 읽힘)
+
         selectedName
           ? h(
               "p",
@@ -310,6 +323,7 @@ export function battleView(ctx) {
             { class: "battle__hand", "data-hand": "", style: { "--count": combat.hand.length } },
             combat.hand.map((instance, index) => {
               const { card, chain, terrain, lines, cost } = previewCard(combat, instance);
+              // 손의 카드 한 장: 낼 수 있는지, 지금 적 가운데 천적이 있는지를 함께 보여 줍니다.
               const playable = canPlay(combat, instance.uid).ok;
               const nemesis = alive.some((enemy) => isNemesis(getEnemy(enemy.id), card));
               return h(
@@ -319,9 +333,9 @@ export function battleView(ctx) {
                   tag: "button",
                   lines,
                   chain,
-                  // 탈것·동반자의 결속으로 줄어든 비용
+
                   cost,
-                  // 천적과 지형 공명(이 전장 신화권의 카드)을 함께 알립니다.
+
                   note: [nemesis && "천적", terrain && "지형"].filter(Boolean).join(" · ") || undefined,
                   attrs: {
                     "data-action": "card",
@@ -356,13 +370,16 @@ export function battleView(ctx) {
   );
 }
 
-/** 카드를 낸 뒤 초점을 옆 카드나 턴 끝내기 버튼으로 옮깁니다. @param {number} index */
+// 카드를 낸 뒤 초점을 옆 카드나 턴 끝내기 버튼으로 옮깁니다.
+// (낸 카드는 화면에서 사라지므로, 그대로 두면 키보드 초점이 갈 곳을 잃습니다)
+/** @param {number} index */
 function refocus(index) {
   const cards = /** @type {HTMLElement[]} */ ([...document.querySelectorAll("[data-hand] button.card")]);
   const next = cards[Math.min(index, cards.length - 1)] ?? document.querySelector("[data-end-turn]");
   /** @type {HTMLElement | null} */ (next)?.focus();
 }
 
+// 카드를 낸 결과를 반영합니다: 고르기 상태를 비우고, 판에 새 전투 상태를 넣고, 기록을 읽어 주고, 초점을 옮깁니다.
 /** @param {Ctx} ctx @param {CombatState} next @param {number} index */
 function commit(ctx, next, index) {
   const run = /** @type {NonNullable<Ctx["run"]>} */ (ctx.run);
@@ -374,7 +391,8 @@ function commit(ctx, next, index) {
   if (!next.outcome) refocus(index);
 }
 
-/** 무구를 쓴 뒤 상태를 반영하고, 초점은 그 무구 버튼에 둡니다. @param {Ctx} ctx @param {CombatState} next @param {string} id */
+// 무구를 쓴 뒤 상태를 반영하고, 초점은 그 무구 버튼에 둡니다.
+/** @param {Ctx} ctx @param {CombatState} next @param {string} id */
 function commitArm(ctx, next, id) {
   const run = /** @type {NonNullable<Ctx["run"]>} */ (ctx.run);
   ctx.batch(() => {
@@ -385,8 +403,10 @@ function commitArm(ctx, next, id) {
   if (!next.outcome) /** @type {HTMLElement | null} */ (document.querySelector(`[data-arm-id="${id}"]`))?.focus();
 }
 
+// 전투 화면의 동작들
 /** @type {Record<string, (ctx: Ctx, el: HTMLElement, event: Event) => void>} */
 export const battleActions = {
+  // 카드를 누름: 낼 수 없으면 까닭을 알리고, 대상이 필요하면 대상 고르기로, 아니면 바로 냅니다.
   card(ctx, el) {
     const combat = /** @type {CombatState} */ (ctx.run?.combat);
     const uid = /** @type {string} */ (el.dataset.uid);
@@ -414,6 +434,7 @@ export const battleActions = {
     }
     commit(ctx, playCard(combat, uid, alive[0]?.uid ?? null), index);
   },
+  // 무구를 누름: 카드와 같은 흐름입니다. 고르기 상태에는 "arm:무구id"로 적어 카드와 구별합니다.
   arm(ctx, el) {
     const combat = /** @type {CombatState} */ (ctx.run?.combat);
     const id = /** @type {string} */ (el.dataset.armId);
@@ -437,6 +458,7 @@ export const battleActions = {
     }
     commitArm(ctx, useArmament(combat, id, alive[0]?.uid ?? null), id);
   },
+  // 대상(적)을 누름: 고르던 것이 무구면 무구를, 카드면 카드를 그 적에게 씁니다.
   target(ctx, el) {
     const combat = /** @type {CombatState} */ (ctx.run?.combat);
     const uid = ctx.ui.selected;
@@ -448,12 +470,14 @@ export const battleActions = {
     const index = combat.hand.findIndex((c) => c.uid === uid);
     commit(ctx, playCard(combat, uid, el.dataset.uid ?? null), index);
   },
+  // 대상 고르기를 그만두고, 고르던 카드나 무구 단추로 초점을 돌려놓습니다.
   "cancel-target"(ctx) {
     const uid = ctx.ui.selected;
     ctx.setUi({ selected: null });
     const selector = uid?.startsWith("arm:") ? `[data-arm-id="${uid.slice(4)}"]` : `[data-uid="${uid}"]`;
     /** @type {HTMLElement | null} */ (document.querySelector(selector))?.focus();
   },
+  // 턴 끝내기: 적들이 행동한 결과를 반영하고 기록을 읽어 줍니다.
   "end-turn"(ctx) {
     const run = /** @type {NonNullable<Ctx["run"]>} */ (ctx.run);
     const next = endTurn(/** @type {CombatState} */ (run.combat));
@@ -464,6 +488,7 @@ export const battleActions = {
     ctx.announce(next.log.map((entry) => entry.text));
     if (!next.outcome) /** @type {HTMLElement | null} */ (document.querySelector("[data-hand] button.card"))?.focus();
   },
+  // 카드 더미(뽑을 카드·버린 카드·사라진 카드) 보기
   pile(ctx, el) {
     const combat = /** @type {CombatState} */ (ctx.run?.combat);
     const pile = el.dataset.pile;
@@ -476,6 +501,7 @@ export const battleActions = {
   },
 };
 
+// 키보드 단축키(숫자 키로 카드 내기, E로 턴 끝내기, Escape로 대상 고르기 취소 등)
 /** @param {Ctx} ctx @param {KeyboardEvent} event */
 export function battleKeydown(ctx, event) {
   if (event.key === "Escape" && ctx.ui.selected) {

@@ -22,12 +22,15 @@ import { filterCards } from "../model/filter.js";
 
 import "./codex-page.css";
 
+// 도감 화면: 카드·괴물·무구·전장·세력·유물·계보를 탭으로 나눠 보여 줍니다.
+// 카드가 475장이라 성능에 신경 쓴 곳입니다: 목록은 한 번만 만들고, 거를 때는 hidden 속성만 바꿉니다(아래 syncCardList).
 /** @typedef {import("#app/render/app.js").PageContext} Ctx */
 
 /** 참고한 글의 목록은 화면 대신 README의 출처 표에 있습니다. */
 const creditsLink = () =>
   h("a", { href: CREDITS_URL, target: "_blank", rel: "noopener" }, "출처", h("span", { class: "sr-only" }, " (새 창)"));
 
+// 탭 목록. id는 주소·상태에 쓰는 이름, label은 보이는 이름
 const TABS = [
   { id: "cards", label: "신과 영웅" },
   { id: "enemies", label: "괴물" },
@@ -38,6 +41,7 @@ const TABS = [
   { id: "kin", label: "계보" },
 ];
 
+// 거르기 단추 하나(눌린 상태를 aria-pressed로 알리는 토글 단추)
 /** @param {string} action @param {string} value @param {boolean} pressed @param {string} label */
 const toggle = (action, value, pressed, label) =>
   h(
@@ -55,6 +59,7 @@ const toggle = (action, value, pressed, label) =>
 /** Ark에 아직 없는 전설 확장 카드가 있는지 */
 const HAS_LEGENDS = FIGURE_CARDS.some((card) => card.source === "zero");
 
+// 카드 탭: 검색 칸과 거르기 단추, 서가 복원 진행도, 카드 목록
 /** @param {Ctx} ctx */
 function cardsTab(ctx) {
   const { query = "", continent = "all", aspect = "all", seenOnly = false, source = "all" } = ctx.ui;
@@ -62,6 +67,7 @@ function cardsTab(ctx) {
   const cards = filterCards(FIGURE_CARDS, { query, continent, aspect, seenOnly, seen, source });
   // 히든 카드도 같은 검색어와 거르기로 찾습니다. (서가 복원과 출처 거르기에는 들지 않음)
   const hidden = seenOnly || source !== "all" ? [] : filterCards(HIDDEN_CARDS, { query, continent, aspect });
+  // 서가 복원 진행도(만난 신 / 전체)
   const ratio = seen.length / FIGURE_CARDS.length;
   return [
     h(
@@ -161,6 +167,7 @@ function cardsTab(ctx) {
 }
 
 /** 목록마다 마지막으로 그린 서가 복원 기록. 복원 표시가 바뀌었을 때만 카드를 다시 만듭니다. @type {WeakMap<Element, string>} */
+// WeakMap: 목록 요소가 화면에서 사라지면 이 기록도 함께 치워집니다.
 const drawnSeen = new WeakMap();
 
 /**
@@ -172,6 +179,7 @@ function syncCardList(ctx, main) {
   if (!list) return;
   const { query = "", continent = "all", aspect = "all", seenOnly = false, source = "all" } = ctx.ui;
   const { seen } = ctx.records;
+  // 복원 기록을 글자 하나로 이어 두고 지난번과 비교합니다(달라졌을 때만 카드를 다시 만듦).
   const seenKey = seen.join();
   if (drawnSeen.get(list) !== seenKey) {
     const restored = new Set(seen);
@@ -190,6 +198,7 @@ function syncCardList(ctx, main) {
     );
     drawnSeen.set(list, seenKey);
   }
+  // 지금 거르기에 맞는 카드 id 모음. 목록의 각 항목은 여기에 없으면 hidden으로 숨깁니다.
   const shown = new Set(
     filterCards(FIGURE_CARDS, { query, continent, aspect, seenOnly, seen, source }).map((c) => c.id),
   );
@@ -225,6 +234,7 @@ function hiddenSection(cards) {
   );
 }
 
+// 괴물 탭
 function enemiesTab() {
   return h(
     "ol",
@@ -286,6 +296,7 @@ function enemiesTab() {
   );
 }
 
+// 무구 탭
 function armamentsTab() {
   const hidden = HIDDEN_ARMAMENTS;
   return [
@@ -359,6 +370,7 @@ function battlefieldsTab() {
   ];
 }
 
+// 세력 탭: 신화 계열마다 세력 이름과 3장·5장 효과를 표로
 function factionsTab() {
   const rows = PANTHEONS.map((p) => ({ p, f: factionOf(p.slug), count: figuresOf(p.slug).length }));
   return [
@@ -407,6 +419,7 @@ function factionsTab() {
   ];
 }
 
+// 유물 탭
 function relicsTab() {
   return h(
     "ul",
@@ -436,6 +449,7 @@ const kinNote = (note) => (note ? h("span", { class: "muted" }, ` — ${note}`) 
  * @param {import("#entities/figure/model/kin.js").KinNode} node
  * @returns {Node}
  */
+// 재귀: 자녀를 그릴 때 이 함수가 자기 자신을 다시 부릅니다(나무 모양 자료를 그리는 흔한 방법).
 function kinPerson(node) {
   return h(
     "li",
@@ -503,6 +517,7 @@ function kinTab(ctx) {
   ];
 }
 
+// 도감 화면 그리기: 제목, 탭 줄, 탭마다의 패널
 /** @param {Ctx} ctx */
 function view(ctx) {
   const tab = ctx.ui.tab ?? "cards";
@@ -581,6 +596,7 @@ const PANELS = {
 function tabKeydown(ctx, event) {
   const target = /** @type {HTMLElement} */ (event.target);
   if (target.getAttribute?.("role") !== "tab" || !target.closest(".codex__tabs")) return;
+  // 눌린 키에 따라 옮겨 갈 탭의 번호를 구합니다. 끝에서 더 가면 처음으로 돌아오게 나머지(%)를 씁니다.
   const ids = TABS.map((t) => t.id);
   const index = ids.indexOf(/** @type {string} */ (target.dataset.value));
   const to = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: ids.length - 1 }[event.key];
@@ -592,6 +608,7 @@ function tabKeydown(ctx, event) {
 }
 
 /** @type {import("#app/render/app.js").Page} */
+// 도감 화면의 규약 객체
 export const codexPage = {
   title: () => "도감",
   surface: () => "light",
