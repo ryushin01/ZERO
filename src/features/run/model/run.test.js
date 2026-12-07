@@ -233,8 +233,12 @@ describe("전투와 보상", () => {
     expect(run.deck).toHaveLength(12);
     expect(takeCard(run, run.reward.cards[1]).deck).toHaveLength(12); // 한 장만
 
+    const offered = run.reward.cards;
     run = leaveReward(run);
     expect(run.phase).toBe("map");
+    // 카드 통계에 쓸 수 있게, 제시된 카드 셋과 고른 카드 하나를 판에 남깁니다.
+    expect(run.offers).toEqual(offered);
+    expect(run.picks).toEqual([cardId]);
   });
 
   it("지면 패배 화면으로 갑니다", () => {

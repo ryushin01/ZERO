@@ -1,4 +1,4 @@
-import { getCard } from "#entities/card/index.js";
+import { getCard, hasCard } from "#entities/card/index.js";
 
 import { dailyKey } from "./daily.js";
 import { clampOblivion, OBLIVION_MAX } from "./oblivion.js";
@@ -10,10 +10,12 @@ import { clampOblivion, OBLIVION_MAX } from "./oblivion.js";
  * @typedef {{ floors: number, act: number, won: boolean, guide: string }} DailyResult
  * @typedef {{ at: string, guide: string, won: boolean, act: number, floors: number, oblivion: number, daily: string | null }} PastRun
  *   끝난 판 하나. at은 끝난 날(한국 시간, 2026-11-16)
+ * @typedef {{ offered: number, taken: number, runs: number, wins: number }} CardStat
+ *   카드 한 장의 통계: 보상에 제시된 횟수, 그 가운데 고른 횟수, 마지막 덱에 든 판 수, 그 판 가운데 이긴 판 수
  * @typedef {{
  *   runs: number, wins: number, bestFloor: number, seen: string[], found: string[], daily: Record<string, DailyResult>,
- *   oblivion: number, history: PastRun[],
- * }} Records oblivion: 열린 망각 단계 가운데 가장 높은 단계, history: 지난 판(최근 것부터)
+ *   oblivion: number, history: PastRun[], cards: Record<string, CardStat>,
+ * }} Records oblivion: 열린 망각 단계 가운데 가장 높은 단계, history: 지난 판(최근 것부터), cards: 카드별 통계
  */
 
 /** 남겨 두는 지난 판 수 */
@@ -47,7 +49,35 @@ export const emptyRecords = () => ({
   daily: {},
   oblivion: 0,
   history: [],
+  cards: {},
 });
+
+// 0 이상의 정수로 읽습니다. 망가진 값이면 0
+const toCount = (/** @type {unknown} */ value) =>
+  Number.isInteger(value) && /** @type {number} */ (value) > 0 ? /** @type {number} */ (value) : 0;
+
+/**
+ * 저장된 카드 통계를 지금 모양으로 맞춥니다. 지금 없는 카드나 모양이 다른 항목은 버립니다.
+ * @param {unknown} saved @returns {Record<string, CardStat>}
+ */
+function normalizeCardStats(saved) {
+  /** @type {Record<string, CardStat>} */
+  const stats = {};
+  if (!saved || typeof saved !== "object" || Array.isArray(saved)) return stats;
+  for (const [id, stat] of Object.entries(saved)) {
+    if (!hasCard(id) || !stat || typeof stat !== "object") continue;
+    const offered = toCount(stat.offered);
+    const runs = toCount(stat.runs);
+    // 고른 횟수는 제시된 횟수를, 이긴 판은 든 판 수를 넘을 수 없습니다.
+    stats[id] = {
+      offered,
+      taken: Math.min(toCount(stat.taken), offered),
+      runs,
+      wins: Math.min(toCount(stat.wins), runs),
+    };
+  }
+  return stats;
+}
 
 // 저장된 값을 지금 모양으로 맞춥니다. 칸마다 "맞는 모양이면 그 값, 아니면 기본값"으로 읽어 망가진 저장에도 버팁니다.
 /** @param {any} saved @returns {Records} */
@@ -68,6 +98,7 @@ export function normalizeRecords(saved) {
           .slice(0, HISTORY_LIMIT)
           .map((/** @type {PastRun} */ past) => ({ ...past, oblivion: clampOblivion(past.oblivion) }))
       : [],
+    cards: normalizeCardStats(saved.cards),
   };
 }
 
@@ -146,9 +177,39 @@ export function recordRun(records, run, now = new Date()) {
         daily: { ...nextRecords.daily, [run.daily]: better(nextRecords.daily[run.daily], result) },
       };
     }
+    nextRecords = { ...nextRecords, cards: addCardStats(nextRecords.cards ?? {}, run, won) };
     nextRun = { ...nextRun, recorded: true };
   }
   return { records: nextRecords, run: nextRun };
+}
+
+/**
+ * 끝난 판의 카드 통계를 더합니다. 받은 표는 고치지 않고 새 표를 돌려줍니다.
+ * - 제시·선택: 보상 화면에 나온 카드와 그 가운데 고른 카드(같은 카드가 여러 번 나오면 그만큼 셈)
+ * - 든 판·이긴 판: 마지막 덱에 든 신·영웅 카드(같은 카드가 여러 장이어도 한 판으로 셈)
+ * 기본 카드와 히든 카드, 지금은 없는 카드는 세지 않습니다.
+ * @param {Record<string, CardStat>} stats @param {import("./run.js").Run} run @param {boolean} won
+ * @returns {Record<string, CardStat>}
+ */
+function addCardStats(stats, run, won) {
+  const next = { ...stats };
+  const counted = (/** @type {string} */ id) =>
+    hasCard(id) && Boolean(getCard(id).figureSlug) && getCard(id).source !== "hidden";
+  /** @param {string} id @param {Partial<CardStat>} add */
+  const bump = (id, add) => {
+    if (!counted(id)) return;
+    const now = next[id] ?? { offered: 0, taken: 0, runs: 0, wins: 0 };
+    next[id] = {
+      offered: now.offered + (add.offered ?? 0),
+      taken: now.taken + (add.taken ?? 0),
+      runs: now.runs + (add.runs ?? 0),
+      wins: now.wins + (add.wins ?? 0),
+    };
+  };
+  for (const id of run.offers ?? []) bump(id, { offered: 1 });
+  for (const id of run.picks ?? []) bump(id, { taken: 1 });
+  for (const id of new Set(run.deck.map((card) => card.id))) bump(id, { runs: 1, wins: won ? 1 : 0 });
+  return next;
 }
 
 /**

@@ -1,10 +1,11 @@
 import { createRng } from "#shared/lib/index.js";
 
 /**
- * 밸런스 지표(데모 시드).
- * 게임은 서버 없이 브라우저에만 기록을 두고, 판 기록에는 어떤 카드를 골랐는지 남기지 않습니다.
- * 그래서 카드별 선택률·승률은 실제 기록이 아니라, 카드 아이디로 정한 시드와 카드의 지금 수치(몫)로 만든 데모 값입니다.
- * 수치를 고치면 몫이 바뀌어 지표도 따라 움직이므로, 편집의 방향을 가늠하는 데 씁니다.
+ * 밸런스 지표: 데모 시드 값과 이 브라우저의 실제 기록.
+ * 게임은 서버 없이 브라우저에만 기록을 두므로 모든 플레이어의 통계는 없습니다.
+ * - 데모 값(cardMetric): 카드 아이디로 정한 시드와 카드의 지금 수치(몫)로 만든 값. 수치를 고치면 몫이 바뀌어
+ *   지표도 따라 움직이므로, 편집의 방향을 가늠하는 데 씁니다.
+ * - 실제 값(realMetric): 이 브라우저에서 끝낸 판이 남긴 카드 통계(제시·선택·든 판·이긴 판). 표본이 적을 수 있습니다.
  *
  * @typedef {import("#entities/card/index.js").CardDef} CardDef
  * @typedef {{ id: string, offered: number, pickRate: number, winRate: number, power: number }} CardMetric
@@ -74,6 +75,24 @@ export function cardMetric(card) {
   const pickRate = clamp(base.pick * (0.7 + rng.float() * 0.6) * Math.sqrt(Math.max(ratio, 0.05)), 0.01, 0.6);
   const winRate = clamp(0.42 + (rng.float() - 0.5) * 0.1 + (ratio - 1) * 0.12, 0.2, 0.8);
   return { id: card.id, offered, pickRate, winRate, power };
+}
+
+/**
+ * 이 브라우저에 쌓인 실제 기록으로 본 카드 하나의 지표. 표본이 없으면 그 칸은 null입니다.
+ * - 선택률: 보상에 제시된 횟수 가운데 고른 횟수
+ * - 승률: 마지막 덱에 그 카드가 든 판 가운데 이긴 판
+ * @param {{ offered: number, taken: number, runs: number, wins: number } | undefined} stat 게임이 남긴 카드 통계(records.cards[id])
+ * @returns {{ offered: number, runs: number, pickRate: number | null, winRate: number | null }}
+ */
+export function realMetric(stat) {
+  const offered = stat?.offered ?? 0;
+  const runs = stat?.runs ?? 0;
+  return {
+    offered,
+    runs,
+    pickRate: offered > 0 ? (stat?.taken ?? 0) / offered : null,
+    winRate: runs > 0 ? (stat?.wins ?? 0) / runs : null,
+  };
 }
 
 /** 승률로 본 밸런스 표시 @param {number} winRate */
