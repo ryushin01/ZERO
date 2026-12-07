@@ -77,6 +77,8 @@ function view(ctx) {
           h("a", { href: "#/new", class: ["button", !resumable && "button--solid"] }, "새 기록 시작"),
           h("a", { href: "#/new/daily", class: "button" }, "오늘의 신화"),
           h("a", { href: "#/duel", class: "button" }, "2인 듀얼"),
+          // 피규어 게임은 시험 중이라, 들어가면 비밀번호를 먼저 묻습니다.
+          h("a", { href: "#/skirmish", class: "button" }, "피규어 게임"),
           h("a", { href: "#/guide", class: "button button--quiet" }, "처음이라면 도움말"),
         ),
       ),

@@ -21,6 +21,7 @@ AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때
 - **백오피스:** `backoffice/`(별도 FSD 뿌리 `backoffice/src`, 별칭 `#bo/*`)는 게임 엔티티를 읽기만 하고 `backoffice/vite.config.js`로 따로 빌드합니다(게임 묶음과 공유 묶음 없음). 디자인은 Studio Wøy 레퍼런스(액자 띠·Questrial·블록 열기)를 따릅니다.
 - **편집 → 게임 반영:** 밸런스 패치(`shared/lib/balance/index.js`)를 저장소 파일 `src/shared/config/balance.json`(운영 반영) 위에 브라우저 저장소 `zero:balance`(백오피스 데모)로 덮어, 엔티티가 처음 읽힐 때 카드·무구·괴물·전장·보스·오늘의 신화 시드에 씁니다. `balance.js`는 공용 `index.js`로 다시 내보내지 않고 바로 가져옵니다(첫 화면 묶음이 잘게 나뉨).
 - 전장 3D 배경은 `widgets/battle-stage`(Babylon.js, `@babylonjs/core`를 모듈 경로로만 가져옴)이고 전장에 들어갈 때 `import()`로 받습니다. 게임 규칙·UI는 건드리지 않는 장식 층이며, 연출 이벤트는 상태 앞뒤 비교(`pages/*/model/stage-events.js`)로만 만듭니다.
+- 피규어 게임(`pages/skirmish`, `#/skirmish`, 규칙 `docs/skirmish-rules.md`)은 비밀번호 가림막 뒤에 있습니다(`lib/gate.js`에 해시만, 비밀번호를 저장소에 적지 않음). 규칙은 `model/skirmish.js`의 순수 함수, 조작은 DOM 육각 판, 3D 판(색 막대)은 `widgets/battle-stage`의 `showBoard`입니다.
 
 ## 3. 설치·개발 명령
 
@@ -37,20 +38,20 @@ pnpm dev   # http://localhost:5173
 
 ## 4. 검사·테스트 명령
 
-| 명령                                | 내용                                                                                    |
-| ----------------------------------- | --------------------------------------------------------------------------------------- |
-| `pnpm format:check` / `pnpm format` | Prettier 검사 / 정리(Markdown 포함)                                                     |
-| `pnpm lint`                         | ESLint                                                                                  |
-| `pnpm lint:css`                     | Stylelint(`stylelint-config-standard`)                                                  |
-| `pnpm lint:fsd`                     | Steiger(FSD)                                                                            |
-| `pnpm check`                        | **CI와 같은 검사 전부**(`scripts/check.mjs`). `pnpm check static build`처럼 단계를 고름 |
-| `pnpm typecheck`                    | `tsc` JSDoc 타입 검사                                                                   |
-| `pnpm test` / `pnpm test:coverage`  | 단위 테스트(자동 플레이 100판 난이도 포함) / 커버리지 기준(로직 계층 80%, 전체 기준선)  |
-| `pnpm build`                        | 앱 + 백오피스(`dist/backoffice`, 따로 빌드) + Storybook(`dist/storybook`)               |
-| `pnpm size`                         | 첫 화면 JS 115 kB, CSS 12 kB, 전장 3D 270 kB, 백오피스 JS 100 kB·CSS 7 kB(gzip) 예산    |
-| `pnpm test:e2e`                     | 프로덕션 빌드 E2E(화면·상태별 axe·CSP·오프라인·인트로·INP·프레임·시각 회귀·스토리)      |
-| `pnpm test:visual:update`           | 시각 회귀 기준 이미지를 Playwright Docker 이미지(Linux)에서 다시 만듦                   |
-| `pnpm lhci` / `pnpm lhci:mobile`    | 데스크톱 / 휴대폰(느린 4G·CPU 4배) Lighthouse 기준                                      |
+| 명령                                | 내용                                                                                       |
+| ----------------------------------- | ------------------------------------------------------------------------------------------ |
+| `pnpm format:check` / `pnpm format` | Prettier 검사 / 정리(Markdown 포함)                                                        |
+| `pnpm lint`                         | ESLint                                                                                     |
+| `pnpm lint:css`                     | Stylelint(`stylelint-config-standard`)                                                     |
+| `pnpm lint:fsd`                     | Steiger(FSD)                                                                               |
+| `pnpm check`                        | **CI와 같은 검사 전부**(`scripts/check.mjs`). `pnpm check static build`처럼 단계를 고름    |
+| `pnpm typecheck`                    | `tsc` JSDoc 타입 검사                                                                      |
+| `pnpm test` / `pnpm test:coverage`  | 단위 테스트(자동 플레이 100판 난이도 포함) / 커버리지 기준(로직 계층 80%, 전체 기준선)     |
+| `pnpm build`                        | 앱 + 백오피스(`dist/backoffice`, 따로 빌드) + Storybook(`dist/storybook`)                  |
+| `pnpm size`                         | 첫 화면 JS 115 kB, CSS 12 kB, 전장 3D 270 kB·피규어 3D 240 kB, 백오피스 JS 100 kB·CSS 7 kB |
+| `pnpm test:e2e`                     | 프로덕션 빌드 E2E(화면·상태별 axe·CSP·오프라인·인트로·INP·프레임·시각 회귀·스토리)         |
+| `pnpm test:visual:update`           | 시각 회귀 기준 이미지를 Playwright Docker 이미지(Linux)에서 다시 만듦                      |
+| `pnpm lhci` / `pnpm lhci:mobile`    | 데스크톱 / 휴대폰(느린 4G·CPU 4배) Lighthouse 기준                                         |
 
 - CI(`.github/workflows/ci.yml`, PR·main 푸시, Ark 동기화에서도 호출)는 `pnpm check`의 단계를 부릅니다: 정적 검사(`static`, 커버리지 표를 실행 요약에 씀)와 빌드(`build`, 한 번)를 함께 돌리고, 그 빌드로 E2E 2조각(`e2e --shard`)과 Lighthouse 데스크톱·휴대폰을 함께 돌립니다. 문서만 바뀐 PR은 정적 검사만 돌립니다. 실패할 때만 리포트·차이 이미지를 7일 보관으로 올립니다.
 - 시각 회귀(`e2e/visual.spec.js`, `e2e/storybook.spec.js`)는 Linux에서만 비교합니다. 기준 이미지는 `pnpm test:visual:update` 또는 CI를 「시각 회귀 기준 이미지 다시 만들기」(`gh workflow run ci.yml --ref <브랜치> -f update_snapshots=true`)로 돌린 결과물 `visual-snapshots-*`로 만듭니다.

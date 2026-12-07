@@ -48,7 +48,7 @@ export function signatureGear(slug) {
 }
 
 /** 그 계열의 인물 카드(강한 순: 희귀도 → Ark의 순서) @param {string} pantheonSlug */
-function rosterOf(pantheonSlug) {
+export function rosterOf(pantheonSlug) {
   return FIGURE_CARDS.filter((card) => card.pantheonSlug === pantheonSlug).toSorted(
     (a, b) =>
       RARITY_RANK[b.rarity] - RARITY_RANK[a.rarity] || (getFigure(a.id)?.order ?? 0) - (getFigure(b.id)?.order ?? 0),

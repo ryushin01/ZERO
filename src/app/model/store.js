@@ -59,6 +59,9 @@ export function createStore() {
       // 듀얼은 저장해 둔 것을 다시 읽게 합니다. 손을 펼친 차례였더라도 넘기기 화면부터 보여 줍니다.
       if ((all || event.key === STORAGE_KEYS.duel) && state.ui.duel)
         state.ui.duel = { ...state.ui.duel, duel: undefined };
+      // 피규어 게임도 같습니다(다른 탭에서 둔 판을 다시 읽음).
+      if ((all || event.key === STORAGE_KEYS.skirmish) && state.ui.skirmish)
+        state.ui.skirmish = { ...state.ui.skirmish, skirmish: undefined };
       emit();
     });
   }
@@ -126,9 +129,11 @@ export function createStore() {
       state.records = emptyRecords();
       storage.remove(STORAGE_KEYS.records);
       storage.remove(STORAGE_KEYS.duel);
+      storage.remove(STORAGE_KEYS.skirmish);
 
       // 화면에 남아 있는 듀얼도 지워, 듀얼 화면으로 돌아가면 클래스 고르기부터 시작합니다.
       if (state.ui.duel) state.ui.duel = { ...state.ui.duel, duel: null };
+      if (state.ui.skirmish) state.ui.skirmish = { ...state.ui.skirmish, skirmish: null };
       emit();
     },
     /**

@@ -37,7 +37,7 @@ function firstScreen(manifestPath = MANIFEST, dir = "dist") {
 
 // 전장 3D 묶음: 전장에 처음 들어갈 때 받는 Babylon.js 장면과 그것이 정적으로 가져오는 묶음.
 // 첫 화면과 판·듀얼 화면이 이미 받은 묶음은 빼고, Babylon 때문에 더 받는 몫만 잽니다.
-function battleStage() {
+function battleStage(scene = "widgets/battle-stage/ui/scene.js") {
   const manifest = JSON.parse(readFileSync(MANIFEST, "utf8"));
   // start에서 정적 import를 따라 닿는 모든 묶음
   const reach = (start) => {
@@ -52,8 +52,8 @@ function battleStage() {
   };
   // 원본 경로가 part로 끝나는 묶음의 열쇠
   const find = (part) => Object.keys(manifest).find((key) => key.endsWith(part));
-  const stage = find("widgets/battle-stage/ui/scene.js");
-  if (!stage) throw new Error("전장 3D 장면 묶음(widgets/battle-stage/ui/scene.js)을 찾지 못했습니다.");
+  const stage = find(scene);
+  if (!stage) throw new Error(`3D 장면 묶음(${scene})을 찾지 못했습니다.`);
   // 전장에 들어가기 전에 이미 받은 묶음: 첫 화면, 판 화면, 듀얼 화면이 닿는 것 모두
   // filter(Boolean): 찾지 못한 것(undefined)을 뺌 / flatMap: 묶음마다의 목록을 한 목록으로 폄
   const loaded = new Set(
@@ -61,6 +61,7 @@ function battleStage() {
       Object.keys(manifest).find((key) => manifest[key].isEntry),
       find("pages/run/index.js"),
       find("pages/duel/index.js"),
+      find("pages/skirmish/index.js"),
     ]
       .filter(Boolean)
       .flatMap((key) => [...reach(key)]),
@@ -82,4 +83,11 @@ export default [
   { name: "백오피스 JS (게임 데이터 묶음 포함)", path: backoffice.js, gzip: true, limit: "100 kB" },
   { name: "백오피스 CSS", path: backoffice.css, gzip: true, limit: "7 kB" },
   { name: "전장 3D JS (전장에 들어갈 때 받는 Babylon.js)", path: battleStage(), gzip: true, limit: "270 kB" },
+  // 피규어 게임의 3D 판(육각 칸과 색 막대). 전장 배경과 Babylon 묶음을 함께 쓰지만, 따로 들어오면 이만큼 받습니다.
+  {
+    name: "피규어 게임 3D JS (판에 들어갈 때 받는 Babylon.js)",
+    path: battleStage("widgets/battle-stage/ui/board-scene.js"),
+    gzip: true,
+    limit: "240 kB",
+  },
 ];
