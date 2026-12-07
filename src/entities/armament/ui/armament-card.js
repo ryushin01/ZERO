@@ -1,4 +1,4 @@
-import { h } from "#shared/lib/index.js";
+import { fillWhenLoaded, h } from "#shared/lib/index.js";
 
 import { armamentArt } from "../lib/illustration.js";
 import { isOncePerBattle } from "../model/armaments.js";
@@ -23,18 +23,11 @@ function storySlot(arm) {
   const story = armamentLore(arm);
   // 이미 받았으면 바로 그립니다.
   if (story) return h("div", { class: "armament__story" }, storyParts(story));
-  // 아직이면 빈 상자를 먼저 돌려주고, 다 받으면 그 상자 안을 채웁니다(화면 전체를 다시 그리지 않음).
-  const slot = h("div", { class: "armament__story" });
-  loadArmamentLore()
-    .then(() => {
-      const loaded = armamentLore(arm);
-      if (loaded) slot.replaceChildren(...storyParts(loaded).filter((node) => node !== null));
-      else slot.remove();
-    })
-
-    // 받지 못하면 이야기 없이 둡니다. (그림과 효과는 그대로)
-    .catch(() => slot.remove());
-  return slot;
+  // 아직이면 빈 상자를 먼저 돌려주고, 다 받으면 그 상자를 이야기로 바꿉니다(받지 못하면 이야기 없이. 그림과 효과는 그대로).
+  return fillWhenLoaded(h("div", { class: "armament__story" }), loadArmamentLore, () => {
+    const loaded = armamentLore(arm);
+    return loaded ? h("div", { class: "armament__story" }, storyParts(loaded)) : null;
+  });
 }
 
 /**

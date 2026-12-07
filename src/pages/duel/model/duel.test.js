@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+// (화면을 쓰지 않는 규칙 테스트지만, node 환경에서는 「모든 클래스로 두기」가 4초 → 11초로 느려져 기본 제한 시간에 걸립니다. 까닭은 아직 찾지 못했습니다)
 import { describe, expect, it } from "vitest";
 
 import { CLASS_GROUPS, CLASSES, classesOf, describePassive, getClass, hasClass } from "./classes.js";
