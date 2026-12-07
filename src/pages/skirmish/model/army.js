@@ -5,13 +5,16 @@ import { FIGURE_CARDS } from "#entities/card/index.js";
 import { getFigure, getPantheon, PANTHEONS } from "#entities/figure/index.js";
 
 import { gearPoints, isRecruit, ownArmament, pointsOf } from "./units.js";
+import { BALANCE } from "#shared/lib/balance/index.js";
+import { SKIRMISH_DEFAULTS } from "#shared/config/index.js";
 
 /**
  * @typedef {import("./skirmish.js").Recruit} Recruit
  */
 
 /** 군단의 신위 한도와 유닛 수 한도 */
-export const ARMY_POINTS = 24;
+// 백오피스의 밸런스 패치(skirmish.army)가 있으면 그 값을 씁니다.
+export const ARMY_POINTS = BALANCE.skirmish?.army?.points ?? SKIRMISH_DEFAULTS.army.points;
 export const ARMY_SIZE = 6;
 
 const RARITY_RANK = /** @type {Record<string, number>} */ ({ legend: 2, rare: 1, common: 0 });

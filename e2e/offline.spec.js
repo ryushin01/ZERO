@@ -245,7 +245,17 @@ test.describe("오프라인", () => {
     await expect(page).toHaveTitle("대시보드 — ZERO 백오피스");
     await expectScreen(page, /./);
 
-    for (const hash of ["#/cards", "#/armaments", "#/metrics", "#/daily", "#/world", "#/duels", "#/data", "#/없는"]) {
+    for (const hash of [
+      "#/cards",
+      "#/armaments",
+      "#/metrics",
+      "#/daily",
+      "#/world",
+      "#/duels",
+      "#/skirmish",
+      "#/data",
+      "#/없는",
+    ]) {
       await page.goto(`/backoffice/${hash}`);
       await expectScreen(page, /./);
     }
