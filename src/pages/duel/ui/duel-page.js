@@ -1,6 +1,19 @@
 import { CLASS_GROUPS, CLASSES, classesOf, describePassive, getClass } from "../model/classes.js";
+import { armamentArt, describeArmEffectShort, getArmament, isOncePerBattle } from "#entities/armament/index.js";
 import { ASPECTS, cardFace, getCard } from "#entities/card/index.js";
-import { canPlayDuel, endDuelTurn, isDuelUsable, playDuelCard, reveal, startDuel } from "../model/duel.js";
+import {
+  canPlayDuel,
+  canUseDuelArmament,
+  describeDuelPerk,
+  endDuelTurn,
+  isDuelUsable,
+  migrateDuel,
+  playDuelCard,
+  previewDuelArmament,
+  reveal,
+  startDuel,
+  useDuelArmament,
+} from "../model/duel.js";
 import { duelRealm, duelStageEvents } from "../model/stage-events.js";
 import { STORAGE_KEYS } from "#shared/config/index.js";
 import { h, randomSeed, storage, svg, withJosa } from "#shared/lib/index.js";
@@ -27,8 +40,10 @@ function savedDuel() {
   // 저장된 듀얼은 바깥에서 온 값이라 isDuelUsable로 검사한 뒤에만 씁니다.
   const saved = storage.read(STORAGE_KEYS.duel, null);
   if (!isDuelUsable(saved)) return null;
+  // 무구·세력이 생기기 전에 저장한 듀얼이면 빈 칸을 채워 이어 둡니다.
+  const duel = migrateDuel(saved);
   // 새로 고침하면 누가 보고 있는지 모르므로, 손을 펼친 차례라도 넘기기 화면부터 다시 보여 줍니다.
-  return saved.phase === "play" ? { ...saved, phase: "handoff" } : saved;
+  return duel.phase === "play" ? { ...duel, phase: "handoff" } : duel;
 }
 
 /**
@@ -82,7 +97,7 @@ function setupView(ctx) {
       h(
         "p",
         null,
-        "한 기기에서 두 사람이 번갈아 둡니다. 각자 클래스를 고르면 그 클래스의 속성에 맞는 신·영웅 카드로 덱이 무작위로 짜이고, 상대의 체력을 먼저 0으로 만든 쪽이 이깁니다. 차례가 바뀔 때마다 상대의 패를 가리는 화면이 나옵니다.",
+        "한 기기에서 두 사람이 번갈아 둡니다. 각자 클래스를 고르면 그 클래스의 속성에 맞는 신·영웅 카드로 덱이 무작위로 짜이고, 상대의 체력을 먼저 0으로 만든 쪽이 이깁니다. 덱에 맞는 신화 무구 두 점을 함께 들고, 덱에 같은 신화 계열이 3장 이상 모이면 세력 효과가 켜집니다. 차례가 바뀔 때마다 상대의 패를 가리는 화면이 나옵니다.",
       ),
     ),
     h(
@@ -154,6 +169,14 @@ function status(p, label) {
     s.evade ? `피해 절반 ${s.evade}회` : null,
     s.foundation ? `매 턴 방어 ${s.foundation}` : null,
   ].filter(Boolean);
+  // 켜진 세력 효과(없으면 줄을 그리지 않음)
+  const perks = Object.entries(p.perks).map(([kind, value]) => describeDuelPerk(kind, value));
+  // 든 무구와 남은 대기시간. 상대의 무구도 숨기지 않습니다(손과 달리 모두가 아는 정보).
+  const arms = p.armaments.map((slot) => {
+    const arm = getArmament(slot.id);
+    const wait = slot.cd > 0 ? (isOncePerBattle(arm) ? " (다 씀)" : ` (${slot.cd}턴 뒤)`) : "";
+    return `${arm.name}${wait}`;
+  });
   return h(
     "section",
     { class: "duel__player", "aria-label": label },
@@ -161,6 +184,12 @@ function status(p, label) {
     h("h2", { class: "duel__name serif" }, p.name),
     h("p", { class: "duel__hp" }, h("span", { class: "label muted" }, "체력 "), `${p.hp} / ${p.maxHp}`),
     h("p", { class: "duel__tags" }, tags.length ? tags.join(" · ") : "상태 없음"),
+    perks.length
+      ? h("p", { class: "duel__tags" }, h("span", { class: "label muted" }, "세력 "), perks.join(" · "))
+      : null,
+    arms.length
+      ? h("p", { class: "duel__tags" }, h("span", { class: "label muted" }, "무구 "), arms.join(" · "))
+      : null,
   );
 }
 
@@ -219,6 +248,46 @@ function playView(ctx, duel) {
       h("p", { class: "label muted" }, `상대의 손 ${foe.hand.length}장 · 뽑을 카드 ${me.draw.length}장`),
       h("button", { type: "button", class: "button button--solid", "data-action": "end-duel-turn" }, "차례 끝내기"),
     ),
+    me.armaments.length
+      ? h(
+          "ul",
+          { class: "duel__arms", "aria-label": "내 무구" },
+          me.armaments.map((slot) => {
+            // 버튼의 설명은 실제로 휘두를 때와 같은 계산(previewDuelArmament)에서 가져옵니다.
+            const { arm, withOwner, effects } = previewDuelArmament(duel, slot.id);
+            const ok = canUseDuelArmament(duel, slot.id).ok;
+            return h(
+              "li",
+              { "data-key": slot.id },
+              h(
+                "button",
+                {
+                  type: "button",
+                  class: ["duel__arm", withOwner && "duel__arm--owner"],
+                  "data-action": "duel-arm",
+                  "data-arm-id": slot.id,
+                  // disabled 대신 aria-disabled: 초점은 받게 두고, 누르면 이유를 알려 줍니다.
+                  "aria-disabled": ok ? null : "true",
+                },
+                h("img", { ...armamentArt(arm, { sizes: "96px", eager: true }), class: "duel__arm-art", alt: "" }),
+                h(
+                  "span",
+                  { class: "duel__arm-text" },
+                  h("span", { class: "duel__arm-name" }, arm.name),
+                  h(
+                    "span",
+                    { class: "label" },
+                    slot.cd > 0 && isOncePerBattle(arm) ? "다 씀 · " : slot.cd > 0 ? `${slot.cd}턴 뒤 · ` : "",
+                    `에너지 ${arm.cost}`,
+                  ),
+                  h("span", { class: "duel__arm-effect" }, effects.map(describeArmEffectShort).join(", ")),
+                  withOwner ? h("span", { class: "duel__arm-owner label" }, `${arm.owner}과 함께`) : null,
+                ),
+              ),
+            );
+          }),
+        )
+      : null,
     h(
       "ul",
       { class: "duel__hand", "aria-label": "내 손" },
@@ -329,6 +398,18 @@ export const duelPage = {
         return;
       }
       const next = playDuelCard(duel, /** @type {string} */ (el.dataset.uid));
+      setDuel(ctx, next);
+      ctx.announce(next.log.at(-1)?.text ?? "");
+    },
+    "duel-arm"(ctx, el) {
+      const duel = /** @type {DuelState} */ (duelOf(ctx));
+      const id = /** @type {string} */ (el.dataset.armId);
+      const check = canUseDuelArmament(duel, id);
+      if (!check.ok) {
+        ctx.announce(check.reason);
+        return;
+      }
+      const next = useDuelArmament(duel, id);
       setDuel(ctx, next);
       ctx.announce(next.log.at(-1)?.text ?? "");
     },

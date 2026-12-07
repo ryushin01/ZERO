@@ -63,3 +63,5 @@ export {
 } from "./model/records.js";
 export { clampOblivion, OBLIVION_MAX, OBLIVION_RULES, oblivionRules } from "./model/oblivion.js";
 export { canUseArmament, previewArmament, useArmament } from "./model/combat.js";
+// 효과 수치 계산(힘·약화·주인 보너스). 2인 듀얼이 한 판과 같은 식을 쓰도록 내보냅니다.
+export { armEffects, scaleEffects } from "./model/scale.js";

@@ -108,6 +108,67 @@
   font-size: 2rem;
 }
 
+.duel__arms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+}
+
+.duel__arm {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  max-width: 240px;
+  padding: 6px 10px 6px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  text-align: left;
+}
+
+.duel__arm:hover {
+  border-color: var(--fg);
+}
+
+.duel__arm[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.duel__arm--owner {
+  border-color: var(--signal);
+}
+
+.duel__arm-art {
+  width: 40px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 3px;
+}
+
+.duel__arm-text {
+  display: grid;
+  gap: 1px;
+  font-size: var(--fs-xs);
+}
+
+.duel__arm-name {
+  font-family: var(--font-name);
+  font-size: var(--fs-s);
+  font-weight: 600;
+}
+
+.duel__arm-effect {
+  font-weight: 600;
+}
+
+.duel__arm-owner {
+  color: var(--signal);
+}
+
 .duel__hand {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
