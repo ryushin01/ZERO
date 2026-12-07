@@ -27,6 +27,8 @@ export const STORAGE_KEYS = {
   skirmish: "zero:skirmish",
   // 피규어 게임의 가림막을 연 표시(맞힌 비밀번호의 해시)
   skirmishPass: "zero:skirmish-pass",
+  // 피규어 게임의 판 결과 집계(백오피스 지표가 읽음)
+  skirmishStats: "zero:skirmish-stats",
   // 설정(움직임 켜기·끄기)
   settings: "zero:settings",
   // 여러 판에 걸친 기록(만난 신, 판 수, 승리 수)
@@ -37,4 +39,19 @@ export const STORAGE_KEYS = {
 
   // 입장 인트로: "skip"이면 다음 방문부터 인트로 없이 처음 화면으로 들어갑니다.
   intro: "zero:intro",
+};
+
+/**
+ * 피규어 게임의 기본 수치. 게임(pages/skirmish)과 백오피스가 함께 읽고, 백오피스의 밸런스 패치(skirmish 묶음)가 위에 덮습니다.
+ * - kinds: 종류마다 체력·공격 주사위·방어 주사위·이동 / faith: 독려·권능에 드는 신앙 / army: 군단의 신위 한도
+ */
+export const SKIRMISH_DEFAULTS = {
+  kinds: {
+    god: { hp: 10, atk: 3, def: 2, move: 3 },
+    hero: { hp: 7, atk: 3, def: 2, move: 3 },
+    monster: { hp: 9, atk: 4, def: 1, move: 2 },
+    other: { hp: 6, atk: 2, def: 2, move: 3 },
+  },
+  faith: { rally: 2, power: 3 },
+  army: { points: 24 },
 };

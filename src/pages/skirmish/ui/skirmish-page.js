@@ -5,6 +5,7 @@ import { ASPECTS, getCard } from "#entities/card/index.js";
 import { getFigure } from "#entities/figure/index.js";
 import { runBot } from "../lib/autoplay.js";
 import { isUnlocked, unlock } from "../lib/gate.js";
+import { recordResult } from "../lib/stats.js";
 import {
   ARMY_PANTHEONS,
   ARMY_POINTS,
@@ -952,6 +953,8 @@ function view(ctx) {
  */
 function commit(ctx, prev, next) {
   if (next === prev) return;
+  // 판이 이번에 끝났으면 결과를 집계합니다(백오피스 지표).
+  if (prev.phase !== "over" && next.phase === "over") recordResult(next);
   // 고른 유닛이 쓰러졌거나 할 일을 다 했으면 고르기를 풉니다.
   const unit = ctx.ui.selected ? unitOf(next, ctx.ui.selected) : undefined;
   const keep = unit && unit.side === next.active && !(unit.moved && unit.acted) && next.phase === "play";

@@ -46,7 +46,7 @@ export const effectiveBalance = (draft) => mergeBalance(FILE_BALANCE, draft);
 
 /**
  * 묶음의 항목 하나를 바꿉니다. patch가 비었거나 null이면 지웁니다(원래 값으로).
- * @template {"cards" | "armaments" | "enemies" | "battlefields"} K
+ * @template {"cards" | "armaments" | "enemies" | "battlefields" | "skirmish"} K
  * @param {Balance} draft @param {K} section @param {string} id @param {Balance[K][string] | null} patch
  * @returns {Balance}
  */
@@ -82,7 +82,8 @@ export const editCount = (balance) =>
   Object.keys(balance.enemies).length +
   Object.keys(balance.battlefields).length +
   Object.keys(balance.bosses).length +
-  Object.keys(balance.daily).length;
+  Object.keys(balance.daily).length +
+  Object.keys(balance.skirmish ?? {}).length;
 
 /** 내보낼 JSON 글: 저장소 파일과 같은 모양(그대로 `src/shared/config/balance.json`에 넣음) @param {Balance} draft */
 export function exportText(draft) {

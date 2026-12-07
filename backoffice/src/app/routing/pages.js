@@ -7,6 +7,7 @@ import { duelsPage } from "#bo/pages/duels/index.js";
 import { entryPage } from "#bo/pages/entry/index.js";
 import { metricsPage } from "#bo/pages/metrics/index.js";
 import { notFoundPage } from "#bo/pages/not-found/index.js";
+import { skirmishPage } from "#bo/pages/skirmish/index.js";
 import { worldPage } from "#bo/pages/world/index.js";
 
 /**
@@ -25,6 +26,7 @@ export const PAGES = {
   daily: dailyPage,
   world: worldPage,
   duels: duelsPage,
+  skirmish: skirmishPage,
   data: dataPage,
   "not-found": notFoundPage,
 };

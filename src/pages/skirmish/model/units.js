@@ -5,6 +5,8 @@ import { bondOf, KEYWORDS, partnerOf } from "#entities/bond/index.js";
 import { getCard, hasCard } from "#entities/card/index.js";
 import { getEnemy, hasEnemy, isNemesis } from "#entities/enemy/index.js";
 import { getFigure } from "#entities/figure/index.js";
+import { BALANCE } from "#shared/lib/balance/index.js";
+import { SKIRMISH_DEFAULTS } from "#shared/config/index.js";
 
 /**
  * @typedef {"god" | "hero" | "monster" | "other"} Kind 인물의 종류(신·영웅·괴물·정령 등)
@@ -23,13 +25,18 @@ import { getFigure } from "#entities/figure/index.js";
  */
 
 /** 종류마다의 기본 능력치와 신위(군단 점수) [일반, 희귀, 전설] */
-export const KIND_BASE =
+export const BASE_KINDS =
   /** @type {Record<Kind, { hp: number, atk: number, def: number, move: number, points: [number, number, number] }>} */ ({
-    god: { hp: 10, atk: 3, def: 2, move: 3, points: [6, 8, 10] },
-    hero: { hp: 7, atk: 3, def: 2, move: 3, points: [3, 4, 6] },
-    monster: { hp: 9, atk: 4, def: 1, move: 2, points: [4, 5, 7] },
-    other: { hp: 6, atk: 2, def: 2, move: 3, points: [2, 3, 5] },
+    god: { ...SKIRMISH_DEFAULTS.kinds.god, points: [6, 8, 10] },
+    hero: { ...SKIRMISH_DEFAULTS.kinds.hero, points: [3, 4, 6] },
+    monster: { ...SKIRMISH_DEFAULTS.kinds.monster, points: [4, 5, 7] },
+    other: { ...SKIRMISH_DEFAULTS.kinds.other, points: [2, 3, 5] },
   });
+
+/** 실제로 쓰는 값: 백오피스의 밸런스 패치(skirmish.god 등)를 위에 덮습니다. */
+export const KIND_BASE = /** @type {typeof BASE_KINDS} */ (
+  Object.fromEntries(Object.entries(BASE_KINDS).map(([kind, base]) => [kind, { ...base, ...BALANCE.skirmish?.[kind] }]))
+);
 
 /** 종류의 한글 이름 */
 export const KIND_LABEL = /** @type {Record<string, string>} */ ({

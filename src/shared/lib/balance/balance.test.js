@@ -84,3 +84,33 @@ describe("밸런스 패치 덮기", () => {
     expect(merged.bosses).toEqual({ 1: ["hydra"] });
   });
 });
+
+describe("피규어 게임 묶음", () => {
+  const file = (skirmish) => ({ kind: BALANCE_KIND, version: 1, skirmish });
+
+  it("정해진 항목과 범위 안의 값만 남깁니다", () => {
+    const { value, errors } = parseBalance(
+      file({ god: { hp: 12, move: 4 }, faith: { power: 2 }, army: { points: 30 } }),
+    );
+    expect(errors).toEqual([]);
+    expect(value.skirmish).toEqual({ god: { hp: 12, move: 4 }, faith: { power: 2 }, army: { points: 30 } });
+  });
+
+  it("없는 항목·없는 칸·범위 밖의 값은 버리고 이유를 적습니다", () => {
+    const { value, errors } = parseBalance(
+      file({ dragon: { hp: 3 }, god: { hp: 99 }, hero: { speed: 3 }, army: { points: 5 } }),
+    );
+    expect(value.skirmish).toEqual({});
+    expect(errors).toHaveLength(4);
+    expect(errors.join(" ")).toMatch(/없는 항목/);
+    expect(errors.join(" ")).toMatch(/1~30 사이의 정수/);
+    expect(errors.join(" ")).toMatch(/없는 칸/);
+  });
+
+  it("아래 패치 위에 위 패치를 칸 단위로 덮습니다", () => {
+    const below = parseBalance(file({ god: { hp: 12 } })).value;
+    const above = parseBalance(file({ god: { atk: 4 }, hero: { def: 3 } })).value;
+    expect(mergeBalance(below, above).skirmish).toEqual({ god: { hp: 12, atk: 4 }, hero: { def: 3 } });
+    expect(emptyBalance().skirmish).toEqual({});
+  });
+});

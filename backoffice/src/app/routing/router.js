@@ -8,10 +8,11 @@
  *   #/daily       오늘의 신화 일정
  *   #/world       전장·괴물·보스
  *   #/duels       2인 듀얼 현황
+ *   #/skirmish    피규어 게임 설정
  *   #/data        내보내기·가져오기·초기화
  */
 // 아는 화면 이름. 게임의 라우터와 같은 방식(해시 주소)입니다.
-const ROUTES = ["dashboard", "cards", "armaments", "metrics", "daily", "world", "duels", "data"];
+const ROUTES = ["dashboard", "cards", "armaments", "metrics", "daily", "world", "duels", "skirmish", "data"];
 
 // 해시 주소를 { name, params }로 나눕니다. 예: "#/cards/zeus" → { name: "cards", params: ["zeus"] }
 export function parseRoute(hash = window.location.hash) {

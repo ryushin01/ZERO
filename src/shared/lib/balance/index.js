@@ -23,11 +23,14 @@ import { storage } from "../storage.js";
  * @typedef {{ cost?: number, cooldown?: number, effects?: PatchEffect[], released?: boolean }} ArmamentPatch
  * @typedef {{ hp?: [number, number] }} EnemyPatch
  * @typedef {{ value?: number, enabled?: boolean }} BattlefieldPatch
+ * @typedef {{ hp?: number, atk?: number, def?: number, move?: number, rally?: number, power?: number, points?: number }} SkirmishPatch
+ *   피규어 게임: 종류(god·hero·monster·other)마다 기본 능력치, faith에 독려(rally)·권능(power)의 신앙, army에 군단 신위(points)
  * @typedef {{
  *   kind: "zero-balance", version: 1, updatedAt?: string,
  *   cards: Record<string, CardPatch>, armaments: Record<string, ArmamentPatch>,
  *   enemies: Record<string, EnemyPatch>, battlefields: Record<string, BattlefieldPatch>,
  *   bosses: Partial<Record<"1" | "2" | "3", string[]>>, daily: Record<string, { seed: number }>,
+ *   skirmish: Record<string, SkirmishPatch>,
  * }} Balance
  */
 
@@ -65,6 +68,7 @@ export const emptyBalance = () => ({
   battlefields: {},
   bosses: {},
   daily: {},
+  skirmish: {},
 });
 
 // 배열이 아닌 보통 객체인지. `v is ...`는 "true면 v를 그 타입으로 봐도 된다"고 타입 검사에 알려 주는 타입 가드입니다.
@@ -260,7 +264,43 @@ export function parseBalance(input) {
       }
   }
 
+  value.skirmish = readSkirmish(input.skirmish, errors);
+
   return { value, errors };
+}
+
+/** 피규어 게임의 항목마다 고칠 수 있는 칸과 범위 */
+const SKIRMISH_FIELDS = /** @type {Record<string, Record<string, [number, number]>>} */ ({
+  god: { hp: [1, 30], atk: [0, 9], def: [0, 9], move: [1, 6] },
+  hero: { hp: [1, 30], atk: [0, 9], def: [0, 9], move: [1, 6] },
+  monster: { hp: [1, 30], atk: [0, 9], def: [0, 9], move: [1, 6] },
+  other: { hp: [1, 30], atk: [0, 9], def: [0, 9], move: [1, 6] },
+  faith: { rally: [0, 6], power: [0, 6] },
+  army: { points: [10, 60] },
+});
+
+/**
+ * 피규어 게임 묶음을 읽습니다(항목과 칸이 정해져 있음).
+ * @param {unknown} section @param {string[]} errors @returns {Record<string, SkirmishPatch>}
+ */
+function readSkirmish(section, errors) {
+  return readSection(section, "skirmish", errors, (e, path) => {
+    const id = path.slice("skirmish.".length);
+    const fields = SKIRMISH_FIELDS[id];
+    if (!fields) return (errors.push(`${path}: 피규어 게임에 없는 항목입니다.`), null);
+    /** @type {Record<string, number>} */
+    const patch = {};
+    for (const [key, value] of Object.entries(e)) {
+      const range = fields[key];
+      if (!range || !isInt(value, range[0], range[1]))
+        return (
+          errors.push(`${path}.${key}: ${range ? `${range[0]}~${range[1]} 사이의 정수` : "없는 칸"}입니다.`),
+          null
+        );
+      patch[key] = value;
+    }
+    return /** @type {SkirmishPatch} */ (patch);
+  });
 }
 
 /**
@@ -285,6 +325,7 @@ export function mergeBalance(below, above) {
     battlefields: each(below.battlefields, above.battlefields),
     bosses: { ...below.bosses, ...above.bosses },
     daily: { ...below.daily, ...above.daily },
+    skirmish: each(below.skirmish ?? {}, above.skirmish ?? {}),
   };
 }
 

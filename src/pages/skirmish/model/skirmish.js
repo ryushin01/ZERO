@@ -13,6 +13,8 @@ import { createRng, elementRate, rateNote, rollWith, withJosa } from "#shared/li
 import { cellsOf, getBoard, hasBoard, sizeOf, startCells, terrainAt } from "./boards.js";
 import { cellName, distance, keyOf, lineBetween, neighbors, sameCell } from "./hex.js";
 import { enemyUnit, figureUnit, isNemesisOf, isRecruit } from "./units.js";
+import { BALANCE } from "#shared/lib/balance/index.js";
+import { SKIRMISH_DEFAULTS } from "#shared/config/index.js";
 
 /**
  * @typedef {import("./hex.js").Cell} Cell
@@ -49,8 +51,9 @@ export const SCENARIOS = /** @type {{ id: Scenario, name: string, goal: string }
 export const scenarioOf = (state) => state.scenario ?? (state.mode === "versus" ? "duel" : "hunt");
 /** 신앙: 모을 수 있는 한도와, 독려·권능에 드는 값 */
 export const FAITH_CAP = 6;
-export const RALLY_COST = 2;
-export const POWER_COST = 3;
+// 백오피스의 밸런스 패치(skirmish.faith)가 있으면 그 값을 씁니다.
+export const RALLY_COST = BALANCE.skirmish?.faith?.rally ?? SKIRMISH_DEFAULTS.faith.rally;
+export const POWER_COST = BALANCE.skirmish?.faith?.power ?? SKIRMISH_DEFAULTS.faith.power;
 
 export const clone = (/** @type {SkirmishState} */ state) => structuredClone(state);
 const other = (/** @type {0 | 1} */ side) => /** @type {0 | 1} */ (side === 0 ? 1 : 0);

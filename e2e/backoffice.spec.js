@@ -1,6 +1,8 @@
 // 운영 백오피스(/backoffice/) 공개 데모.
 // 데모 입장 → 카드 수정 → 게임 데모에 반영을 바깥 요청을 모두 끊은 채(오프라인) 확인하고,
 // 숨김·초기화, 오류 초점, 이름표 위치, 지표, 메뉴 모달, 화면별 제목·axe, 가져오기, CSP, 낮·밤 전환을 봅니다.
+import { readFileSync } from "node:fs";
+
 import { expect, test } from "@playwright/test";
 
 import { expectAccessible, goOffline, productionHeaders } from "./helpers.js";
@@ -127,6 +129,34 @@ test.describe("운영 백오피스", () => {
   });
 
   // 모달의 접근성: 열리면 대화상자로 읽히고, Escape로 닫히며, 닫힌 뒤 연 단추로 초점이 돌아옵니다.
+  test("피규어 게임 설정: 신의 체력을 고쳐 저장하면 게임의 신 유닛 체력이 바뀌고, 틀린 값은 칸으로 초점이 갑니다", async ({
+    page,
+  }) => {
+    await page.goto("/backoffice/#/skirmish");
+    await page.getByRole("button", { name: "관리자로 둘러보기" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "피규어 게임 설정" })).toBeVisible();
+    const hp = page.getByLabel("신 체력");
+    await hp.fill("99");
+    await page.getByRole("button", { name: "저장" }).click();
+    await expect(hp).toBeFocused();
+    await expect(hp).toHaveAttribute("aria-invalid", "true");
+    await hp.fill("15");
+    await page.getByRole("button", { name: "저장" }).click();
+    await expect(page.getByText(/피규어 게임 수치를 저장했습니다/)).toBeVisible();
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("zero:balance") ?? "null")?.skirmish);
+    expect(saved).toEqual({ god: { hp: 15 } });
+
+    // 게임: 가림막을 연 채로 원정을 시작하면 지휘관(신)의 최대 체력이 15를 바탕으로 계산됩니다(희귀도 보정 +0~3).
+    const hash = /PASS_HASH = "([0-9a-f]{64})"/.exec(readFileSync("src/pages/skirmish/lib/gate.js", "utf8"))?.[1];
+    await page.evaluate((value) => localStorage.setItem("zero:skirmish-pass", JSON.stringify(value)), hash);
+    await page.goto("/#/skirmish");
+    await page.getByRole("button", { name: "판 시작" }).click();
+    const state = await page.evaluate(() => JSON.parse(localStorage.getItem("zero:skirmish") ?? "null"));
+    const leader = state.units.find((unit) => unit.side === 0 && unit.leader);
+    expect(leader.kind).toBe("god");
+    expect(leader.maxHp).toBeGreaterThanOrEqual(15);
+  });
+
   test("메뉴는 모달로 열리고 Escape로 닫히면 메뉴 단추로 초점이 돌아옵니다", async ({ page }) => {
     await enter(page);
     const menu = page.getByRole("button", { name: "메뉴 열기" });
@@ -152,6 +182,7 @@ test.describe("운영 백오피스", () => {
       "#/daily": "오늘의 신화 일정",
       "#/world": "전장·괴물·보스",
       "#/duels": "2인 듀얼 현황",
+      "#/skirmish": "피규어 게임 설정",
       "#/data": "데이터",
     };
     for (const [hash, title] of Object.entries(titles)) {

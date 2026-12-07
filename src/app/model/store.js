@@ -130,6 +130,7 @@ export function createStore() {
       storage.remove(STORAGE_KEYS.records);
       storage.remove(STORAGE_KEYS.duel);
       storage.remove(STORAGE_KEYS.skirmish);
+      storage.remove(STORAGE_KEYS.skirmishStats);
 
       // 화면에 남아 있는 듀얼도 지워, 듀얼 화면으로 돌아가면 클래스 고르기부터 시작합니다.
       if (state.ui.duel) state.ui.duel = { ...state.ui.duel, duel: null };
