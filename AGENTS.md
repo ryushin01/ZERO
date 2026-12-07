@@ -1,6 +1,6 @@
 # AGENTS.md — ZERO (신화 덱빌딩)
 
-AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때 지킬 규칙입니다. 자세한 내용은 `docs/development.md`, `docs/ARCHITECTURE.md`, `docs/adr/`, `docs/RUNBOOK.md`, `docs/card-rules.md`, `docs/accessibility.md`, `DEPLOYMENT.md`, `ROADMAP.md`, `SECURITY.md`, `README.md`에 있습니다.
+AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때 지킬 규칙입니다. 자세한 내용은 `docs/development.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN_SYSTEM.md`, `docs/INTEGRATION.md`, `docs/sequence-diagrams.md`, `docs/adr/`, `docs/RUNBOOK.md`, `docs/card-rules.md`, `docs/accessibility.md`, `DEPLOYMENT.md`, `ROADMAP.md`, `SECURITY.md`, `README.md`에 있습니다.
 
 ## 1. 프로젝트 개요
 
@@ -11,7 +11,7 @@ AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때
 ## 2. 기술 스택과 구조
 
 - 순수 자바스크립트(ES 모듈, 타입은 JSDoc + `tsc --checkJs`), Vite(개발 서버·번들링만), Storybook, Sentry·web-vitals(DSN이 있을 때만).
-- 화면은 `shared/lib/dom.js`의 `h()`와 `view(ctx)`, 다시 그리기는 `shared/lib/morph.js`, 이벤트는 `document`의 `data-action` 위임, 화면 이동은 해시 주소(`#/codex`), 상태는 `app/model/store.js` 하나(여러 값은 `ctx.batch()`). 대화상자는 네이티브 `<dialog>`.
+- 화면은 `shared/lib/dom.js`의 `h()`와 `view(ctx)`, 다시 그리기는 `shared/lib/morph.js`, 이벤트는 `document`의 `data-action` 위임, 화면 이동은 해시 주소(`#/codex`, 주소가 바뀌어 넘어갈 때만 View Transitions API로 겹쳐 바꿈), 상태는 `app/model/store.js` 하나(여러 값은 `ctx.batch()`). 대화상자는 네이티브 `<dialog>`.
 - **FSD v2.1.** 층 순서(위→아래): `app` → `pages` → `widgets` → `features` → `entities` → `shared`.
   - 슬라이스는 공개 API(`index.js`)로만 가져옵니다. 엔티티끼리는 교차 공개 API(`@x`)로만 읽습니다(`figure/@x/card.js` 등).
   - 별칭은 `package.json`의 `imports`(`#entities/*` 등)이고 `tsconfig.json`의 `paths`에도 같게 적습니다. `pnpm lint:fsd`(Steiger)로 검사합니다.
@@ -33,7 +33,7 @@ pnpm dev   # http://localhost:5173
 ```
 
 - 환경 변수(이름만, `.env.example`): `VITE_SENTRY_DSN`, `VITE_RELEASE`(선택). 도구용: `ARK_DIR`(Ark 저장소 위치, 기본 `../Ark`), `SYNC_SUMMARY`, `BASE_URL`(`pnpm screenshots`).
-- 자료 명령: `pnpm sync:ark`(Ark에서 가져오기), `pnpm illustrations`(Commons 그림 받기·초점 찾기, macOS `sips`·`cwebp` 필요), `pnpm fonts`(화면 글자를 바꾼 뒤, fontTools 필요), `pnpm credits`(출처 목록 `docs/credits.md`), `pnpm docs:counts`(문서 속 수량), `pnpm legends`, `pnpm screenshots`.
+- 자료 명령: `pnpm sync:ark`(Ark에서 가져오기), `pnpm illustrations`(Commons 그림 받기·초점 찾기, macOS `sips`·`cwebp` 필요), `pnpm fonts`(화면 글자를 바꾼 뒤, fontTools 필요. 주석은 세지 않음), `pnpm credits`(출처 목록 `docs/credits.md`), `pnpm docs:counts`(문서 속 수량), `pnpm legends`, `pnpm screenshots`.
 
 ## 4. 검사·테스트 명령
 
@@ -67,6 +67,7 @@ pnpm dev   # http://localhost:5173
 - 패치(morph)가 모르는 요소·속성은 지워지므로 효과는 본문 밖 층이나 Web Animations API로 줍니다. 목록 항목은 `data-key`로 짝짓습니다.
 - 난수는 `shared/lib/rng.js`의 `rollWith`, 동작 줄이기 감지는 `shared/lib/motion.js`의 `prefersReducedMotion`을 씁니다. 저장된 판·듀얼은 `migrateRun`·`isRunUsable`·`isDuelUsable`로 확인합니다.
 - 버그를 고치면 고치기 전에 실패하는 테스트를 함께 넣습니다.
+- 실행 소스의 줄별 설명 주석은 `docs/development.md`의 「주석」 규칙을 따릅니다(JSDoc 타입 태그는 지우지 않음, 주석만 고친 PR은 빌드 결과물이 그대로인지 확인).
 - **타입: JSDoc + `tsc --checkJs`.** 표준과 다른 점: TypeScript 파일이 없는 순수 자바스크립트라 `tsconfig.json`이 `allowJs`·`checkJs`를 켜고 `strict`는 `false`입니다. `any`·`@ts-ignore`는 피하고, 외부 입력(저장된 판·듀얼, 기록 파일)은 `isRunUsable`·`isDuelUsable` 등으로 검사합니다.
 - **접근성: WCAG 2.2·KWCAG 2.2**(`docs/accessibility.md`). 네이티브 요소 우선(`<button type="button">`, `<dialog>`), 텍스트 대비 4.5:1 이상, 키보드로 한 판 전체, 초점 표시 유지(`outline: none` 단독 금지), 조작 크기 24px 이상, 입력 레이블과 오류 연결, 전투 기록 등 바뀌는 안내는 `shared/lib/announce.js`의 `role="status"`, 화면이 바뀌면 `h1`로 초점 이동, 카드 앞면의 접근 가능한 이름. 자동 검사는 axe(Playwright E2E, Storybook addon-a11y)와 Lighthouse 접근성 100점(데스크톱·휴대폰)입니다(JSX가 없어 eslint-plugin-jsx-a11y는 쓰지 않음).
 
