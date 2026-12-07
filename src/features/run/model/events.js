@@ -142,10 +142,10 @@ export const EVENTS = [
         id: "gulp",
         label: "깊이 마신다 · 체력 8을 잃고 기본 카드 2장을 무작위로 지우기",
         result: "기본 카드 2장이 강물에 씻겨 나갔습니다.",
-        available: (run) => run.deck.filter((c) => c.id === "quill" || c.id === "shelf").length >= 2,
+        available: (run) => run.deck.filter(isBasic).length >= 2,
         apply(run, { roll }) {
           loseHp(run, 8);
-          const basics = run.deck.filter((c) => c.id === "quill" || c.id === "shelf").map((c) => c.uid);
+          const basics = run.deck.filter(isBasic).map((c) => c.uid);
           const chosen = roll((rng) => rng.sample(basics, 2));
           run.deck = run.deck.filter((c) => !chosen.includes(c.uid));
         },

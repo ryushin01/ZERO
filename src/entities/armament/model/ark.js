@@ -81,7 +81,7 @@ export const FORM_OVERRIDES = {
   "pandoras-jar": "bind", // 온갖 재앙이 갇힌 항아리
   "psyches-box": "lyre", // 저승의 깊은 잠이 든 상자
   "brand-of-meleager": "vessel", // 남아 있는 동안 목숨이 이어지는 장작
-  "green-girdle": "armor", // 두르면 누구도 해칠 수 없는 띠 (아서왕 전설)
+  "green-girdle": "armor", // 두르면 누구도 해칠 수 없는 띠 (아더왕 전설)
   // 메소포타미아·이집트·가나안·페르시아
   "plant-of-youth": "elixir", // 먹으면 다시 젊어지는 풀
   "crook-and-flail": "staff", // 오시리스의 왕홀

@@ -70,4 +70,13 @@ describe("신 카드", () => {
     const aspects = new Set(FIGURE_CARDS.map((c) => c.aspect));
     expect([...aspects].sort()).toEqual(["doom", "guard", "life", "sky", "war", "wisdom"]);
   });
+  it("강화 카드는 수치를 올린 사본이고, 같은 카드는 한 번만 만들어 다시 씁니다", () => {
+    const base = getCard("quill");
+    const upgraded = getCard("quill", true);
+    expect(upgraded.upgraded).toBe(true);
+    expect(upgraded.effects[0].value).toBeGreaterThan(base.effects[0].value);
+    // 기본 카드는 그대로입니다(사본을 고쳐도 원본이 바뀌지 않음).
+    expect(base.upgraded).toBe(false);
+    expect(getCard("quill", true)).toBe(upgraded);
+  });
 });

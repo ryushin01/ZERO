@@ -301,6 +301,10 @@ export const FIGURE_CARDS = PATCHED_CARDS.filter((card) => isReleased(card.id));
 // id로 카드를 찾는 표. 숨긴 카드도 이미 덱에 든 판·듀얼을 이어 할 수 있게 목록에는 남깁니다.
 const CATALOG = new Map([...BASIC_CARDS, ...PATCHED_CARDS, ...HIDDEN_CARDS].map((card) => [card.id, card]));
 
+// 강화된 카드의 사본을 id로 기억해 두는 표(getCard가 채움)
+/** @type {Map<string, CardDef>} */
+const UPGRADED = new Map();
+
 // 강화했을 때의 수치. 에너지는 그대로, 작은 수치(뽑기·힘 등)는 +1, 나머지는 33%(최소 2) 올립니다.
 /** @param {number} value @param {EffectOp} op */
 function raise(value, op) {
@@ -319,11 +323,18 @@ export function getCard(id, upgraded = false) {
   const base = CATALOG.get(id);
   if (!base) throw new Error(`알 수 없는 카드: ${id}`);
   if (!upgraded) return base;
-  return {
-    ...base,
-    upgraded: true,
-    effects: base.effects.map((effect) => ({ ...effect, value: raise(effect.value, effect.op) })),
-  };
+  // 강화 사본은 처음 찾을 때 한 번만 만들어 두고 다시 씁니다.
+  // 전투 화면은 그릴 때마다 손의 카드를 모두 찾으므로, 매번 새 객체를 만들지 않게 하려는 것입니다.
+  let copy = UPGRADED.get(id);
+  if (!copy) {
+    copy = {
+      ...base,
+      upgraded: true,
+      effects: base.effects.map((effect) => ({ ...effect, value: raise(effect.value, effect.op) })),
+    };
+    UPGRADED.set(id, copy);
+  }
+  return copy;
 }
 
 // 그런 카드가 있는지(저장된 판을 검사할 때 씀)

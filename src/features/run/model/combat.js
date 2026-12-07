@@ -1,4 +1,6 @@
 import { getArmament, isOncePerBattle } from "#entities/armament/index.js";
+// 지형 공명의 배율은 전장 엔티티가 정한 값 하나를 함께 씁니다(화면의 안내 문구와 계산이 어긋나지 않게).
+import { TERRAIN_RATE } from "#entities/battlefield/index.js";
 import { bondEffects, bondOf, partnerOf } from "#entities/bond/index.js";
 import { describeEffect, getCard } from "#entities/card/index.js";
 import { getEnemy, isNemesis } from "#entities/enemy/index.js";
@@ -51,9 +53,6 @@ export const BASE_ENERGY = 3;
 const RESONANCE = 1.5;
 const ECHO = 1.25;
 const NEMESIS = 1.5;
-
-/** 지형 공명: 전장의 신화권 카드 배율 */
-const TERRAIN = 1.25;
 
 /** 전장 효과 가운데 전투가 시작될 때 한 번 거는 것 */
 const FIELD_START = new Set([
@@ -359,7 +358,7 @@ export function previewCard(state, instance) {
   const chain = chainOf(state, card);
   const terrain = onTerrain(state, card);
   // 배율은 곱으로 쌓입니다: 공명·울림 × 지형 공명
-  const rate = (chain ? chainRate(state, chain) : 1) * (terrain ? TERRAIN : 1);
+  const rate = (chain ? chainRate(state, chain) : 1) * (terrain ? TERRAIN_RATE : 1);
   const effects = scaleEffects(state, card.effects, rate);
   const armed = armEffectsOf(state, instance);
   const bond = gearOf(instance);
