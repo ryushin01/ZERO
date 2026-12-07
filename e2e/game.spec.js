@@ -105,7 +105,7 @@ test.describe("한 판", () => {
     // 유신이 첫 카드로 나와 괴물을 한 장에 쓰러뜨리면 턴을 넘길 수 없으므로 유신 없이 시작합니다.
     await startRun(page, { hidden: false });
     await page.locator("[data-action='enter']").first().focus();
-    await page.keyboard.press("Enter");
+    await page.keyboard.press("Enter"); // Enter로 누름(네이티브 버튼이라 click이 불림)
     await expect(page.getByRole("heading", { level: 1, name: /전투/ })).toBeFocused();
     await expectAccessible(page);
 
@@ -543,25 +543,27 @@ test.describe("도감", () => {
   test("신과 영웅은 앞부분만 그리고, 끝까지 내리거나 더 보기를 누르면 이어 붙입니다", async ({ page }) => {
     test.slow(); // 열 묶음 가까이 이어 붙이므로 느린 기계에서 시간이 걸립니다.
     await page.goto("/#/codex");
-    const list = page.locator(".codex__cards").first();
+    const list = page.locator(".codex__cards").first(); // 신과 영웅 카드 목록(히든 목록이 뒤에 또 있어 첫 번째)
     const more = page.getByRole("button", { name: /^카드 더 보기 \(남은 \d+장\)$/ });
     await expect(more).toBeVisible();
-    const first = await list.locator("> li").count();
-    expect(first).toBeLessThan(100);
+    const first = await list.locator("> li").count(); // 처음에 그린 카드 수
+    expect(first).toBeLessThan(100); // 475장 전부가 아니라 앞부분만
     // 키보드로 누르면 한 묶음이 더 붙습니다.
-    await more.focus();
+    await more.focus(); // 마우스 없이 초점만 옮겨
     await page.keyboard.press("Enter");
     await expect.poll(() => list.locator("> li").count()).toBeGreaterThan(first);
     // 끝까지 내리면 저절로 계속 붙어, 결국 모든 카드가 나오고 더 보기는 사라집니다.
     await expect
       .poll(
         async () => {
+          // 휠 대신 직접 맨 아래로 내려, 느린 기계에서도 관찰자가 단추를 보게 함
           await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-          return more.isVisible();
+          return more.isVisible(); // 다 붙으면 단추가 사라져 false
         },
-        { timeout: 60000 },
+        { timeout: 60000 }, // 열 번 가까이 이어 붙이는 시간
       )
       .toBe(false);
+    // 「N장 가운데 …」 문구에서 맞는 카드 수를 읽어 DOM 항목 수와 맞춰 봄
     const total = Number((await page.locator(".codex__count").textContent())?.match(/(\d+)장 가운데/)?.[1]);
     await expect(list.locator("> li")).toHaveCount(total);
     // 찾으면 맞는 카드만 남고, 지우면 다시 앞부분부터 그립니다.

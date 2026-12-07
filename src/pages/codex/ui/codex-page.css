@@ -141,10 +141,11 @@
 
 /* 카드 더 보기: 목록 아래 가운데. .button의 display가 hidden 속성을 덮지 않게 따로 숨김 */
 .codex__more {
-  display: flex;
-  margin: 32px auto 0;
+  display: flex; /* 가운데 정렬을 margin auto로 하려고 블록 흐름으로 */
+  margin: 32px auto 0; /* 위 간격, 좌우 auto로 가운데 */
 }
 
+/* 더 볼 카드가 없을 때: 위 display: flex가 hidden 속성을 이기므로 다시 숨김 */
 .codex__more[hidden] {
   display: none;
 }
