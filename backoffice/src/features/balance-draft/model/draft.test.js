@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 
 import { KNOWN_IDS } from "#bo/entities/catalog/index.js";

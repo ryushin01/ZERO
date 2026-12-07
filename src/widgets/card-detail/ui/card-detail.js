@@ -22,7 +22,7 @@ import {
   worksOf,
 } from "#entities/figure/index.js";
 import { arkFigureUrl, arkPantheonUrl, CREDITS_URL } from "#shared/config/index.js";
-import { h } from "#shared/lib/index.js";
+import { fillWhenLoaded, h } from "#shared/lib/index.js";
 import { isArkArtwork } from "#shared/ui/artwork/index.js";
 import { openDialog } from "#shared/ui/index.js";
 
@@ -67,18 +67,11 @@ function arkSourceSlot(slug) {
     const art = getArt(slug);
     return art ? arkSource(art) : null;
   }
-  // 아직이면 빈 자리를 먼저 돌려주고, 받은 뒤 그 자리를 실제 내용으로 바꿉니다(replaceWith).
-  const slot = h("div", { class: "card-detail__source-slot" });
-  loadArkArt()
-    .then(() => {
-      const art = getArt(slug);
-      if (art) slot.replaceWith(arkSource(art));
-      else slot.remove();
-    })
-
-    // 받지 못하면 소장 자료 없이 둡니다. (카드 그림과 소개는 그대로)
-    .catch(() => slot.remove());
-  return slot;
+  // 아직이면 빈 자리를 먼저 돌려주고, 받은 뒤 그 자리를 실제 내용으로 바꿉니다(받지 못하면 소장 자료 없이 둠).
+  return fillWhenLoaded(h("div", { class: "card-detail__source-slot" }), loadArkArt, () => {
+    const art = getArt(slug);
+    return art ? arkSource(art) : null;
+  });
 }
 
 /**
@@ -91,15 +84,10 @@ function summarySlot(card) {
   const known = card.summary || (card.figureSlug ? getSummary(card.figureSlug) : undefined);
   if (known || !card.figureSlug) return h("p", { class: "card-detail__summary" }, known ?? "");
   const slug = card.figureSlug;
-  const slot = h("p", { class: "card-detail__summary" });
-  loadSummaries()
-    .then(() => {
-      slot.textContent = getSummary(slug) ?? "";
-    })
-
-    // 받지 못하면 소개 없이 둡니다. (카드 그림과 효과는 그대로)
-    .catch(() => slot.remove());
-  return slot;
+  // 받은 뒤 같은 모양의 문단으로 바꿉니다(받지 못하면 소개 없이 둠. 카드 그림과 효과는 그대로).
+  return fillWhenLoaded(h("p", { class: "card-detail__summary" }), loadSummaries, () =>
+    h("p", { class: "card-detail__summary" }, getSummary(slug) ?? ""),
+  );
 }
 
 // 사람들의 이름을 쉼표로 이어 적습니다.
@@ -163,17 +151,7 @@ function kinBlock(slug) {
 /** @param {string} slug */
 function kinSlot(slug) {
   if (isKinLoaded()) return kinBlock(slug);
-  const slot = h("div", { class: "card-detail__kin-slot" });
-  loadKin()
-    .then(() => {
-      const block = kinBlock(slug);
-      if (block) slot.replaceWith(block);
-      else slot.remove();
-    })
-
-    // 받지 못하면 계보 없이 둡니다.
-    .catch(() => slot.remove());
-  return slot;
+  return fillWhenLoaded(h("div", { class: "card-detail__kin-slot" }), loadKin, () => kinBlock(slug));
 }
 
 /**

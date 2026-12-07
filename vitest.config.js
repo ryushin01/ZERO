@@ -19,7 +19,7 @@ const LOGIC = { lines: 80, statements: 80, functions: 80, branches: 80 };
 
 export default defineConfig({
   test: {
-    environment: "jsdom",
+    environment: "node",
     include: ["src/**/*.test.js", "backoffice/src/**/*.test.js", "scripts/**/*.test.js"],
     coverage: {
       provider: "v8",
