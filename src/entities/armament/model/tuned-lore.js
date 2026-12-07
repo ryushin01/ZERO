@@ -76,12 +76,12 @@ export const TUNED_LORE = {
     sources: ["https://en.wikipedia.org/wiki/Xiuhcoatl"],
   },
   excalibur: {
-    lore: "호수의 여인이 아서에게 준 검. 멀린은 칼집이 검보다 귀하다고 했고, 칼집을 지닌 자는 피를 흘리지 않았다고 합니다. 아서가 쓰러지자 베디비어가 호수에 돌려주었습니다.",
+    lore: "호수의 여인이 아더에게 준 검. 멀린은 칼집이 검보다 귀하다고 했고, 칼집을 지닌 자는 피를 흘리지 않았다고 합니다. 아더가 쓰러지자 베디비어가 호수에 돌려주었습니다.",
     look: "빛을 머금은 곧은 양날 검",
     sources: ["https://ko.wikipedia.org/wiki/엑스칼리버"],
   },
   galatine: {
-    lore: "가웨인의 검. 이름은 중세 후기의 아서왕 이야기에 나옵니다.",
+    lore: "가웨인의 검. 이름은 중세 후기의 아더왕 이야기에 나옵니다.",
     look: "태양빛을 받아 빛나는 검",
     sources: ["https://ko.wikipedia.org/wiki/갈라틴"],
   },

@@ -208,7 +208,7 @@ const TUNED = [
   {
     id: "excalibur",
     name: "엑스칼리버",
-    owner: "아서 왕",
+    owner: "아더 왕",
     owners: ["king-arthur"],
     pantheon: "arthurian",
     cost: 2,
