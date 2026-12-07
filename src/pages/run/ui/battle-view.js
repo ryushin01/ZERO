@@ -469,7 +469,7 @@ export const battleActions = {
     const pile = el.dataset.pile;
     if (pile === "draw") {
       // 뽑을 순서가 드러나지 않게 정렬해서 보여 줍니다.
-      const sorted = [...combat.draw].sort((a, b) => a.id.localeCompare(b.id));
+      const sorted = combat.draw.toSorted((a, b) => a.id.localeCompare(b.id));
       ctx.openDeck("뽑을 카드", sorted, "뽑을 카드가 없습니다. 버린 카드를 섞어 다시 씁니다.");
     } else if (pile === "discard") ctx.openDeck("버린 카드", combat.discard);
     else ctx.openDeck("사라진 카드", [...combat.exhaust, ...combat.powers], "이번 전투에서 사라진 카드가 없습니다.");

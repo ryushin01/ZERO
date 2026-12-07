@@ -30,12 +30,11 @@ export function initMonitoring() {
     const onError = (event) => keep(event.error ?? event.message, "onerror");
     /** @param {PromiseRejectionEvent} event */
     const onRejection = (event) => keep(event.reason, "onunhandledrejection");
-    window.addEventListener("error", onError);
-    window.addEventListener("unhandledrejection", onRejection);
-    const stopBuffering = () => {
-      window.removeEventListener("error", onError);
-      window.removeEventListener("unhandledrejection", onRejection);
-    };
+    // AbortController의 signal을 넘겨 등록하면 abort() 한 번으로 두 리스너가 함께 해제됩니다.
+    const buffering = new AbortController();
+    window.addEventListener("error", onError, { signal: buffering.signal });
+    window.addEventListener("unhandledrejection", onRejection, { signal: buffering.signal });
+    const stopBuffering = () => buffering.abort();
 
     sentry = afterFirstPaint()
       .then(() => import("./sentry.js"))

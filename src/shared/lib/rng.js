@@ -58,7 +58,7 @@ export function createRng(seed) {
         roll -= weight;
         if (roll < 0) return key;
       }
-      return entries[entries.length - 1][0];
+      return entries.at(-1)[0];
     },
   };
   return rng;

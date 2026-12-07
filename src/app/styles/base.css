@@ -268,3 +268,8 @@ main:focus {
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
 }
+
+/* 화면을 옮길 때의 겹쳐 바꾸기(View Transitions API, app/render/app.js): 기본 0.25초보다 짧게 */
+::view-transition-group(root) {
+  animation-duration: 0.18s;
+}

@@ -39,6 +39,39 @@ test.describe("처음 화면", () => {
     expect(await images.first().getAttribute("src")).toMatch(/^\/illust\/l\/figure-.+\.webp$/);
   });
 
+  test("움직임이 켜져 있을 때만 화면을 옮기며 겹쳐 바꾸기(View Transition)를 씁니다", async ({ page }) => {
+    // 다른 검사는 동작 줄이기 환경에서 돌지만, 이 검사는 움직임을 허용한 방문자로 봅니다.
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    // 브라우저의 startViewTransition을 감싸 몇 번 불렸는지 셉니다.
+    await page.evaluate(() => {
+      const original = document.startViewTransition.bind(document);
+      window.__transitions = 0;
+      document.startViewTransition = (update) => {
+        window.__transitions += 1;
+        return original(update);
+      };
+    });
+    const count = () => page.evaluate(() => window.__transitions);
+
+    await page.getByRole("link", { name: "처음이라면 도움말" }).click();
+    await expect(page).toHaveURL(/#\/guide$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+    expect(await count()).toBe(1);
+
+    await page.goBack();
+    const toggle = page.getByRole("button", { name: /고리 움직임/ });
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(await count()).toBe(2);
+
+    // 움직임을 끄면 효과 없이 바로 바뀝니다.
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await page.getByRole("link", { name: "처음이라면 도움말" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+    expect(await count()).toBe(2);
+  });
+
   test("본문 바로가기로 본문에 갈 수 있습니다", async ({ page }) => {
     await page.goto("/");
     await page.keyboard.press("Tab");

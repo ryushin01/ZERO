@@ -21,9 +21,39 @@ import fontverter from "fontverter";
 import { Blob, Face } from "harfbuzzjs";
 import subsetFont from "subset-font";
 
-// TypeScript 파서가 있으면 문자열·JSX 글자만, 없으면(TypeScript 7 등) 주석까지 원문 전체를 셈(빠지는 글자가 없게)
+// 주석은 화면에 나오지 않으므로 세지 않습니다. 코드를 구문 분석해 문자열·템플릿 글자만 모읍니다.
+// 1순위: TypeScript 파서(6 이하에만 있음, TS·JSX도 읽음)
+// 2순위: Vite에 든 파서(순수 자바스크립트만 읽음. TypeScript 7에는 파서 API가 없어 이쪽을 씀)
+// 둘 다 못 읽는 파일만 원문 전체를 셉니다(빠지는 글자가 없게).
 const ts = await import("typescript").then((m) => m.default ?? m).catch(() => null);
 const AST = typeof ts?.createSourceFile === "function";
+const parseJs = await import("vite").then((m) => m.parseAstAsync).catch(() => null);
+
+/**
+ * ESTree(자바스크립트 표준 구문 트리)에서 문자열과 템플릿 글자만 모읍니다.
+ * @param {string} text 소스 원문
+ * @returns {Promise<string[] | null>} 읽지 못하면 null
+ */
+async function jsStrings(text) {
+  if (!parseJs) return null;
+  let program;
+  try {
+    program = await parseJs(text);
+  } catch {
+    return null;
+  }
+  const out = [];
+  const visit = (node) => {
+    if (!node || typeof node !== "object") return;
+    if (Array.isArray(node)) return node.forEach(visit);
+    if (node.type === "Literal" && typeof node.value === "string") out.push(node.value);
+    // 템플릿 글자는 이스케이프를 푼 값(cooked)을 쓰고, 풀 수 없는 것(태그드 템플릿)은 원문(raw)을 씀
+    else if (node.type === "TemplateElement") out.push(node.value.cooked ?? node.value.raw);
+    for (const value of Object.values(node)) if (value && typeof value === "object") visit(value);
+  };
+  visit(program);
+  return out;
+}
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (file) => readFile(path.join(ROOT, file), "utf8");
@@ -96,7 +126,7 @@ async function screenText() {
       if (/\.[cm]?[jt]sx?$/.test(file)) {
         const text = await readFile(file, "utf8");
         if (!AST) {
-          parts.push(text);
+          parts.push(...((await jsStrings(text)) ?? [text]));
           continue;
         }
         const kind = /x$/.test(file) ? ts.ScriptKind.TSX : ts.ScriptKind.TS;

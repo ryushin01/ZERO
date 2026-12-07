@@ -1,5 +1,5 @@
-import { afterLoadIdle, announce, h, morphChildren } from "#shared/lib/index.js";
-import { closeDialogs } from "#shared/ui/index.js";
+import { afterLoadIdle, announce, h, morphChildren, prefersReducedMotion } from "#shared/lib/index.js";
+import { closeDialogs, focusHeading } from "#shared/ui/index.js";
 import { siteHeader } from "#widgets/site-header/index.js";
 
 import { titlePage } from "#pages/title/index.js";
@@ -153,7 +153,7 @@ export function createApp({ header, main }) {
         if (!page) throw new Error(`${name} 화면 묶음을 받지 못했습니다.`);
         PAGES[name] = page;
         sessionStorage.removeItem(RELOADED);
-        render();
+        renderRoute();
       })
       .catch(() => {
         delete loading[name];
@@ -221,13 +221,7 @@ export function createApp({ header, main }) {
       main.replaceChildren(...nodes);
       window.scrollTo({ top: 0 });
       // 화면이 바뀌면 제목으로 초점을 옮겨 화면 낭독기가 새 화면을 알게 합니다. (첫 진입은 제외)
-      if (!first) {
-        const heading = main.querySelector("h1");
-        if (heading) {
-          heading.setAttribute("tabindex", "-1");
-          heading.focus({ preventScroll: true });
-        } else main.focus({ preventScroll: true });
-      }
+      if (!first && !focusHeading(main)) main.focus({ preventScroll: true });
       cleanup = page.mount?.(ctx, main);
     } else {
       const next = document.createDocumentFragment();
@@ -270,8 +264,28 @@ export function createApp({ header, main }) {
     current.page.keydown?.(current.ctx, event);
   });
 
+  /**
+   * 주소(해시)가 바뀌거나 받고 있던 화면 묶음이 도착해 다른 화면으로 옮길 때는 View Transitions API로 앞 화면과 새 화면을 부드럽게 겹쳐 바꿉니다.
+   * document.startViewTransition(fn)은 ① 지금 화면을 사진으로 찍고 ② fn을 불러 DOM을 바꾸게 한 뒤
+   * ③ 옛 사진에서 새 화면으로 넘어가는 효과(기본은 서서히 겹치기)를 브라우저가 대신 그려 줍니다.
+   * - 같은 화면 안의 변화(도감 거르기 등), 첫 진입, 아직 받는 중인 화면은 효과 없이 바로 그립니다.
+   * - 움직임을 껐거나 운영체제가 동작 줄이기면 쓰지 않습니다. API가 없는 브라우저도 바로 그립니다.
+   * - 판 진행처럼 상태가 바뀌어 넘어가는 화면(지도 → 전투)은 store.subscribe 쪽이라 늘 바로(동기로) 그립니다.
+   */
+  function renderRoute() {
+    const next = resolve();
+    const animated =
+      next !== null &&
+      next.screen !== lastScreen &&
+      lastScreen !== "" &&
+      store.state.settings.motion === "on" &&
+      !prefersReducedMotion() &&
+      typeof document.startViewTransition === "function";
+    if (animated) document.startViewTransition(render);
+    else render();
+  }
   store.subscribe(render);
-  window.addEventListener("hashchange", render);
+  window.addEventListener("hashchange", renderRoute);
   // 연결이 돌아오면 받지 못했던 화면을 다시 받습니다.
   window.addEventListener("online", () => {
     if (!offline.size) return;

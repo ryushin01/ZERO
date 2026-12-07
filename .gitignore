@@ -12,3 +12,6 @@ dist
 .lighthouseci
 __pycache__/
 /coverage
+# Lighthouse를 손으로 돌려 생긴 보고서(저장소에 넣지 않음)
+/localhost--*.report.*
+/manifest.json

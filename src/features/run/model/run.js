@@ -599,7 +599,7 @@ export function chooseEvent(prev, choiceId) {
 
 /** 덱을 비용과 이름 순으로 @param {CardInstance[]} deck */
 export function sortDeck(deck) {
-  return [...deck].sort((a, b) => {
+  return deck.toSorted((a, b) => {
     const ca = getCard(a.id, a.up);
     const cb = getCard(b.id, b.up);
     return ca.cost - cb.cost || ca.name.localeCompare(cb.name, "ko") || Number(a.up) - Number(b.up);

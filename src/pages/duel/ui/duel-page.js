@@ -320,7 +320,7 @@ export const duelPage = {
       }
       const next = playDuelCard(duel, /** @type {string} */ (el.dataset.uid));
       setDuel(ctx, next);
-      ctx.announce(next.log[next.log.length - 1]?.text ?? "");
+      ctx.announce(next.log.at(-1)?.text ?? "");
     },
     "end-duel-turn"(ctx) {
       setDuel(ctx, endDuelTurn(/** @type {DuelState} */ (duelOf(ctx))));
