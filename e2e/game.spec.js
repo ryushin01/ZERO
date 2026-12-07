@@ -290,6 +290,14 @@ test.describe("2인 듀얼", () => {
     await expect(page.getByRole("heading", { level: 1, name: "플레이어 2의 차례" })).toBeVisible();
     await expect(page.locator("[data-action='duel-card']")).toHaveCount(0);
 
+    // 무구: 두 점을 들고, 휘두르면 대기시간이 걸려 바로 다시 쓸 수 없습니다.
+    await page.getByRole("button", { name: /패 보기/ }).click();
+    const arms = page.getByRole("list", { name: "내 무구" }).getByRole("button");
+    await expect(arms).toHaveCount(2);
+    await arms.first().click();
+    await expect(arms.first()).toHaveAttribute("aria-disabled", "true");
+    await expectAccessible(page);
+
     // 새로 고침으로 이어 둔 판을 끝내고 다시 하면, 이번 판의 클래스(기사·강령술사)로 다시 시작합니다.
     await page.evaluate(() => {
       const duel = JSON.parse(localStorage.getItem("zero:duel"));

@@ -187,7 +187,7 @@ Sentry에는 오류 내용만 보내고 사용자 정보·쿠키·헤더·쿼리
 
 ## 저장된 판과 듀얼
 
-저장된 판은 `features/run/model/run.js`의 `migrateRun`이 옛 형식을 바꾸고 `isRunUsable`이, 듀얼은 `pages/duel/model/duel.js`의 `isDuelUsable`이 확인합니다. 카드·유물·무구·동반자가 Ark 동기화로 바뀌거나 빠졌으면, 또는 전투 더미·상태 이상 칸이 어긋나면 그 기록을 버리고 처음 화면으로 갑니다. 옛 저장에 없던 전투 더미는 빈 더미로 채웁니다.
+저장된 판은 `features/run/model/run.js`의 `migrateRun`이 옛 형식을 바꾸고 `isRunUsable`이, 듀얼은 `pages/duel/model/duel.js`의 `isDuelUsable`이 확인합니다. 카드·유물·무구·동반자가 Ark 동기화로 바뀌거나 빠졌으면, 또는 전투 더미·상태 이상 칸이 어긋나면 그 기록을 버리고 처음 화면으로 갑니다. 옛 저장에 없던 전투 더미는 빈 더미로 채웁니다. 무구·세력이 생기기 전에 저장한 듀얼은 `migrateDuel`이 무구·세력 없이 이어 두게 맞춥니다.
 
 상태 안의 난수는 `shared/lib/rng.js`의 `rollWith`, 손패 최대 장수는 `shared/config`의 `MAX_HAND`, 동작 줄이기 감지는 `shared/lib/motion.js`의 `prefersReducedMotion`을 씁니다.
 

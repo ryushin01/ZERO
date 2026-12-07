@@ -3,9 +3,25 @@
 import { describe, expect, it } from "vitest";
 
 import { CLASS_GROUPS, CLASSES, classesOf, describePassive, getClass, hasClass } from "./classes.js";
-import { getCard } from "#entities/card/index.js";
+import { ARMAMENTS, getArmament } from "#entities/armament/index.js";
+import { FIGURE_CARDS, getCard } from "#entities/card/index.js";
 
-import { buildDeck, canPlayDuel, endDuelTurn, isDuelUsable, playDuelCard, reveal, startDuel } from "./duel.js";
+import {
+  buildDeck,
+  canPlayDuel,
+  canUseDuelArmament,
+  describeDuelPerk,
+  DUEL_ARMS,
+  endDuelTurn,
+  isDuelUsable,
+  migrateDuel,
+  pickArmaments,
+  playDuelCard,
+  previewDuelArmament,
+  reveal,
+  startDuel,
+  useDuelArmament,
+} from "./duel.js";
 
 describe("클래스", () => {
   it("나무위키의 갈래대로 기본 4종과 근접·민첩·마법·성직·기타 클래스가 있고, 이름이 겹치지 않습니다", () => {
@@ -176,29 +192,36 @@ describe("모든 클래스로 두기", () => {
       const me = next.players[next.active];
       expect(me.hand.length).toBeLessThanOrEqual(10);
       expect(me.energy).toBeGreaterThanOrEqual(0);
+      // 쓸 수 있는 무구가 있으면 먼저 휘두르고, 그다음 낼 수 있는 카드를 냅니다.
+      const arm = me.armaments.find((a) => canUseDuelArmament(next, a.id).ok);
       const card = me.hand.find((c) => canPlayDuel(next, c.uid).ok);
-      next = card ? playDuelCard(next, card.uid) : endDuelTurn(next);
+      next = arm ? useDuelArmament(next, arm.id) : card ? playDuelCard(next, card.uid) : endDuelTurn(next);
     }
     return next;
   }
 
-  it("어느 클래스끼리 만나도 규칙이 깨지지 않고(체력 범위·손 10장·저장 가능), 끝나면 진 쪽만 체력 0입니다", () => {
-    CLASSES.forEach((cls, index) => {
-      const rival = CLASSES[(index * 7 + 3) % CLASSES.length];
-      const end = playOut(startDuel({ seed: index + 1, classes: [cls.id, rival.id] }));
-      const label = `${cls.id} 대 ${rival.id}`;
-      expect(
-        end.players.every((p) => p.hp >= 0 && p.hp <= p.maxHp),
-        label,
-      ).toBe(true);
-      expect(isDuelUsable(end), label).toBe(true);
-      if (end.phase === "over") {
-        const loser = end.winner === 0 ? 1 : 0;
-        expect(end.players[loser].hp, label).toBe(0);
-        expect(end.players[end.winner].hp, label).toBeGreaterThan(0);
-      }
-    });
-  });
+  // 116개 클래스를 한 번씩 끝까지 두는 검사라 오래 걸립니다. 기기가 바쁠 때 기본 5초에 걸리지 않게 넉넉히 둡니다.
+  it(
+    "어느 클래스끼리 만나도 규칙이 깨지지 않고(체력 범위·손 10장·저장 가능), 끝나면 진 쪽만 체력 0입니다",
+    { timeout: 30_000 },
+    () => {
+      CLASSES.forEach((cls, index) => {
+        const rival = CLASSES[(index * 7 + 3) % CLASSES.length];
+        const end = playOut(startDuel({ seed: index + 1, classes: [cls.id, rival.id] }));
+        const label = `${cls.id} 대 ${rival.id}`;
+        expect(
+          end.players.every((p) => p.hp >= 0 && p.hp <= p.maxHp),
+          label,
+        ).toBe(true);
+        expect(isDuelUsable(end), label).toBe(true);
+        if (end.phase === "over") {
+          const loser = end.winner === 0 ? 1 : 0;
+          expect(end.players[loser].hp, label).toBe(0);
+          expect(end.players[end.winner].hp, label).toBeGreaterThan(0);
+        }
+      });
+    },
+  );
 
   it("끝난 듀얼에서는 카드를 내거나 차례를 넘길 수 없습니다", () => {
     const end = playOut(startDuel({ seed: 9, classes: ["warrior", "mage"] }), 3000);
@@ -206,5 +229,155 @@ describe("모든 클래스로 두기", () => {
     expect(canPlayDuel(end, end.players[0].hand[0]?.uid ?? "x").ok).toBe(false);
     expect(endDuelTurn(end)).toBe(end);
     expect(reveal(end)).toBe(end);
+  });
+});
+
+describe("듀얼의 무구", () => {
+  /** 덱 카드 한 장 */
+  const card = (id, i) => ({ uid: `t-${i}`, id, up: false });
+  /** 패를 펼친 듀얼 */
+  const opened = (seed = 42) => reveal(startDuel({ seed, classes: ["warrior", "cleric"] }));
+  /** 지금 차례인 사람에게 무구 하나만 들리고 에너지를 넉넉히 줍니다. */
+  const withArm = (state, id, extra = {}) => {
+    const next = structuredClone(state);
+    Object.assign(next.players[next.active], { armaments: [{ id, cd: 0 }], energy: 9, ...extra });
+    return next;
+  };
+
+  it("두 사람 모두 무구 두 점을 들고, 덱에 주인이 있는 무구를 먼저 고릅니다", () => {
+    const state = startDuel({ seed: 42, classes: ["warrior", "cleric"] });
+    for (const p of state.players) {
+      expect(p.armaments).toHaveLength(DUEL_ARMS);
+      expect(p.armaments.every((a) => a.cd === 0)).toBe(true);
+    }
+
+    // 토르가 든 덱이면 토르의 무구(묠니르)가 먼저 뽑힙니다.
+    const thor = FIGURE_CARDS.find((c) => c.figureSlug === "thor");
+    const deck = [card(thor.id, 0), card("quill", 1), card("shelf", 2)];
+    const owners = pickArmaments(deck, 5).map((a) => getArmament(a.id).owners);
+    expect(owners[0]).toContain("thor");
+    expect(pickArmaments(deck, 5)).toEqual(pickArmaments(deck, 5));
+  });
+
+  it("무구를 휘두르면 에너지가 들고 대기시간 동안 쉬며, 내 차례가 올 때마다 1씩 줄어듭니다", () => {
+    const arm = ARMAMENTS.find((a) => a.id === "mjolnir");
+    const before = withArm(opened(), arm.id);
+    const foeHp = before.players[1].hp + before.players[1].block;
+
+    const after = useDuelArmament(before, arm.id);
+    expect(after.players[0].energy).toBe(9 - arm.cost);
+    expect(after.players[1].hp + after.players[1].block).toBeLessThan(foeHp);
+    expect(after.players[0].armaments[0].cd).toBe(arm.cooldown);
+    expect(canUseDuelArmament(after, arm.id)).toEqual({ ok: false, reason: expect.stringContaining("턴 뒤") });
+    expect(useDuelArmament(after, arm.id)).toBe(after);
+
+    // 내 차례 → 상대 차례 → 다시 내 차례가 오면 1 줄어듭니다.
+    const back = reveal(endDuelTurn(reveal(endDuelTurn(after))));
+    expect(back.active).toBe(0);
+    expect(back.players[0].armaments[0].cd).toBe(arm.cooldown - 1);
+  });
+
+  it("에너지가 모자라거나 넘기기 화면이면 쓸 수 없고 이유를 알려 줍니다", () => {
+    const state = withArm(opened(), "mjolnir", { energy: 0 });
+    expect(canUseDuelArmament(state, "mjolnir")).toEqual({ ok: false, reason: expect.stringContaining("에너지") });
+    expect(canUseDuelArmament(state, "aegis").reason).toMatch(/지니지 않은/);
+    const handoff = startDuel({ seed: 42, classes: ["warrior", "cleric"] });
+    expect(canUseDuelArmament(handoff, handoff.players[0].armaments[0].id).ok).toBe(false);
+  });
+
+  it("주인 카드를 낸 뒤에는 무구가 대기시간 없이 돌아오거나(return) 더 강해집니다(power)", () => {
+    // 묠니르(return): 토르를 낸 뒤에는 대기시간이 걸리지 않습니다.
+    const returning = withArm(opened(), "mjolnir", { played: ["thor"] });
+    expect(previewDuelArmament(returning, "mjolnir").withOwner).toBe(true);
+    expect(useDuelArmament(returning, "mjolnir").players[0].armaments[0].cd).toBe(0);
+
+    // power 무구: 주인을 내기 전보다 수치가 큽니다.
+    const power = ARMAMENTS.find((a) => a.bonus === "power" && a.effects[0].op === "damage");
+    const plain = previewDuelArmament(withArm(opened(), power.id), power.id);
+    const boosted = previewDuelArmament(withArm(opened(), power.id, { played: [power.owners[0]] }), power.id);
+    expect(plain.withOwner).toBe(false);
+    expect(boosted.effects[0].value).toBeGreaterThan(plain.effects[0].value);
+  });
+
+  it("카드를 내면 그 인물이 기록되어 무구의 주인 판정에 쓰입니다", () => {
+    const state = opened();
+    const me = state.players[0];
+    const figure = me.hand.find((c) => getCard(c.id).figureSlug && canPlayDuel(state, c.uid).ok);
+    const next = playDuelCard(state, figure.uid);
+    expect(next.players[0].played).toEqual([getCard(figure.id).figureSlug]);
+  });
+});
+
+describe("듀얼의 세력", () => {
+  /** 세력 효과를 손으로 넣은 듀얼을 처음부터 다시 시작한 것처럼 만들 수 없으므로, 덱이 세력을 켜는 시드를 찾습니다. */
+  const findDuel = (kind) => {
+    for (let seed = 1; seed < 400; seed += 1) {
+      const state = startDuel({ seed, classes: ["warrior", "mage"] });
+      if (state.players[0].perks[kind] && !state.players[1].perks[kind]) return state;
+    }
+    throw new Error(`${kind} 세력이 켜지는 듀얼을 찾지 못했습니다.`);
+  };
+
+  it("덱에 같은 신화 계열이 3장 모이면 세력 효과가 켜지고, 시작 방어가 붙습니다", () => {
+    const state = findDuel("startBlock");
+    const [me, foe] = state.players;
+    expect(me.block).toBe(me.perks.startBlock);
+    expect(foe.block).toBe(0);
+    expect(state.log.some((entry) => entry.text.includes("세력"))).toBe(true);
+  });
+
+  it("세력의 회복 효과는 체력이 절반 아래로 처음 떨어질 때 한 번 회복합니다", () => {
+    const base = reveal(startDuel({ seed: 42, classes: ["warrior", "cleric"] }));
+    // 플레이어 2에게 회복 세력을 주고 체력을 절반 바로 위로 맞춥니다.
+    const state = structuredClone(base);
+    const foe = state.players[1];
+    Object.assign(foe, { perks: { endHeal: 4 }, hp: foe.maxHp / 2 + 1, block: 0 });
+    Object.assign(state.players[0], { armaments: [{ id: "mjolnir", cd: 0 }], energy: 9, played: ["thor"] });
+
+    const hit = useDuelArmament(state, "mjolnir");
+    const dealt = previewDuelArmament(state, "mjolnir").effects[0].value;
+    expect(hit.players[1].reborn).toBe(true);
+    expect(hit.players[1].hp).toBe(foe.hp - dealt + 4);
+    // 두 번째에는 회복하지 않습니다.
+    const again = useDuelArmament(hit, "mjolnir");
+    expect(again.players[1].hp).toBe(hit.players[1].hp - dealt);
+  });
+
+  it("세력 효과를 듀얼의 말로 설명합니다", () => {
+    expect(describeDuelPerk("startWeakAll", 1)).toBe("전투가 시작되면 상대에게 약화 1");
+    expect(describeDuelPerk("endHeal", 4)).toBe("체력이 절반 이하가 되면 한 번 체력 4 회복");
+    expect(describeDuelPerk("resonanceBoost", 25)).toMatch(/듀얼에는 공명이 없어/);
+  });
+});
+
+describe("예전에 저장한 듀얼", () => {
+  it("무구·세력이 생기기 전의 듀얼도 이어 둘 수 있고, 무구 없이 끝까지 둘 수 있습니다", () => {
+    const now = reveal(startDuel({ seed: 42, classes: ["warrior", "cleric"] }));
+    // 예전 모양: 새 칸이 없습니다.
+    const old = structuredClone(now);
+    for (const p of old.players) {
+      delete p.armaments;
+      delete p.perks;
+      delete p.played;
+      delete p.reborn;
+    }
+    expect(isDuelUsable(old)).toBe(true);
+
+    const migrated = migrateDuel(old);
+    expect(migrated.players.map((p) => p.armaments)).toEqual([[], []]);
+    expect(migrated.players.map((p) => p.perks)).toEqual([{}, {}]);
+    expect(() => endDuelTurn(playDuelCard(migrated, migrated.players[0].hand[0].uid))).not.toThrow();
+    // 이미 지금 모양이면 그대로 돌려줍니다.
+    expect(migrateDuel(now)).toBe(now);
+  });
+
+  it("없는 무구를 가리키거나 대기시간이 숫자가 아니면 버립니다", () => {
+    const state = startDuel({ seed: 42, classes: ["warrior", "cleric"] });
+    const broken = structuredClone(state);
+    broken.players[0].armaments = [{ id: "no-such-armament", cd: 0 }];
+    expect(isDuelUsable(broken)).toBe(false);
+    const nan = structuredClone(state);
+    nan.players[1].armaments[0].cd = "soon";
+    expect(isDuelUsable(nan)).toBe(false);
   });
 });
