@@ -22,9 +22,9 @@ import {
   worksOf,
 } from "#entities/figure/index.js";
 import { arkFigureUrl, arkPantheonUrl, CREDITS_URL } from "#shared/config/index.js";
-import { h } from "#shared/lib/index.js";
+import { fillWhenLoaded, h } from "#shared/lib/index.js";
 import { isArkArtwork } from "#shared/ui/artwork/index.js";
-import { fillWhenLoaded, openDialog } from "#shared/ui/index.js";
+import { openDialog } from "#shared/ui/index.js";
 
 import "./card-detail.css";
 

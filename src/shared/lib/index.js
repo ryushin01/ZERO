@@ -4,6 +4,7 @@
 export { announce } from "./announce.js";
 export { describeCombatEffect } from "./combat-effect.js";
 export { h, srOnly, svg } from "./dom.js";
+export { fillWhenLoaded } from "./defer/fill.js";
 export { afterLoadIdle } from "./defer/idle.js";
 export { lazyModule } from "./defer/lazy.js";
 export { prefersReducedMotion } from "./motion.js";

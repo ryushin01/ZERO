@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 
-import { h } from "../lib/dom.js";
-import { fillWhenLoaded } from "./deferred.js";
+import { h } from "../dom.js";
+import { fillWhenLoaded } from "./fill.js";
 
 /** 약속(then·catch)이 끝나기를 기다립니다. */
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));

@@ -1,5 +1,4 @@
-import { h } from "#shared/lib/index.js";
-import { fillWhenLoaded } from "#shared/ui/index.js";
+import { fillWhenLoaded, h } from "#shared/lib/index.js";
 
 import { armamentArt } from "../lib/illustration.js";
 import { isOncePerBattle } from "../model/armaments.js";

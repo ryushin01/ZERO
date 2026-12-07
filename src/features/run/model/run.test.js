@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+// (화면을 쓰지 않는 규칙 테스트지만, 자동 플레이로 여러 판을 도는 검사는 node 환경에서 2~3배 느려 기본 제한 시간에 걸립니다. 까닭은 아직 찾지 못했습니다)
 import { describe, expect, it } from "vitest";
 
 import { ARMAMENTS } from "#entities/armament/index.js";
