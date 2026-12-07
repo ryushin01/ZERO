@@ -1,3 +1,12 @@
+/*
+ * 운영 백오피스의 디자인 토큰(색·글꼴·크기·움직임을 이름 붙은 변수로 모은 파일).
+ * 게임과 다른 디자인(Studio Wøy 레퍼런스)이라 게임의 tokens.css와 따로 둡니다.
+ *
+ * 색은 세 묶음입니다: ① 낮 색(--day-*) ② 밤 색(--night-*) ③ 지금 색(--rail, --ink 등).
+ * 화면은 ③만 씁니다. ③은 진행률 --night(0~1)만큼 ①과 ②를 섞은 값이라,
+ * 자바스크립트가 --night 하나만 바꾸면 모든 색이 낮에서 밤으로 함께 넘어갑니다.
+ */
+
 /* 레퍼런스(Studio Wøy)에서 잰 값. 대비를 맞추려고 고친 값은 따로 적었습니다. */
 :root {
   /* 낮↔밤 진행률(0=낮 라이트, 1=밤 다크). Works 구역에 닿으면 day-night 기능이 0→1로 올립니다. */
@@ -43,6 +52,8 @@
 
   /* 글자색은 배경이 중간 회색일 때 빠르게 뒤집어(0.45→0.55) 회색 위 회색 글자로 머무는 구간을 줄입니다 */
   --flip: clamp(0, calc((var(--night) - 0.45) * 10), 1);
+
+  /* color-mix(in oklab, A p%, B): A를 p%, B를 나머지만큼 섞습니다. oklab은 사람 눈에 고르게 보이는 색 공간이라 중간색이 탁해지지 않습니다. */
   --rail: color-mix(in oklab, var(--night-rail) calc(var(--night) * 100%), var(--day-rail));
   --panel: color-mix(in oklab, var(--night-panel) calc(var(--night) * 100%), var(--day-panel));
   --section: color-mix(in oklab, var(--night-section) calc(var(--night) * 100%), var(--day-section));
@@ -59,15 +70,21 @@
   --scrim: color-mix(in oklab, var(--night-scrim) calc(var(--night) * 100%), var(--day-scrim));
   --danger: color-mix(in oklab, var(--night-danger) calc(var(--night) * 100%), var(--day-danger));
   --shadow-ink: color-mix(in oklab, var(--night-shadow-ink) calc(var(--night) * 100%), var(--day-shadow-ink));
+
+  /* 그림자: 오른쪽 아래로 7px, 번짐 16px */
   --shadow: 7px 7px 16px var(--shadow-ink);
   --shadow-soft: 7px 7px 16px color-mix(in oklab, var(--shadow-ink) 50%, transparent);
 
   /* 글꼴 */
+
+  /* 한글은 운영체제의 고딕 글꼴을 이어 씁니다(앞에서부터 있는 첫 글꼴). */
   --font-ko: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", sans-serif;
   --font-display: questrial, jua, var(--font-ko);
   --font-body: "Nunito Sans", jua, var(--font-ko);
 
   /* 크기 */
+
+  /* 액자 띠의 두께와, 화면 폭에 따라 16~32px로 바뀌는 간격 */
   --rail-size: 40px;
   --gap: clamp(16px, 2.4vw, 32px);
 
