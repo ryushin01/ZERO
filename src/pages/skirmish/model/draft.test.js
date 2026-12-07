@@ -5,6 +5,7 @@ import { getFigure } from "#entities/figure/index.js";
 
 import { ARMY_POINTS, ARMY_SIZE, armyPoints, validateArmy } from "./army.js";
 import {
+  botPick,
   canPick,
   createDraft,
   draftArmies,
@@ -92,5 +93,16 @@ describe("군단 드래프트", () => {
         armies[0].length + armies[1].length,
       );
     }
+  });
+
+  it("봇은 첫 장으로 신을 뽑아 지휘관으로 세우고, 더 뽑을 수 없으면 그만 뽑습니다", () => {
+    let draft = pickCheapest(createDraft(11));
+    expect(draft.turn).toBe(1);
+    draft = botPick(draft);
+    expect(getFigure(draft.picks[1][0])?.kind).toBe("god");
+    for (let guard = 0; guard < 40 && !isDraftOver(draft); guard += 1)
+      draft = draft.turn === 1 ? botPick(draft) : pickCheapest(draft);
+    expect(isDraftOver(draft)).toBe(true);
+    expect(validateArmy(draftArmies(draft)[1])).toEqual({ ok: true, reason: "" });
   });
 });

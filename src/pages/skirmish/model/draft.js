@@ -93,3 +93,19 @@ export function stopDraft(prev) {
 export function draftArmies(draft) {
   return draft.picks.map((picks) => equipArmy(picks.map((slug, i) => ({ slug, leader: i === 0, gear: {} }))));
 }
+
+/**
+ * 봇이 뽑습니다: 첫 장은 가장 비싼 신(지휘관), 그다음은 남은 신위 안에서 가장 비싼 인물.
+ * 더 뽑을 인물이 없으면 그만 뽑습니다.
+ * @param {Draft} draft @returns {Draft}
+ */
+export function botPick(draft) {
+  const options = draft.pool.filter((slug) => canPick(draft, slug).ok);
+  if (!options.length) return stopDraft(draft);
+  const first = !draft.picks[draft.turn].length;
+  const gods = options.filter((slug) => getFigure(slug)?.kind === "god");
+  const pool = first && gods.length ? gods : options;
+  // 신위가 같으면 후보에 먼저 놓인 인물(시드로 정해짐)
+  const best = pool.toSorted((a, b) => pointsOf(b) - pointsOf(a))[0];
+  return pickRecruit(draft, best);
+}

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { expect, test } from "@playwright/test";
 
 import { phaseOf, startRun } from "./helpers.js";
@@ -8,6 +10,8 @@ import { phaseOf, startRun } from "./helpers.js";
  * 받아 둔 파일이 테스트의 요청 가로채기를 가리지 않게 하려는 것이라, 이 파일에서만 허용합니다.
  */
 test.use({ serviceWorkers: "allow" });
+// 피규어 게임의 3D 판도 보려고 WebGL을 소프트웨어로 그리게 합니다(실행 옵션은 파일 맨 위에서만 정할 수 있음).
+test.use({ launchOptions: { args: ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] } });
 
 /** 서비스 워커가 설치를 마치고 이 페이지를 맡을 때까지 기다립니다(등록은 첫 화면 뒤 한가할 때 시작). */
 async function waitForWorker(page) {
@@ -47,6 +51,28 @@ test.describe("서비스 워커", () => {
     await page.goto("/");
     await startRun(page);
     await expect.poll(() => phaseOf(page)).toBeTruthy();
+    expect(errors).toEqual([]);
+  });
+
+  test("한 번 방문한 뒤에는 인터넷이 끊겨도 피규어 게임의 3D 판(Babylon.js)까지 뜹니다", async ({ page, context }) => {
+    // 가림막을 연 브라우저로 만듭니다(코드의 해시를 그대로 씀). 3D 판을 보려고 동작 줄이기를 끕니다.
+    const hash = /PASS_HASH = "([0-9a-f]{64})"/.exec(readFileSync("src/pages/skirmish/lib/gate.js", "utf8"))?.[1];
+    await page.addInitScript((value) => localStorage.setItem("zero:skirmish-pass", JSON.stringify(value)), hash);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    /** @type {string[]} */
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    // 처음 화면만 방문하고(피규어 게임은 열지 않음) 인터넷을 끊습니다.
+    await page.goto("/");
+    await waitForWorker(page);
+    await context.setOffline(true);
+
+    // 한 번도 받지 않은 피규어 게임 화면과 Babylon 묶음이 미리 받아 둔 것으로 열립니다.
+    await page.goto("/#/skirmish");
+    await page.getByRole("button", { name: "판 시작" }).click();
+    await expect(page.getByRole("group", { name: /판$/ })).toBeVisible();
+    await expect(page.locator("canvas.skirmish-board")).toHaveAttribute("data-board-state", "running");
     expect(errors).toEqual([]);
   });
 

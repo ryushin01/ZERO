@@ -24,7 +24,7 @@ import { enemyUnit, figureUnit, isNemesisOf, isRecruit } from "./units.js";
  *   round: number, maxRounds: number, active: 0 | 1, phase: "handoff" | "play" | "over", winner: 0 | 1 | null,
  *   commands: number, units: Unit[], shrines: Record<string, 0 | 1>, serial: number, log: LogEntry[],
  *   faith?: [number, number],
- *   waiting?: number, acting?: string | null,
+ *   waiting?: number, acting?: string | null, bot?: boolean,
  * }} SkirmishState
  * - commands: 이번 차례에 남은 명령 / shrines: 신전 칸(열쇠 "열,줄")을 차지한 쪽 / serial: 새 유닛에 붙일 번호
  */
@@ -95,10 +95,11 @@ function enemyArmy(board, rng) {
 
 /**
  * 판을 시작합니다. 원정이면 armies[0]만 쓰고 괴물 군단을 자동으로 세웁니다.
- * @param {{ seed: number, mode: "expedition" | "versus", boardId: string, armies: Recruit[][] }} options
+ * @param {{ seed: number, mode: "expedition" | "versus", boardId: string, armies: Recruit[][], bot?: boolean }} options
+ * - bot: 2인 대전에서 플레이어 2 자리에 봇을 앉힙니다(넘기기 화면 없이 바로 시작)
  * @returns {SkirmishState}
  */
-export function createSkirmish({ seed, mode, boardId, armies }) {
+export function createSkirmish({ seed, mode, boardId, armies, bot = false }) {
   const board = getBoard(boardId);
   const rng = createRng(seed);
   /** @type {Unit[]} */
@@ -139,7 +140,7 @@ export function createSkirmish({ seed, mode, boardId, armies }) {
     maxRounds: MAX_ROUNDS,
     active: 0,
     // 2인 대전은 누가 화면을 보고 있는지 모르므로 넘기기 화면부터 시작합니다.
-    phase: mode === "versus" ? "handoff" : "play",
+    phase: mode === "versus" && !bot ? "handoff" : "play",
     winner: null,
     commands: 0,
     units,
@@ -148,6 +149,7 @@ export function createSkirmish({ seed, mode, boardId, armies }) {
     log: [],
     faith: mode === "versus" ? [1, 1] : [1, 0],
     acting: null,
+    bot: mode === "versus" && bot,
   };
   state.commands = commandsFor(state, 0);
   // 2인 대전은 유닛 하나씩 번갈아 움직입니다. 기다리는 쪽이 이번 라운드에 쓸 명령을 따로 적어 둡니다.

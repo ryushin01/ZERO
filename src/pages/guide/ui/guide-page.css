@@ -53,6 +53,11 @@
   list-style: decimal;
 }
 
+/* 순서가 없는 목록(피규어 게임 규칙 요약) */
+.guide__steps--bullets {
+  list-style: disc;
+}
+
 /* 용어 풀이(<dl>): 왼쪽 용어, 오른쪽 뜻 */
 .guide__terms {
   display: grid;

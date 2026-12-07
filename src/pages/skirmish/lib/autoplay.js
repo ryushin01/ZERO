@@ -83,3 +83,16 @@ export function autoSkirmish(start, steps = 240) {
   }
   return state;
 }
+
+/**
+ * 봇 상대 대전: 플레이어 2(봇)의 차례면 사람의 차례가 올 때까지(또는 판이 끝날 때까지) 봇이 둡니다.
+ * 사람이 차례를 넘긴 뒤에 부르며, 봇의 차례가 아니면 받은 상태를 그대로 돌려줍니다.
+ * @param {import("../model/skirmish.js").SkirmishState} prev
+ */
+export function runBot(prev) {
+  let state = prev;
+  // 한 라운드에 유닛 수만큼 주고받으므로 넉넉히 잡은 걸음 한도(무한 반복을 막음)
+  for (let step = 0; step < 40 && state.bot && state.active === 1 && state.phase === "play"; step += 1)
+    state = endSkirmishTurn(botTurn(state));
+  return state;
+}
