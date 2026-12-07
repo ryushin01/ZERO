@@ -16,14 +16,16 @@ import { Vector3 } from "@babylonjs/core/Maths/math.vector.js";
 import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder.js";
 import { CreateCylinder } from "@babylonjs/core/Meshes/Builders/cylinderBuilder.js";
 import { ShaderMaterial } from "@babylonjs/core/Materials/shaderMaterial.js";
+import { modelUrl } from "../model/models.js";
 import { BOARD_FRAGMENT, BOARD_VERTEX } from "./shaders.js";
 
 /**
  * 판이 그릴 정보. 피규어 게임 화면(pages/skirmish)이 만들어 넘깁니다.
  * @typedef {{ key: string, c: number, r: number, terrain: string, mark: string }} TileLook
- * @typedef {{ uid: string, c: number, r: number, side: 0 | 1, hue: number, tall: number, leader: boolean, hp: number }} BarLook
+ * @typedef {{ uid: string, ref: string, c: number, r: number, side: 0 | 1, hue: number, tall: number, leader: boolean, hp: number }} BarLook
  * @typedef {{ id: string, cols: number, rows: number, tiles: TileLook[], bars: BarLook[] }} BoardLook
  * @typedef {[number, number, number]} Rgb
+ * @typedef {import("@babylonjs/core/Meshes/transformNode.js").TransformNode} TransformNode
  */
 
 /** 육각 칸의 줄 간격(가로 폭 1일 때 √3/2) */
@@ -118,7 +120,7 @@ export function createBoardScene(canvas, { onPick }) {
   const tiles = new Map();
   /**
    * @typedef {import("@babylonjs/core/Meshes/mesh.js").Mesh} Mesh
-   * @type {Map<string, { root: Mesh, bar: Mesh, cap: Mesh | null, goal: Vector3 }>}
+   * @type {Map<string, { root: Mesh, bar: Mesh, cap: Mesh | null, goal: Vector3, model: TransformNode | null }>}
    */
   const bars = new Map();
   let boardId = "";
@@ -126,6 +128,8 @@ export function createBoardScene(canvas, { onPick }) {
   let rows = 1;
   /** 다시 그려야 하는지(바뀐 것이 없으면 그리지 않아 전기를 아낍니다) */
   let dirty = true;
+  /** 받았지만 재질(셰이더)이 아직 준비되지 않은 모델 조각. 준비될 때까지는 쉬지 않고 그립니다. @type {import("@babylonjs/core/Meshes/abstractMesh.js").AbstractMesh[]} */
+  let warming = [];
 
   /** 칸의 가운데 자리(x는 오른쪽, z는 화면 안쪽). 홀수 줄은 반 칸 오른쪽으로 밀립니다. @param {number} c @param {number} r */
   const spot = (c, r) => ({ x: c + (r % 2) * 0.5 - cols / 2 + 0.25, z: ((rows - 1) / 2 - r) * ROW });
@@ -184,7 +188,34 @@ export function createBoardScene(canvas, { onPick }) {
       cap.parent = root;
       cap.material = materialOf([0.96, 0.94, 0.88]);
     }
-    return { root, bar, cap, goal: new Vector3() };
+    /** @type {{ root: Mesh, bar: Mesh, cap: Mesh | null, goal: Vector3, model: TransformNode | null }} */
+    const entry = { root, bar, cap, goal: new Vector3(), model: null };
+    // 3D 모델이 있는 인물은 모델을 받아 막대와 바꿉니다. 받는 동안·받지 못하면 막대 그대로 둡니다.
+    const url = modelUrl(look.ref);
+    if (url)
+      void import("./model-loader.js")
+        .then(({ loadModel }) => loadModel(scene, url))
+        .then((node) => {
+          const model = /** @type {TransformNode} */ (node);
+          // 그사이 유닛이 쓰러져 막대를 치웠으면 모델도 버립니다.
+          if (root.isDisposed()) {
+            model.dispose();
+            return;
+          }
+          // 발이 받침 위에 오고, 키가 종류에 맞게(신이 가장 큼) 크기를 맞춥니다.
+          const { min, max } = model.getHierarchyBoundingVectors();
+          const scale = look.tall / Math.max(0.001, max.y - min.y);
+          model.scaling.scaleInPlace(scale);
+          model.position.y = 0.035 - min.y * scale;
+          model.parent = root;
+          bar.setEnabled(false);
+          if (cap) cap.position.y = 0.035 + look.tall + 0.05;
+          entry.model = model;
+          warming.push(...model.getChildMeshes());
+          dirty = true;
+        })
+        .catch(() => undefined);
+    return entry;
   }
 
   /** 그 칸의 윗면 높이 @param {BoardLook} look @param {number} c @param {number} r */
@@ -226,9 +257,11 @@ export function createBoardScene(canvas, { onPick }) {
         const height = bar.tall * (0.35 + 0.65 * Math.max(0, bar.hp));
         entry.bar.scaling.y = height;
         entry.bar.position.y = 0.035 + height / 2;
-        if (entry.cap) entry.cap.position.y = 0.035 + height + 0.05;
+        // 모델은 키를 바꾸지 않습니다(남은 체력은 판의 글자로 봄).
+        if (entry.cap && !entry.model) entry.cap.position.y = 0.035 + height + 0.05;
         const key = `${bar.c},${bar.r}`;
-        for (const mesh of [entry.root, entry.bar, entry.cap]) if (mesh) mesh.metadata = { key };
+        for (const mesh of [entry.root, entry.bar, entry.cap, ...(entry.model?.getChildMeshes() ?? [])])
+          if (mesh) mesh.metadata = { key };
       }
       dirty = true;
     },
@@ -250,6 +283,11 @@ export function createBoardScene(canvas, { onPick }) {
         for (const entry of bars.values()) {
           if (Vector3.DistanceSquared(entry.root.position, entry.goal) < 0.0001) continue;
           Vector3.LerpToRef(entry.root.position, entry.goal, 0.22, entry.root.position);
+          dirty = true;
+        }
+        // 모델의 재질은 처음 그릴 때 셰이더를 만들므로, 다 준비될 때까지 그립니다.
+        if (warming.length) {
+          warming = warming.filter((mesh) => !mesh.isDisposed() && !mesh.isReady(true));
           dirty = true;
         }
         if (!dirty) return;
