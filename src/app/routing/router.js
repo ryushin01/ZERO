@@ -9,9 +9,10 @@
  *   #/codex     도감
  *   #/guide     도움말
  *   #/duel      2인 듀얼
+ *   #/skirmish  피규어 게임(비밀번호 가림막 뒤)
  */
 // 알고 있는 화면 이름. 여기에 없는 주소는 "not-found"(404 화면)가 됩니다.
-const ROUTES = ["title", "new", "run", "codex", "guide", "duel"];
+const ROUTES = ["title", "new", "run", "codex", "guide", "duel", "skirmish"];
 
 /**
  * 해시 주소를 { name: 화면 이름, params: 나머지 조각 }으로 나눕니다.

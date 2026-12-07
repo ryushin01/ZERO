@@ -138,3 +138,29 @@ void main() {
   gl_FragColor = vec4(beamColor * edge * ripple * fade * intensity, 1.0);
 }
 `;
+
+/** 피규어 게임의 판(칸·막대): 꼭짓점 자리와, 면이 향한 쪽(법선)을 넘깁니다. */
+export const BOARD_VERTEX = /* glsl */ `
+precision highp float;
+attribute vec3 position;
+attribute vec3 normal;
+uniform mat4 world;
+uniform mat4 worldViewProjection;
+varying vec3 vNormal;
+void main() {
+  vNormal = mat3(world) * normal;
+  gl_Position = worldViewProjection * vec4(position, 1.0);
+}
+`;
+
+/** 판의 색: 한 가지 색에 빛을 받는 쪽은 밝게, 등진 쪽은 어둡게만 입힙니다(그림자·무늬 없음). */
+export const BOARD_FRAGMENT = /* glsl */ `
+precision highp float;
+uniform vec3 color;
+varying vec3 vNormal;
+void main() {
+  vec3 n = normalize(vNormal);
+  float lit = max(dot(n, normalize(vec3(-0.45, 0.8, -0.4))), 0.0);
+  gl_FragColor = vec4(color * (0.45 + 0.5 * lit + 0.1 * n.y), 1.0);
+}
+`;

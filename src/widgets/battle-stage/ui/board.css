@@ -1,0 +1,15 @@
+/*
+ * 피규어 게임의 3D 판(widgets/battle-stage의 board.js): 본문 밖에 두는 <canvas>.
+ * 화면이 비워 둔 자리 위에 겹쳐 놓으므로 자리와 크기는 스크립트가 정하고, 여기서는 보이기·숨기기만 맡습니다.
+ */
+
+.skirmish-board {
+  position: absolute;
+  z-index: 1;
+  display: none;
+  cursor: pointer;
+}
+
+.skirmish-board[data-board-state="running"] {
+  display: block;
+}

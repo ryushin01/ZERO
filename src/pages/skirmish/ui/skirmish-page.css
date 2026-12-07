@@ -1,0 +1,391 @@
+/*
+ * 피규어 게임 화면(pages/skirmish): 가림막(.sk-lock) → 고르기(.sk-setup, .sk-seat, .sk-army) → 판(.sk-bar, .sk-stage, .sk-board, .sk-side) → 결과.
+ * 육각 판(.sk-board)은 칸마다 버튼 하나이고, 홀수 줄을 반 칸 밀어 벌집 모양으로 맞춥니다.
+ */
+
+.skirmish {
+  display: grid;
+  gap: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* 가림막: 비밀번호 한 칸 */
+.sk-lock {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  max-width: 360px;
+}
+
+.sk-lock input,
+.sk-field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.sk-lock input[aria-invalid="true"] {
+  border-color: var(--signal);
+  border-width: 2px;
+}
+
+.sk-lock__note {
+  font-size: var(--fs-s);
+}
+
+/* 고르기: 놀이·군단 자리를 나란히 */
+.sk-setup {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 24px;
+}
+
+.sk-seat {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.sk-seat legend {
+  padding: 0 6px;
+  font-size: 1.25rem;
+}
+
+.sk-field {
+  display: grid;
+  gap: 4px;
+}
+
+.sk-field label,
+.sk-lock label {
+  font-size: var(--fs-s);
+}
+
+.sk-seat__error {
+  color: var(--signal);
+  font-size: var(--fs-s);
+}
+
+.sk-army {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sk-army__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.sk-army__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* 작은 버튼(지휘관·장비·빼기). 누르는 크기는 32px 이상 */
+.sk-chip {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+
+.sk-chip:hover,
+.sk-chip[aria-pressed="true"] {
+  border-color: var(--fg);
+}
+
+/* 판: 위에 라운드·명령과 차례 끝내기 */
+.sk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* 3D 판이 놓일 자리. 3D를 켰을 때만 펼칩니다(스크립트가 body에 data-board를 답니다). */
+.sk-stage {
+  display: none;
+}
+
+body[data-board="3d"] .sk-stage {
+  display: block;
+  width: 100%;
+  max-height: 62vh;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.sk-table {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 24px;
+  align-items: start;
+}
+
+@media (width <= 900px) {
+  .sk-table {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 육각 판. --cell은 칸 하나의 가로 폭(홀수 줄이 반 칸 밀리므로 열 수 + 0.5로 나눔) */
+.sk-board {
+  --cell: calc(100% / (var(--cols) + 0.5));
+
+  /* 줄을 겹쳐 올린 만큼(아래 margin-top) 위가 잘리지 않게 한 줄의 겹침만큼 비워 둡니다. */
+  padding-top: calc(var(--cell) * 0.2887);
+}
+
+.sk-board__row {
+  display: flex;
+
+  /* 육각형은 위아래로 1/4씩 맞물리므로 줄마다 그만큼 끌어올립니다(% 여백은 판의 가로 폭이 기준). */
+  margin-top: calc(var(--cell) * -0.2887);
+}
+
+.sk-board__row:nth-child(even) {
+  margin-left: calc(var(--cell) / 2);
+}
+
+.sk-hex {
+  position: relative;
+  flex: 0 0 var(--cell);
+  aspect-ratio: 1 / 1.1547;
+  padding: 0;
+  border: 0;
+
+  /* 버튼 자체를 육각형으로 잘라, 모서리를 눌러도 이웃 칸이 눌리지 않게 합니다. 이 배경이 칸의 테두리가 됩니다. */
+  background: var(--line);
+  color: #f4eedf;
+  font: inherit;
+  cursor: pointer;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+/* 칸의 안쪽 면(지형 색). 테두리 두께만큼 안으로 들여 그립니다. */
+.sk-hex__face {
+  position: absolute;
+  inset: 1px;
+  display: grid;
+  place-items: center;
+  background: #3a3f3a;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+.sk-hex[data-terrain="forest"] .sk-hex__face {
+  background: #2c4a31;
+}
+
+.sk-hex[data-terrain="water"] .sk-hex__face {
+  background: #21435f;
+}
+
+.sk-hex[data-terrain="high"] .sk-hex__face {
+  background: #5c5241;
+}
+
+.sk-hex[data-terrain="wall"] .sk-hex__face {
+  background: #17171a;
+}
+
+.sk-hex[data-terrain="shrine"] .sk-hex__face {
+  background: #6b5a25;
+}
+
+.sk-hex[data-terrain="rift"] .sk-hex__face {
+  background: #46275c;
+}
+
+.sk-hex[data-terrain="lava"] .sk-hex__face {
+  background: #742f17;
+}
+
+/* 표시: 테두리 색을 바꾸고 두껍게(안쪽 면을 더 들임). 점·가위표 글자와 함께 써서 색만으로 알리지 않습니다. */
+.sk-hex[data-mark="reach"] {
+  background: #f1e0a0;
+}
+
+.sk-hex[data-mark="target"] {
+  background: #ff6a55;
+}
+
+.sk-hex[data-mark="selected"] {
+  background: #fff;
+}
+
+.sk-hex[data-mark] .sk-hex__face {
+  inset: 3px;
+}
+
+/* 초점: 육각형으로 잘려 바깥 외곽선이 보이지 않으므로, 테두리를 밝고 두껍게 해서 보여 줍니다. */
+.sk-hex:focus-visible {
+  background: #ffd24a;
+}
+
+.sk-hex:focus-visible .sk-hex__face {
+  inset: 4px;
+}
+
+.sk-hex__mark {
+  font-size: clamp(0.625rem, 1.6vw, 0.9375rem);
+  opacity: 0.85;
+}
+
+/* 갈 수 있는 칸은 점, 칠 수 있는 칸은 가위표(색만으로 알리지 않게). 버튼의 이름은 aria-label이 맡으므로 글자는 CSS로 그립니다. */
+.sk-hex[data-mark="reach"] .sk-hex__face::after,
+.sk-hex[data-mark="target"] .sk-hex__face::after {
+  position: absolute;
+  top: 8%;
+  font-size: clamp(0.75rem, 1.8vw, 1.125rem);
+  font-weight: 700;
+  line-height: 1;
+  content: "·";
+}
+
+.sk-hex[data-mark="target"] .sk-hex__face::after {
+  content: "×";
+}
+
+/* 유닛 말: 막대와 같은 색의 둥근 판. 2번 편은 네모(3D 판의 받침과 같은 구분) */
+.sk-token {
+  display: grid;
+  place-items: center;
+  width: 72%;
+  aspect-ratio: 1;
+  border: 2px solid #f4eedf;
+  border-radius: 50%;
+  background: hsl(var(--hue) 60% 26%);
+  line-height: 1;
+}
+
+.sk-token[data-side="1"] {
+  border-style: dashed;
+  border-radius: 12%;
+}
+
+.sk-token__name::before,
+.sk-token__hp::before {
+  content: attr(data-text);
+}
+
+.sk-token__name {
+  font-size: clamp(0.625rem, 1.7vw, 1rem);
+  font-weight: 700;
+}
+
+.sk-token__hp {
+  font-size: clamp(0.5rem, 1.2vw, 0.75rem);
+}
+
+/* 옆 칸: 고른 유닛, 두 편의 유닛 목록, 기록 */
+.sk-side {
+  display: grid;
+  gap: 16px;
+}
+
+.sk-panel,
+.sk-roster,
+.sk-log {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.sk-panel h2 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 1.25rem;
+}
+
+.sk-panel__acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sk-roster ul,
+.sk-log ol {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-s);
+}
+
+.sk-roster__unit {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.sk-roster__unit {
+  cursor: pointer;
+}
+
+button.sk-roster__unit:hover,
+button.sk-roster__unit[aria-pressed="true"] {
+  border-color: var(--fg);
+}
+
+/* 막대와 같은 색의 점 */
+.sk-swatch {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--fg);
+  border-radius: 50%;
+  background: hsl(var(--hue) 70% 55%);
+}
+
+.sk-swatch[data-side="1"] {
+  border-radius: 2px;
+}
+
+.sk-result {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+}
+
+.sk-legend {
+  line-height: 1.7;
+}

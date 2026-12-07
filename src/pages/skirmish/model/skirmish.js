@@ -360,7 +360,7 @@ function finishTurn(state, side) {
     if (unit.hp > 0 && unit.mend && unit.hp < unit.maxHp) unit.hp += 1;
     if (unit.hp > 0 && terrain === "shrine" && state.shrines[keyOf(unit.pos)] !== side) {
       state.shrines[keyOf(unit.pos)] = side;
-      log(state, `${unit.name}: 신전 ${cellName(unit.pos)}을 차지함`, side);
+      log(state, `${unit.name}: ${cellName(unit.pos)}의 신전을 차지함`, side);
     }
     if (unit.statuses.weak > 0) unit.statuses.weak -= 1;
     if (unit.statuses.vulnerable > 0) unit.statuses.vulnerable -= 1;

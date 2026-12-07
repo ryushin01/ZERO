@@ -23,6 +23,10 @@ export const STORAGE_KEYS = {
   run: "zero:run",
   // 진행 중인 2인 듀얼
   duel: "zero:duel",
+  // 진행 중인 피규어 게임(스커미시)
+  skirmish: "zero:skirmish",
+  // 피규어 게임의 가림막을 연 표시(맞힌 비밀번호의 해시)
+  skirmishPass: "zero:skirmish-pass",
   // 설정(움직임 켜기·끄기)
   settings: "zero:settings",
   // 여러 판에 걸친 기록(만난 신, 판 수, 승리 수)

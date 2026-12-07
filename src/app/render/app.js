@@ -48,6 +48,7 @@ const PAGE_LOADERS = {
   codex: () => import("#pages/codex/index.js").then((m) => m.codexPage),
   guide: () => import("#pages/guide/index.js").then((m) => m.guidePage),
   duel: () => import("#pages/duel/index.js").then((m) => m.duelPage),
+  skirmish: () => import("#pages/skirmish/index.js").then((m) => m.skirmishPage),
   "not-found": () => import("#pages/not-found/index.js").then((m) => m.notFoundPage),
 };
 
