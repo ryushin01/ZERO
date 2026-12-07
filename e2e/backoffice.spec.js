@@ -82,6 +82,21 @@ test.describe("운영 백오피스", () => {
     await expectAccessible(page);
   });
 
+  test("편집 화면의 이름표는 그림 위에만 겹치고 아래 자료 목록을 가리지 않습니다 @mobile", async ({ page }) => {
+    await enter(page);
+    for (const hash of ["#/cards/odin", "#/armaments/mjolnir"]) {
+      await page.goto(`/backoffice/${hash}`);
+      await expect(page.locator(".editor__media .tag")).toBeVisible();
+      const box = (selector) => page.locator(selector).boundingBox();
+      const tag = await box(".editor__media .tag");
+      const art = await box(".editor__media .art");
+      const facts = await box(".editor__facts");
+      // 이름표의 아랫변이 그림 안쪽에 있고, 자료 목록의 윗변보다 위에 있어야 합니다.
+      expect(tag.y + tag.height).toBeLessThanOrEqual(art.y + art.height);
+      expect(tag.y + tag.height).toBeLessThanOrEqual(facts.y);
+    }
+  });
+
   test("메뉴는 모달로 열리고 Escape로 닫히면 메뉴 단추로 초점이 돌아옵니다", async ({ page }) => {
     await enter(page);
     const menu = page.getByRole("button", { name: "메뉴 열기" });
