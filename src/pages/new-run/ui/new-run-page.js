@@ -16,7 +16,8 @@ import { h, randomSeed } from "#shared/lib/index.js";
 
 import "./new-run-page.css";
 
-/** 길잡이 신화의 세력과 처음 들고 갈 무구 @param {string} slug */
+// 길잡이 신화의 세력과 처음 들고 갈 무구
+/** @param {string} slug */
 function newRunExtras(slug) {
   const faction = factionOf(slug);
   const native = ARMAMENTS.filter((a) => a.pantheon === slug);
@@ -34,16 +35,20 @@ function newRunExtras(slug) {
   );
 }
 
-/** 히든 캐릭터와 함께 시작할지 (자유 도전에서만, 기본은 함께) @param {import("#app/render/app.js").PageContext} ctx */
+// 히든 캐릭터와 함께 시작할지 (자유 도전에서만, 기본은 함께)
+/** @param {import("#app/render/app.js").PageContext} ctx */
 const withHidden = (ctx) => !isDaily(ctx) && ctx.ui.hidden !== false;
 
+// 오늘의 신화 주소(#/new/daily)인지
 /** @param {import("#app/render/app.js").PageContext} ctx */
 const isDaily = (ctx) => ctx.route.params[0] === "daily";
 
-/** 고른 망각 단계. 고르지 않았으면 열린 단계 가운데 가장 높은 단계 @param {import("#app/render/app.js").PageContext} ctx */
+// 고른 망각 단계. 고르지 않았으면 열린 단계 가운데 가장 높은 단계
+/** @param {import("#app/render/app.js").PageContext} ctx */
 const chosenOblivion = (ctx) => Math.min(ctx.records.oblivion, clampOblivion(ctx.ui.oblivion ?? ctx.records.oblivion));
 
-/** 망각 단계 고르기. 자유 도전에서 처음 이기기 전에는 열리는 방법만 알려 줍니다. @param {import("#app/render/app.js").PageContext} ctx */
+// 망각 단계 고르기. 자유 도전에서 처음 이기기 전에는 열리는 방법만 알려 줍니다.
+/** @param {import("#app/render/app.js").PageContext} ctx */
 function oblivionPicker(ctx) {
   const unlocked = ctx.records.oblivion;
   if (unlocked === 0)
@@ -58,6 +63,7 @@ function oblivionPicker(ctx) {
     { class: "new-run__oblivion" },
     h(
       "div",
+      // role="group" + 이름: 단추 묶음이 무엇을 고르는 것인지 낭독기에 알립니다.
       { class: "new-run__levels", role: "group", "aria-label": "망각 단계" },
       Array.from({ length: unlocked + 1 }, (_, n) =>
         h(
@@ -77,18 +83,22 @@ function oblivionPicker(ctx) {
   );
 }
 
-/** 오늘의 신화는 날짜로, 자유 도전은 화면에 담아 둔 무작위 시드로 @param {import("#app/render/app.js").PageContext} ctx */
+// 오늘의 신화는 날짜로, 자유 도전은 화면에 담아 둔 무작위 시드로
+/** @param {import("#app/render/app.js").PageContext} ctx */
 const seedOf = (ctx) => (isDaily(ctx) ? dailySeed(shownDay(ctx)) : ctx.ui.seed);
 
-/** 화면에 보여 준 날짜. 자정을 넘겨 고르면 지금 날짜와 달라집니다. @param {import("#app/render/app.js").PageContext} ctx */
+// 화면에 보여 준 날짜. 자정을 넘겨 고르면 지금 날짜와 달라집니다.
+/** @param {import("#app/render/app.js").PageContext} ctx */
 const shownDay = (ctx) => ctx.ui.day ?? dailyKey();
 
+// 화면 그리기
 /** @param {import("#app/render/app.js").PageContext} ctx */
 function view(ctx) {
   const daily = isDaily(ctx);
   const today = shownDay(ctx);
   const seed = seedOf(ctx);
   const options = seed ? guideOptions(seed) : [];
+  // 진행 중인 판이 있으면 "새로 시작하면 지워진다"고 미리 알립니다.
   const ongoing = ctx.run && ctx.run.phase !== "victory" && ctx.run.phase !== "defeat";
   const best = ctx.records.daily[today];
 
@@ -147,6 +157,7 @@ function view(ctx) {
     h(
       "ol",
       { class: "new-run__list" },
+      // 길잡이 후보 셋을 차례로 그립니다.
       options.map((pantheon) => {
         const starters = guideCards(pantheon.slug).map((id) => getCard(id));
         const count = figuresOf(pantheon.slug).length;
@@ -158,6 +169,7 @@ function view(ctx) {
             {
               class: "new-run__en display fit",
               lang: "en",
+              // 큰 영문 이름은 장식이라 낭독기에서 숨깁니다(바로 아래 한글 이름이 제목).
               "aria-hidden": "true",
               style: { "--len": pantheon.nameEn.length },
             },
@@ -192,12 +204,14 @@ function view(ctx) {
   );
 }
 
+// 새 기록 화면의 규약 객체
 /** @type {import("#app/render/app.js").Page} */
 export const newRunPage = {
   title: (ctx) => (isDaily(ctx) ? "오늘의 신화" : "길잡이 신화 고르기"),
   surface: () => "light",
   context: (ctx) => (isDaily(ctx) ? "오늘의 신화" : "새 기록"),
   view,
+  // 화면에 들어올 때: 오늘의 신화면 날짜를, 자유 도전이면 시드를 정해 둡니다(다시 그려도 후보가 바뀌지 않게).
   mount(ctx) {
     if (isDaily(ctx)) ctx.setUi({ day: dailyKey() });
     else if (!ctx.ui.seed) ctx.setUi({ seed: randomSeed() });
@@ -217,10 +231,11 @@ export const newRunPage = {
       ctx.setUi({ seed: randomSeed() });
       ctx.announce("다른 신화 셋을 불러왔습니다.");
     },
+    // 길잡이를 골라 판을 시작합니다.
     start(ctx, el) {
       const guide = /** @type {string} */ (el.dataset.slug);
+      // 화면을 연 뒤 날짜가 바뀌었습니다. 오늘의 후보로 다시 그리고 다시 고르게 합니다.
       if (isDaily(ctx) && shownDay(ctx) !== dailyKey()) {
-        // 화면을 연 뒤 날짜가 바뀌었습니다. 오늘의 후보로 다시 그리고 다시 고르게 합니다.
         ctx.setUi({ day: dailyKey() });
         ctx.announce("날짜가 바뀌어 오늘의 신화 후보가 바뀌었습니다. 다시 골라 주세요.");
         return;
@@ -230,6 +245,7 @@ export const newRunPage = {
       const hidden = withHidden(ctx);
       const oblivion = daily ? 0 : chosenOblivion(ctx);
       ctx.batch(() => {
+        // 다음에 이 화면에 오면 새 후보가 나오게 시드를 바꿔 두고, 판을 만들어 저장한 뒤 판 화면으로 갑니다.
         if (!daily) ctx.setUi({ seed: randomSeed() });
         ctx.setRun(createRun({ seed, guide, daily, hidden, oblivion }));
       });
