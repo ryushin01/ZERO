@@ -24,6 +24,7 @@ import { enemyUnit, figureUnit, isNemesisOf, isRecruit } from "./units.js";
  *   round: number, maxRounds: number, active: 0 | 1, phase: "handoff" | "play" | "over", winner: 0 | 1 | null,
  *   commands: number, units: Unit[], shrines: Record<string, 0 | 1>, serial: number, log: LogEntry[],
  *   faith?: [number, number],
+ *   waiting?: number, acting?: string | null,
  * }} SkirmishState
  * - commands: 이번 차례에 남은 명령 / shrines: 신전 칸(열쇠 "열,줄")을 차지한 쪽 / serial: 새 유닛에 붙일 번호
  */
@@ -33,16 +34,16 @@ export const COMMANDS = 3;
 export const MAX_ROUNDS = 8;
 export const SHRINES_TO_WIN = 3;
 const MINION_CAP = 6;
-/** 신앙: 모을 수 있는 한도와, 독려·신의 일격에 드는 값 */
+/** 신앙: 모을 수 있는 한도와, 독려·권능에 드는 값 */
 export const FAITH_CAP = 6;
 export const RALLY_COST = 2;
-export const SMITE_COST = 3;
+export const POWER_COST = 3;
 
-const clone = (/** @type {SkirmishState} */ state) => structuredClone(state);
+export const clone = (/** @type {SkirmishState} */ state) => structuredClone(state);
 const other = (/** @type {0 | 1} */ side) => /** @type {0 | 1} */ (side === 0 ? 1 : 0);
 
 /** @param {SkirmishState} state @param {string} text @param {0 | 1 | null} [side] */
-const log = (state, text, side = null) => {
+export const log = (state, text, side = null) => {
   // 기록은 최근 40줄만 둡니다(저장하는 값이 끝없이 커지지 않게).
   state.log = [...state.log, { text, side }].slice(-40);
 };
@@ -63,7 +64,7 @@ export const shrinesOf = (state, side) => Object.values(state.shrines).filter((o
 export const faithOf = (state, side) => state.faith?.[side] ?? 0;
 
 /** 신앙을 더하거나 뺍니다(0~한도). @param {SkirmishState} state @param {0 | 1} side @param {number} delta */
-function addFaith(state, side, delta) {
+export function addFaith(state, side, delta) {
   const faith = /** @type {[number, number]} */ ([faithOf(state, 0), faithOf(state, 1)]);
   faith[side] = Math.max(0, Math.min(FAITH_CAP, faith[side] + delta));
   state.faith = faith;
@@ -145,9 +146,12 @@ export function createSkirmish({ seed, mode, boardId, armies }) {
     shrines: {},
     serial,
     log: [],
-    faith: [1, 0],
+    faith: mode === "versus" ? [1, 1] : [1, 0],
+    acting: null,
   };
   state.commands = commandsFor(state, 0);
+  // 2인 대전은 유닛 하나씩 번갈아 움직입니다. 기다리는 쪽이 이번 라운드에 쓸 명령을 따로 적어 둡니다.
+  if (mode === "versus") state.waiting = commandsFor(state, 1);
   log(state, `${board.name}에서 ${mode === "versus" ? "신위 대결" : "괴물 사냥"}을 시작합니다.`);
   return state;
 }
@@ -245,6 +249,9 @@ export function canCommand(state, uid) {
   if (unit.moved && unit.acted)
     return { ok: false, reason: `${withJosa(unit.name, "은/는")} 이번 차례에 할 일을 마쳤습니다.` };
   // 아직 깨우지 않은 유닛을 움직이려면 명령이 남아 있어야 합니다.
+  // 2인 대전: 한 번에 유닛 하나만 움직입니다. 이미 깨운 유닛이 있으면 다른 유닛은 다음 차례에.
+  if (state.mode === "versus" && state.acting && state.acting !== uid)
+    return { ok: false, reason: "한 번에 한 유닛만 움직입니다. 차례를 넘겨 주세요." };
   if (!unit.moved && !unit.acted && state.commands < 1)
     return { ok: false, reason: "명령을 다 썼습니다. 차례를 끝내 주세요." };
   return { ok: true, reason: "" };
@@ -253,6 +260,7 @@ export function canCommand(state, uid) {
 /** 유닛을 처음 깨울 때 명령 하나를 씁니다. @param {SkirmishState} state @param {Unit} unit */
 function spendCommand(state, unit) {
   if (!unit.moved && !unit.acted) state.commands -= 1;
+  state.acting = unit.uid;
 }
 
 /**
@@ -297,7 +305,7 @@ function resolveAttack(state, attacker, target) {
     (ally) => ally !== attacker && ally.aspect === "sky" && distance(ally.pos, attacker.pos) === 1,
   );
   const nemesis = isNemesisOf(attacker, target);
-  // 협공: 다른 아군도 그 적에게 붙어 있으면 / 돌격: 이번 차례에 두 칸 넘게 달려와 붙어서 치면 / 신의 일격: 신앙을 써서 받은 축복
+  // 협공: 다른 아군도 그 적에게 붙어 있으면 / 돌격: 이번 차례에 두 칸 넘게 달려와 붙어서 치면 / 돌파: 권능으로 받은 축복
   const flank =
     !ranged && living(state, attacker.side).some((ally) => ally !== attacker && distance(ally.pos, target.pos) === 1);
   const charge = !ranged && (attacker.ran ?? 0) >= 2;
@@ -313,7 +321,8 @@ function resolveAttack(state, attacker, target) {
     (attacker.statuses.weak > 0 ? 1 : 0);
   // 방어 주사위: 기본 + 숲에서 원거리 공격을 받으면 +1 − 취약 − 관통
   const cover = ranged && terrainAt(board, target.pos) === "forest";
-  const defenseDice = target.def + (cover ? 1 : 0) - (target.statuses.vulnerable > 0 ? 1 : 0) - attacker.pierce;
+  const defenseDice =
+    target.def + (cover ? 1 : 0) + (target.warded ? 1 : 0) - (target.statuses.vulnerable > 0 ? 1 : 0) - attacker.pierce;
 
   const attack = rollDice(state, attackDice);
   const defense = rollDice(state, defenseDice);
@@ -333,8 +342,9 @@ function resolveAttack(state, attacker, target) {
     aura ? "하늘의 가호" : "",
     flank ? "협공" : "",
     charge ? "돌격" : "",
-    smite ? "신의 일격" : "",
+    smite ? "돌파" : "",
     cover ? "숲의 엄폐" : "",
+    target.warded ? "방패의 벽" : "",
   ].filter(Boolean);
   const result = damage > 0 ? `피해 ${damage}` : "막힘";
   log(
@@ -390,6 +400,7 @@ function beginTurn(state, side) {
     unit.moved = false;
     unit.acted = false;
     unit.ran = 0;
+    unit.warded = false;
     if (unit.statuses.erosion > 0) {
       unit.hp = Math.max(0, unit.hp - 1);
       unit.statuses.erosion -= 1;
@@ -479,31 +490,6 @@ export function rally(prev) {
   return state;
 }
 
-/**
- * 신의 일격: 신앙을 써서 지휘관의 다음 공격에 주사위 둘을 더합니다. 지휘관이 아직 행동하지 않았을 때만 씁니다.
- * @param {SkirmishState} state
- */
-export function canSmite(state) {
-  if (state.phase !== "play") return { ok: false, reason: "지금은 쓸 수 없습니다." };
-  const leader = living(state, state.active).find((unit) => unit.leader);
-  if (!leader) return { ok: false, reason: "지휘관이 없습니다." };
-  if (leader.blessed) return { ok: false, reason: "이미 신의 일격을 준비했습니다." };
-  if (leader.acted) return { ok: false, reason: "지휘관이 이번 차례의 행동을 마쳤습니다." };
-  if (faithOf(state, state.active) < SMITE_COST) return { ok: false, reason: `신앙이 ${SMITE_COST} 있어야 합니다.` };
-  return { ok: true, reason: "" };
-}
-
-/** @param {SkirmishState} prev */
-export function smite(prev) {
-  if (!canSmite(prev).ok) return prev;
-  const state = clone(prev);
-  const leader = /** @type {Unit} */ (living(state, state.active).find((unit) => unit.leader));
-  addFaith(state, state.active, -SMITE_COST);
-  leader.blessed = true;
-  log(state, `${leader.name}: 신의 일격을 준비함(다음 공격 주사위 +2)`, state.active);
-  return state;
-}
-
 /** 균열에서 괴물이 나옵니다(원정). 균열 칸이 막혀 있으면 그 이웃의 빈 칸에 나옵니다. @param {SkirmishState} state */
 function spawnFromRift(state) {
   const board = getBoard(state.boardId);
@@ -525,7 +511,7 @@ function spawnFromRift(state) {
 }
 
 /** 판이 끝났는지 보고 승자를 정합니다. 끝났으면 true @param {SkirmishState} state */
-function checkOver(state) {
+export function checkOver(state) {
   if (state.phase === "over") return true;
   /** @param {0 | 1} winner @param {string} why */
   const finish = (winner, why) => {
@@ -585,11 +571,38 @@ export function endSkirmishTurn(prev) {
   }
 
   // 2인 대전: 플레이어 2까지 두면 한 라운드가 끝납니다.
-  if (side === 1) state.round += 1;
+  // ── 2인 대전: 유닛 하나씩 번갈아 움직입니다 ──
   if (checkOver(state)) return state;
-  beginTurn(state, other(side));
+  // 방금 깨운 유닛은 이번 라운드의 일을 마친 것으로 칩니다. 아무도 깨우지 않고 넘겼으면 이번 라운드의 남은 명령을 버립니다.
+  const acted = state.acting ? unitOf(state, state.acting) : undefined;
+  if (acted) acted.moved = acted.acted = true;
+  if (!state.acting) state.commands = 0;
+  state.acting = null;
+  /** 그쪽이 더 움직일 수 있는지: 명령이 남았고 아직 쉬는 유닛이 있어야 합니다. */
+  const canGo = (/** @type {0 | 1} */ who, /** @type {number} */ left) =>
+    left > 0 && living(state, who).some((unit) => !unit.moved && !unit.acted);
+  const theirs = state.waiting ?? 0;
+  if (canGo(other(side), theirs)) {
+    state.waiting = state.commands;
+    state.commands = theirs;
+    state.active = other(side);
+    return state;
+  }
+  // 상대가 다 움직였으면 내가 남은 유닛을 이어서 움직입니다.
+  if (canGo(side, state.commands)) return state;
+
+  // 둘 다 다 움직였으면 라운드를 마무리합니다(용암·치유·신전은 두 편 모두 이때 셈).
+  finishTurn(state, 0);
+  finishTurn(state, 1);
   if (checkOver(state)) return state;
-  state.phase = "handoff";
+  state.round += 1;
+  if (checkOver(state)) return state;
+  // 먼저 두는 쪽은 라운드마다 바뀝니다(홀수 라운드는 플레이어 1).
+  const first = /** @type {0 | 1} */ (state.round % 2 === 1 ? 0 : 1);
+  beginTurn(state, other(first));
+  state.waiting = state.commands;
+  beginTurn(state, first);
+  checkOver(state);
   return state;
 }
 

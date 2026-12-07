@@ -56,6 +56,22 @@ export function rosterOf(pantheonSlug) {
 }
 
 /**
+ * 남은 신위로 장비를 끼웁니다(앞에 선 인물부터 주인 무구, 그다음 신화 속 짝). 받은 군단을 고쳐 그대로 돌려줍니다.
+ * @param {Recruit[]} army @returns {Recruit[]}
+ */
+export function equipArmy(army) {
+  for (const recruit of army) {
+    const { arm, partner } = signatureGear(recruit.slug);
+    const fits = (/** @type {import("./units.js").Gear} */ gear) =>
+      armyPoints(army) - recruitPoints(recruit) + recruitPoints({ ...recruit, gear }) <= ARMY_POINTS;
+    if (arm && fits({ ...recruit.gear, arm })) recruit.gear = { ...recruit.gear, arm };
+    if (partner && !army.some((r) => r.slug === partner) && fits({ ...recruit.gear, partner }))
+      recruit.gear = { ...recruit.gear, partner };
+  }
+  return army;
+}
+
+/**
  * 추천 군단: 그 계열에서 가장 높은 신을 지휘관으로 세우고, 점수가 되는 만큼 강한 인물부터 채운 뒤(다섯 명 안팎),
  * 남은 점수로 주인 무구·신화 속 짝을 끼웁니다. 같은 계열이면 늘 같은 군단이 나옵니다.
  * @param {string} pantheonSlug @returns {Recruit[]}
@@ -79,15 +95,7 @@ export function recommendArmy(pantheonSlug) {
   }
   // ② 남은 점수로 장비를 끼웁니다: 지휘관부터, 주인 무구 → 신화 속 짝 순서로.
   //    다른 유닛으로 이미 서 있는 인물은 탈것·동반자로 끼우지 않습니다.
-  for (const recruit of army) {
-    const { arm, partner } = signatureGear(recruit.slug);
-    const fits = (/** @type {import("./units.js").Gear} */ gear) =>
-      armyPoints(army) - recruitPoints(recruit) + recruitPoints({ ...recruit, gear }) <= ARMY_POINTS;
-    if (arm && fits({ ...recruit.gear, arm })) recruit.gear = { ...recruit.gear, arm };
-    if (partner && !army.some((r) => r.slug === partner) && fits({ ...recruit.gear, partner }))
-      recruit.gear = { ...recruit.gear, partner };
-  }
-  return army;
+  return equipArmy(army);
 }
 
 /** 추천 군단을 고를 수 있는 계열: 인물이 셋 이상인 계열 */

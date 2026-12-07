@@ -118,6 +118,39 @@
   border-color: var(--fg);
 }
 
+/* 드래프트: 남은 후보를 버튼으로 늘어놓음 */
+.sk-pool {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sk-pool__pick {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sk-pool__pick:hover {
+  border-color: var(--fg);
+}
+
+.sk-pool__pick[aria-disabled="true"] {
+  opacity: 0.55;
+}
+
 /* 판: 위에 라운드·명령과 차례 끝내기 */
 .sk-bar {
   display: flex;
@@ -128,6 +161,12 @@
 }
 
 .sk-bar__acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sk-aim {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;

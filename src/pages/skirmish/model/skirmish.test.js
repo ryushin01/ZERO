@@ -13,7 +13,6 @@ import {
   attackUnit,
   canCommand,
   canRally,
-  canSmite,
   COMMANDS,
   createSkirmish,
   endSkirmishTurn,
@@ -28,11 +27,11 @@ import {
   reachable,
   revealSkirmish,
   shrinesOf,
-  smite,
   stepsOf,
   targetsOf,
   unitOf,
 } from "./skirmish.js";
+import { canPower, powerOf, POWERS, powerTargets, usePower } from "./powers.js";
 import { figureUnit, pointsOf } from "./units.js";
 
 /** 북유럽 추천 군단으로 성역의 폐허에서 원정을 시작합니다. */
@@ -260,23 +259,55 @@ describe("차례와 승패", () => {
     expect(endSkirmishTurn(lose)).toMatchObject({ phase: "over", winner: 1 });
   });
 
-  it("2인 대전은 차례를 끝내면 넘기기 화면이 되고, 신전 셋을 차지하면 이깁니다", () => {
+  it("2인 대전은 신전 셋을 차지한 채 라운드가 끝나면 이깁니다", () => {
     let state = versus();
     const mine = living(state, 0);
-    // 신전 세 칸에 내 유닛을 세워 두고 차례를 끝냅니다.
+    // 신전 세 칸에 내 유닛을 세워 두고, 두 사람 모두 넘겨 라운드를 끝냅니다.
     const shrines = [
       { c: 5, r: 1 },
       { c: 2, r: 4 },
       { c: 5, r: 7 },
     ];
     shrines.forEach((cell, i) => (mine[i].pos = cell));
-    state = endSkirmishTurn(state);
+    state = endSkirmishTurn(endSkirmishTurn(state));
     expect(shrinesOf(state, 0)).toBe(3);
     expect(state).toMatchObject({ phase: "over", winner: 0 });
+  });
 
-    const passed = endSkirmishTurn(versus());
-    expect(passed).toMatchObject({ phase: "handoff", active: 1, round: 1 });
-    expect(endSkirmishTurn(revealSkirmish(passed)).round).toBe(2);
+  it("2인 대전은 유닛 하나씩 번갈아 움직이고, 둘 다 다 움직이면 라운드가 넘어갑니다", () => {
+    const start = versus();
+    expect(start).toMatchObject({ active: 0, round: 1, waiting: start.commands });
+    const [first, second] = living(start, 0);
+    const step = [...reachable(start, first).values()][0].cell;
+    const moved = moveUnit(start, first.uid, step);
+    // 한 번에 한 유닛만: 하나를 깨웠으면 다른 유닛은 다음 차례에 움직입니다.
+    expect(canCommand(moved, second.uid)).toEqual({
+      ok: false,
+      reason: "한 번에 한 유닛만 움직입니다. 차례를 넘겨 주세요.",
+    });
+    expect(canCommand(moved, first.uid).ok).toBe(true);
+
+    // 넘기면 상대 차례가 되고(넘기기 화면 없이), 방금 움직인 유닛은 이번 라운드의 일을 마칩니다.
+    const passed = endSkirmishTurn(moved);
+    expect(passed).toMatchObject({
+      phase: "play",
+      active: 1,
+      round: 1,
+      commands: start.waiting,
+      waiting: start.commands - 1,
+    });
+    expect(unitOf(passed, first.uid)).toMatchObject({ moved: true, acted: true });
+
+    // 상대가 아무도 움직이지 않고 넘기면 상대는 이번 라운드를 접고, 나는 남은 유닛을 이어서 움직입니다.
+    const back = endSkirmishTurn(passed);
+    expect(back).toMatchObject({ active: 0, round: 1, waiting: 0 });
+    expect(canCommand(back, second.uid).ok).toBe(true);
+
+    // 나도 넘기면 라운드가 끝나고, 다음 라운드는 플레이어 2가 먼저 둡니다. 모두 다시 움직일 수 있습니다.
+    const next = endSkirmishTurn(back);
+    expect(next).toMatchObject({ phase: "play", round: 2, active: 1 });
+    expect(living(next).every((unit) => !unit.moved && !unit.acted)).toBe(true);
+    expect(next.waiting).toBeGreaterThanOrEqual(COMMANDS);
   });
 
   it("용암에서 차례를 끝내면 체력 2를 잃습니다", () => {
@@ -436,7 +467,9 @@ describe("전술: 교전·협공·돌격·신앙", () => {
     expect(attackDice(charged)).toBe(standing + 1);
     expect(charged.log.at(-1)?.text).toContain("돌격");
     // 다음 내 차례가 되면 달린 거리는 지워집니다.
-    expect(unitOf(endSkirmishTurn(revealSkirmish(endSkirmishTurn(charged))), me.uid)?.ran ?? 0).toBe(0);
+    let later = charged;
+    while (later.round === charged.round && later.phase === "play") later = endSkirmishTurn(later);
+    expect(unitOf(later, me.uid)?.ran ?? 0).toBe(0);
   });
 
   it("신앙: 차례마다 1과 신전마다 1을 얻고, 적을 쓰러뜨리면 1을 얻습니다", () => {
@@ -463,33 +496,102 @@ describe("전술: 교전·협공·돌격·신앙", () => {
     expect(faithOf(next, 0)).toBe(0);
   });
 
-  it("신의 일격: 신앙 3으로 지휘관의 다음 공격에 주사위 둘을 더하고, 한 번 치면 사라집니다", () => {
+  /** 1번 편 지휘관의 속성을 바꾸고 신앙 3을 줍니다. 지휘관은 판 가운데, 나머지 아군은 왼쪽 끝에 둡니다. */
+  const withPower = (/** @type {string} */ aspect) => {
     const { state, foe } = duel();
     const leader = /** @type {import("./units.js").Unit} */ (living(state, 0).find((u) => u.leader));
     for (const ally of living(state, 0)) if (ally !== leader) ally.pos = { c: 0, r: ally.pos.r };
     leader.pos = { c: 3, r: 3 };
+    leader.aspect = aspect;
     foe.hp = foe.maxHp = 99;
-    const plain = attackDice(attackUnit(state, leader.uid, foe.uid));
-    expect(canSmite(state).ok).toBe(false);
     state.faith = [3, 0];
-    const ready = smite(state);
+    return { state, leader, foe };
+  };
+
+  it("권능은 지휘관의 속성마다 다르고 신앙 3이 듭니다", () => {
+    const { state, leader } = withPower("sky");
+    expect(powerOf(leader).name).toBe("천벌");
+    expect(new Set(Object.values(POWERS).map((power) => power.name)).size).toBe(6);
+    // 속성이 없는 지휘관은 돌파를 씁니다.
+    expect(powerOf({ ...leader, aspect: null }).name).toBe("돌파");
+    state.faith = [2, 0];
+    expect(canPower(state)).toEqual({ ok: false, reason: "신앙이 3 있어야 합니다." });
+    expect(usePower(state)).toBe(state);
+  });
+
+  it("돌파(戰): 지휘관의 다음 공격에 주사위 둘을 더하고, 한 번 치면 사라집니다", () => {
+    const { state, leader, foe } = withPower("war");
+    const plain = attackDice(attackUnit(state, leader.uid, foe.uid));
+    const ready = usePower(state);
     expect(faithOf(ready, 0)).toBe(0);
-    expect(canSmite({ ...ready, faith: [6, 0] }).reason).toBe("이미 신의 일격을 준비했습니다.");
+    expect(canPower({ ...ready, faith: [6, 0] }).reason).toBe("이미 돌파를 준비했습니다.");
     const struck = attackUnit(ready, leader.uid, foe.uid);
     expect(attackDice(struck)).toBe(plain + 2);
     expect(unitOf(struck, leader.uid)?.blessed).toBe(false);
   });
 
-  it("신앙이 없는 예전 저장도 그대로 이어 둡니다", () => {
+  it("방패의 벽(守): 지휘관과 옆 칸의 아군이 방어 주사위를 하나 더 굴립니다", () => {
+    const { state, leader, foe } = withPower("guard");
+    const defenseDice = (/** @type {import("./skirmish.js").SkirmishState} */ s) =>
+      (/방어 \[([\d ]*)\]/.exec(s.log.at(-1)?.text ?? "")?.[1] ?? "").split(" ").filter(Boolean).length;
+    leader.hp = leader.maxHp = 99;
+    const strike = (/** @type {import("./skirmish.js").SkirmishState} */ s) => {
+      // 상대 차례로 넘겨 상대가 지휘관을 칩니다.
+      const theirs = { ...structuredClone(s), active: /** @type {1} */ (1), commands: 3, acting: null };
+      return attackUnit(theirs, foe.uid, leader.uid);
+    };
+    const warded = usePower(state);
+    expect(unitOf(warded, leader.uid)?.warded).toBe(true);
+    expect(defenseDice(strike(warded))).toBe(defenseDice(strike(state)) + 1);
+  });
+
+  it("묘책(智)은 명령 둘을, 소생(生)은 가까운 아군의 체력 둘을 줍니다", () => {
+    const wise = withPower("wisdom");
+    expect(usePower(wise.state).commands).toBe(wise.state.commands + 2);
+
+    const life = withPower("life");
+    const ally = /** @type {import("./units.js").Unit} */ (living(life.state, 0).find((u) => !u.leader));
+    ally.pos = { c: 2, r: 3 };
+    ally.hp = ally.maxHp - 3;
+    expect(unitOf(usePower(life.state), ally.uid)?.hp).toBe(ally.maxHp - 1);
+  });
+
+  it("저주(死)와 천벌(天)은 3칸 안의 적 하나를 골라 씁니다", () => {
+    const doom = withPower("doom");
+    expect(powerTargets(doom.state).map((u) => u.uid)).toContain(doom.foe.uid);
+    // 대상을 주지 않거나 닿지 않는 적이면 쓰이지 않습니다.
+    expect(usePower(doom.state)).toBe(doom.state);
+    const cursed = usePower(doom.state, doom.foe.uid);
+    expect(unitOf(cursed, doom.foe.uid)?.statuses).toMatchObject({ erosion: 2, vulnerable: 2 });
+
+    const sky = withPower("sky");
+    const struck = usePower(sky.state, sky.foe.uid);
+    expect(unitOf(struck, sky.foe.uid)?.hp).toBe(97);
+    // 지휘관을 천벌로 쓰러뜨리면 그 자리에서 판이 끝납니다.
+    const enemyLeader = /** @type {import("./units.js").Unit} */ (living(sky.state, 1).find((u) => u.leader));
+    enemyLeader.pos = { c: 4, r: 4 };
+    enemyLeader.hp = 2;
+    expect(usePower(sky.state, enemyLeader.uid)).toMatchObject({ phase: "over", winner: 0 });
+    // 멀리 있으면 대상이 아닙니다.
+    sky.foe.pos = { c: 9, r: 8 };
+    enemyLeader.pos = { c: 10, r: 8 };
+    expect(canPower(sky.state)).toEqual({ ok: false, reason: "3칸 안에 적이 없습니다." });
+  });
+
+  it("신앙·번갈아 움직이기 값이 없는 예전 저장도 그대로 이어 둡니다", () => {
     const { state } = duel();
     const old = JSON.parse(JSON.stringify(state));
     delete old.faith;
+    delete old.waiting;
+    delete old.acting;
     for (const unit of old.units) {
       delete unit.ran;
       delete unit.blessed;
+      delete unit.warded;
     }
     expect(isSkirmishUsable(old)).toBe(true);
     expect(faithOf(old, 0)).toBe(0);
-    expect(endSkirmishTurn(old).phase).toBe("handoff");
+    // 예전 저장에는 번갈아 움직이기의 값이 없으므로, 차례를 넘기면 라운드가 넘어갑니다.
+    expect(endSkirmishTurn(old)).toMatchObject({ phase: "play", round: old.round + 1 });
   });
 });

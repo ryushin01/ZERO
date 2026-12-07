@@ -14,12 +14,12 @@ import { getFigure } from "#entities/figure/index.js";
  *   uid: string, side: 0 | 1, source: "figure" | "enemy", ref: string, name: string, kind: Kind | "boss" | "minion",
  *   leader: boolean, hp: number, maxHp: number, atk: number, def: number, move: number, range: number,
  *   aspect: string | null, flying: boolean, mend: boolean, pierce: number, gear: Gear,
- *   pos: import("./hex.js").Cell, moved: boolean, acted: boolean, ran?: number, blessed?: boolean, statuses: Statuses,
+ *   pos: import("./hex.js").Cell, moved: boolean, acted: boolean, ran?: number, blessed?: boolean, warded?: boolean, statuses: Statuses,
  * }} Unit
  * - source/ref: 어디서 온 유닛인지(인물이면 slug, 괴물이면 괴물 id) / leader: 지휘관(쓰러지면 패배)
  * - atk·def: 굴리는 주사위 수 / move: 한 번에 가는 걸음 / range: 공격이 닿는 거리(1이면 이웃만)
  * - flying: 물을 평지처럼 지남 / mend: 차례가 끝날 때 체력 1 회복 / pierce: 상대의 방어 주사위를 그만큼 줄임
- * - moved·acted: 이번 차례에 움직였는지·행동했는지 / ran: 이번 차례에 걸은 칸 수(돌격 판정) / blessed: 신의 일격을 받아 다음 공격이 강해짐
+ * - moved·acted: 이번 차례에 움직였는지·행동했는지 / ran: 이번 차례에 걸은 칸 수(돌격 판정) / blessed: 권능 「돌파」로 다음 공격이 강해짐 / warded: 권능 「방패의 벽」으로 이번 라운드 방어 주사위 +1
  */
 
 /** 종류마다의 기본 능력치와 신위(군단 점수) [일반, 희귀, 전설] */
@@ -158,6 +158,7 @@ export function figureUnit(slug, { uid, side, leader = false, gear = {} }) {
     acted: false,
     ran: 0,
     blessed: false,
+    warded: false,
     statuses: { weak: 0, vulnerable: 0, erosion: 0 },
   };
 }
@@ -202,6 +203,7 @@ export function enemyUnit(id, { uid, side = 1 }) {
     acted: false,
     ran: 0,
     blessed: false,
+    warded: false,
     statuses: { weak: 0, vulnerable: 0, erosion: 0 },
   };
 }

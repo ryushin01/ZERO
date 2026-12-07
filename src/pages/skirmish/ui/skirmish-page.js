@@ -1,7 +1,8 @@
 // 피규어 게임(스커미시) 화면: 가림막(비밀번호) → 고르기(놀이 방식·판·군단) → 넘기기(2인 대전) → 판 → 결과
 // 규칙은 model/skirmish.js의 순수 함수가 맡고, 이 파일은 상태를 그리고 누른 것을 규칙 함수로 넘기기만 합니다.
 // 판의 상태는 이 화면의 임시 상태(ui.skirmish)에 두고 브라우저에도 저장해, 새로 고쳐도 이어 둡니다(2인 듀얼과 같은 방식).
-import { getCard } from "#entities/card/index.js";
+import { ASPECTS, getCard } from "#entities/card/index.js";
+import { getFigure } from "#entities/figure/index.js";
 import { isUnlocked, unlock } from "../lib/gate.js";
 import {
   ARMY_PANTHEONS,
@@ -15,13 +16,14 @@ import {
   validateArmy,
 } from "../model/army.js";
 import { BOARDS, getBoard, hasBoard, sizeOf, terrainAt, TERRAINS } from "../model/boards.js";
+import { canPick, createDraft, draftArmies, draftPoints, isDraftOver, pickRecruit, stopDraft } from "../model/draft.js";
 import { cellName, keyOf } from "../model/hex.js";
 import { boardLook, hueOf } from "../model/look.js";
+import { activePower, canPower, POWERS, powerTargets, usePower } from "../model/powers.js";
 import {
   attackUnit,
   canCommand,
   canRally,
-  canSmite,
   createSkirmish,
   endSkirmishTurn,
   faithOf,
@@ -31,14 +33,13 @@ import {
   isSkirmishUsable,
   living,
   moveUnit,
+  POWER_COST,
   rally,
   RALLY_COST,
   reachable,
   revealSkirmish,
   SHRINES_TO_WIN,
   shrinesOf,
-  smite,
-  SMITE_COST,
   targetsOf,
   unitAt,
   unitOf,
@@ -354,7 +355,127 @@ function setupView(ctx) {
         },
         "판 시작",
       ),
+      // 2인 대전은 같은 후보를 놓고 번갈아 뽑아 군단을 짤 수도 있습니다.
+      mode === "versus"
+        ? h("button", { type: "button", class: "button", "data-action": "sk-draft" }, "드래프트로 군단 뽑기")
+        : null,
       h("a", { href: "#/", class: "button button--quiet" }, "처음 화면으로"),
+    ),
+  );
+}
+
+// ── 드래프트 ──────────────────────────────────────────────────────────────
+
+/** @typedef {import("../model/draft.js").Draft} Draft */
+
+/** 지금 드래프트(없으면 null) @param {Ctx} ctx @returns {Draft | null} */
+const draftOf = (ctx) => ctx.ui.draft ?? null;
+
+/** 후보 한 명의 소개: 종류·속성·신위, 지휘관이 됐을 때의 권능 @param {string} slug */
+function candidateText(slug) {
+  const card = getCard(slug);
+  const kind = getFigure(slug)?.kind ?? "other";
+  const aspect = /** @type {keyof typeof ASPECTS} */ (card.aspect);
+  return `${KIND_LABEL[kind] ?? "인물"} · ${ASPECTS[aspect]?.label ?? ""} · 신위 ${pointsOf(slug)} · 권능 ${(POWERS[aspect] ?? POWERS.war).name}`;
+}
+
+/** 번갈아 뽑는 화면: 남은 후보(버튼)와 두 사람이 뽑은 인물 @param {Draft} draft */
+function draftView(draft) {
+  const over = isDraftOver(draft);
+  return h(
+    "section",
+    { class: "skirmish" },
+    h(
+      "header",
+      { class: "page-head" },
+      h("p", { class: "display", lang: "en" }, "Draft"),
+      h("h1", null, over ? "드래프트 끝" : `플레이어 ${draft.turn === 0 ? "1이" : "2가"} 뽑을 차례`),
+      h(
+        "p",
+        null,
+        `같은 후보를 놓고 번갈아 한 명씩 뽑습니다. 먼저 뽑은 인물이 지휘관이 되고, 신위 ${ARMY_POINTS}점·유닛 ${ARMY_SIZE}명까지입니다. 남은 신위로 장비는 알아서 끼웁니다.`,
+      ),
+    ),
+    h(
+      "div",
+      { class: "sk-setup" },
+      /** @type {(0 | 1)[]} */ ([0, 1]).map((side) =>
+        h(
+          "section",
+          { class: "sk-seat", "aria-label": `플레이어 ${side + 1}이 뽑은 인물` },
+          h("h2", { class: "serif" }, `플레이어 ${side + 1}`),
+          h(
+            "p",
+            { class: "label" },
+            `유닛 ${draft.picks[side].length}/${ARMY_SIZE} · 신위 ${draftPoints(draft, side)}/${ARMY_POINTS}${draft.done[side] ? " · 다 뽑음" : ""}`,
+          ),
+          h(
+            "ol",
+            { class: "sk-army" },
+            draft.picks[side].map((slug, i) =>
+              h(
+                "li",
+                { "data-key": slug, class: "sk-army__row" },
+                h(
+                  "span",
+                  { class: "sk-army__name" },
+                  getCard(slug).name,
+                  h("span", { class: "label muted" }, ` ${i === 0 ? "지휘관 · " : ""}신위 ${pointsOf(slug)}`),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+    over
+      ? null
+      : h(
+          "ul",
+          { class: "sk-pool", "aria-label": "남은 후보" },
+          draft.pool.map((slug) =>
+            h(
+              "li",
+              { "data-key": slug },
+              h(
+                "button",
+                {
+                  type: "button",
+                  class: "sk-pool__pick",
+                  "data-action": "sk-pick",
+                  "data-slug": slug,
+                  "aria-disabled": canPick(draft, slug).ok ? null : "true",
+                },
+                h("span", { class: "serif" }, getCard(slug).name),
+                h("span", { class: "label" }, candidateText(slug)),
+              ),
+            ),
+          ),
+        ),
+    h(
+      "div",
+      { class: "actions" },
+      over
+        ? h(
+            "button",
+            { type: "button", class: "button button--solid", "data-action": "sk-draft-start" },
+            "이 군단으로 판 시작",
+          )
+        : h(
+            "button",
+            {
+              type: "button",
+              class: "button",
+              "data-action": "sk-draft-stop",
+              "aria-disabled": draft.picks[draft.turn].length ? null : "true",
+            },
+            "그만 뽑기",
+          ),
+      h(
+        "button",
+        { type: "button", class: "button button--quiet", "data-action": "sk-draft-quit" },
+        "드래프트 그만두기",
+      ),
     ),
   );
 }
@@ -470,7 +591,8 @@ function unitPanel(state, unit, options) {
     ),
     gear ? h("p", { class: "label muted" }, gear) : null,
     statuses ? h("p", { class: "label" }, statuses) : null,
-    unit.blessed ? h("p", { class: "label" }, "신의 일격 준비됨: 다음 공격 주사위 +2") : null,
+    unit.blessed ? h("p", { class: "label" }, "돌파 준비됨: 다음 공격 주사위 +2") : null,
+    unit.warded ? h("p", { class: "label" }, "방패의 벽: 방어 주사위 +1") : null,
     isEngaged(state, unit)
       ? h("p", { class: "label" }, `교전 중: 붙은 적만 칠 수 있습니다${unit.flying ? "" : " · 이동 −1"}`)
       : null,
@@ -559,6 +681,8 @@ function playView(ctx, state) {
   const board = getBoard(state.boardId);
   const selected = selectedOf(ctx, state);
   const options = optionsOf(state, selected);
+  const found = activePower(state);
+  const aim = aimOf(ctx, state);
   return h(
     "section",
     { class: "skirmish skirmish--play" },
@@ -574,7 +698,10 @@ function playView(ctx, state) {
       h(
         "p",
         { class: "label" },
-        `라운드 ${Math.min(state.round, state.maxRounds)}/${state.maxRounds} · 남은 명령 ${state.commands} · 신앙 ${faithOf(state, state.active)}`,
+        `라운드 ${Math.min(state.round, state.maxRounds)}/${state.maxRounds} · 남은 명령 ${state.commands}`,
+        // 2인 대전은 유닛 하나씩 번갈아 움직이므로 상대가 이번 라운드에 남긴 명령도 보입니다.
+        state.mode === "versus" ? `(상대 ${state.waiting ?? 0})` : "",
+        ` · 신앙 ${faithOf(state, state.active)}`,
         state.mode === "versus"
           ? ` · 신전 ${shrinesOf(state, 0)} : ${shrinesOf(state, 1)} (${SHRINES_TO_WIN}곳이면 승리)`
           : " · 우두머리를 쓰러뜨리면 승리",
@@ -593,25 +720,53 @@ function playView(ctx, state) {
           },
           `독려: 명령 +1 (신앙 ${RALLY_COST})`,
         ),
+        found
+          ? h(
+              "button",
+              {
+                type: "button",
+                class: "button",
+                "data-action": "sk-power",
+                "aria-disabled": canPower(state).ok ? null : "true",
+                // 대상을 고르는 권능은 눌러 두고(aria-pressed) 대상을 고릅니다.
+                "aria-pressed": found.power.aim ? (aim.length ? "true" : "false") : null,
+              },
+              `권능 「${found.power.name}」: ${found.power.text} (신앙 ${POWER_COST})`,
+            )
+          : null,
         h(
           "button",
-          {
-            type: "button",
-            class: "button",
-            "data-action": "sk-smite",
-            "aria-disabled": canSmite(state).ok ? null : "true",
-          },
-          `신의 일격: 지휘관 공격 +2 (신앙 ${SMITE_COST})`,
+          { type: "button", class: "button button--solid", "data-action": "sk-end" },
+          state.mode === "versus" ? "차례 넘기기" : "차례 끝내기",
         ),
-        h("button", { type: "button", class: "button button--solid", "data-action": "sk-end" }, "차례 끝내기"),
       ),
     ),
+    // 권능의 대상 고르기: 판의 가위표(×) 칸을 눌러도 되고, 아래 버튼으로 골라도 됩니다.
+    aim.length
+      ? h(
+          "div",
+          { class: "sk-aim", role: "group", "aria-label": "권능의 대상" },
+          aim.map((foe) =>
+            h(
+              "button",
+              {
+                type: "button",
+                class: "button",
+                "data-key": foe.uid,
+                "data-action": "sk-power-at",
+                "data-uid": foe.uid,
+              },
+              `대상: ${foe.name}(체력 ${foe.hp}) · ${cellName(foe.pos)}`,
+            ),
+          ),
+        )
+      : null,
     // 3D 판(막대)이 놓이는 자리. <canvas>는 본문 밖에 있고 이 자리 위에 겹쳐 놓습니다. 3D를 못 쓰면 이 자리는 접힙니다.
     h("div", { class: "sk-stage", "aria-hidden": "true" }),
     h(
       "div",
       { class: "sk-table" },
-      boardView(ctx, state, marksOf(state, selected, options)),
+      boardView(ctx, state, marksOf(state, selected, options, aim)),
       h(
         "div",
         { class: "sk-side" },
@@ -644,10 +799,20 @@ function playView(ctx, state) {
   );
 }
 
-/** 칸의 표시: 고른 유닛의 자리, 갈 수 있는 칸, 칠 수 있는 적의 자리 @param {State} state @param {Unit | null} selected @param {ReturnType<typeof optionsOf>} options */
-function marksOf(state, selected, options) {
+/** 권능의 대상을 고르는 중이면 그 대상들(아니면 빈 목록) @param {Ctx} ctx @param {State} state */
+const aimOf = (ctx, state) => (ctx.ui.aiming && canPower(state).ok ? powerTargets(state) : []);
+
+/**
+ * 칸의 표시: 고른 유닛의 자리, 갈 수 있는 칸, 칠 수 있는 적의 자리. 권능의 대상을 고르는 중이면 그 대상만 표시합니다.
+ * @param {State} state @param {Unit | null} selected @param {ReturnType<typeof optionsOf>} options @param {Unit[]} aim
+ */
+function marksOf(state, selected, options, aim) {
   /** @type {Map<string, Mark>} */
   const marks = new Map();
+  if (aim.length) {
+    for (const foe of aim) marks.set(keyOf(foe.pos), "target");
+    return marks;
+  }
   for (const key of options.reach.keys()) marks.set(key, "reach");
   for (const foe of options.targets) marks.set(keyOf(foe.pos), "target");
   if (selected) marks.set(keyOf(selected.pos), "selected");
@@ -664,7 +829,7 @@ function handoffView(state) {
       { class: "page-head" },
       h("p", { class: "display", lang: "en" }, `Round ${state.round}`),
       h("h1", null, `${sideName(state, state.active)}의 차례`),
-      h("p", null, "기기를 넘겨 주세요. 준비되면 판을 펼칩니다."),
+      h("p", null, "유닛을 하나씩 번갈아 움직입니다. 준비되면 판을 펼칩니다."),
     ),
     h(
       "div",
@@ -722,7 +887,7 @@ function overView(state) {
 function view(ctx) {
   if (!unlocked()) return lockView(ctx);
   const state = stateOf(ctx);
-  if (!state) return setupView(ctx);
+  if (!state) return draftOf(ctx) ? draftView(/** @type {Draft} */ (draftOf(ctx))) : setupView(ctx);
   if (state.phase === "handoff") return handoffView(state);
   if (state.phase === "over") return overView(state);
   return playView(ctx, state);
@@ -739,7 +904,7 @@ function commit(ctx, prev, next) {
   // 고른 유닛이 쓰러졌거나 할 일을 다 했으면 고르기를 풉니다.
   const unit = ctx.ui.selected ? unitOf(next, ctx.ui.selected) : undefined;
   const keep = unit && unit.side === next.active && !(unit.moved && unit.acted) && next.phase === "play";
-  setSkirmish(ctx, next, keep ? {} : { selected: null });
+  setSkirmish(ctx, next, keep ? { aiming: false } : { selected: null, aiming: false });
   // 새로 생긴 기록 줄만 읽어 줍니다. 기록은 최근 40줄만 남으므로, 줄 수가 늘지 않았으면 마지막 몇 줄을 읽습니다.
   const added = next.log.length - prev.log.length;
   const fresh = next.log.slice(added > 0 ? -added : -4);
@@ -775,7 +940,7 @@ function select(ctx, state, unit) {
 export const skirmishPage = {
   title: (ctx) => {
     const state = unlocked() ? stateOf(ctx) : null;
-    if (!state) return "피규어 게임";
+    if (!state) return draftOf(ctx) ? "군단 드래프트" : "피규어 게임";
     if (state.phase === "over") return "피규어 게임 결과";
     return state.mode === "versus" ? `${sideName(state, state.active)}의 차례` : getBoard(state.boardId).name;
   },
@@ -789,6 +954,9 @@ export const skirmishPage = {
   screen: (ctx) => {
     if (!unlocked()) return "skirmish:lock";
     const state = stateOf(ctx);
+    const draft = draftOf(ctx);
+    // 드래프트는 뽑을 사람이 바뀔 때마다 새 화면으로 봅니다.
+    if (!state && draft) return `skirmish:draft:${draft.turn}:${isDraftOver(draft)}`;
     // 2인 대전은 차례가 넘어갈 때마다 새 화면으로 봅니다(제목으로 초점이 옮겨 감).
     return state
       ? `skirmish:${state.phase}:${state.mode === "versus" ? `${state.round}-${state.active}` : ""}`
@@ -807,7 +975,7 @@ export const skirmishPage = {
     showBoard({
       motion: ctx.settings.motion,
       slot: main.querySelector(".sk-stage"),
-      look: boardLook(state, marksOf(state, selected, optionsOf(state, selected))),
+      look: boardLook(state, marksOf(state, selected, optionsOf(state, selected), aimOf(ctx, state))),
       // 3D 판의 칸을 누르면 같은 칸의 버튼을 누른 것으로 칩니다(동작을 한 곳에서만 처리).
       onPick: (key) => /** @type {HTMLElement | null} */ (document.querySelector(`[data-cell="${key}"]`))?.click(),
     });
@@ -816,8 +984,8 @@ export const skirmishPage = {
   keydown(ctx, event) {
     const state = unlocked() ? stateOf(ctx) : null;
     if (state?.phase !== "play") return;
-    if (event.key === "Escape" && ctx.ui.selected) {
-      ctx.setUi({ selected: null });
+    if (event.key === "Escape" && (ctx.ui.selected || ctx.ui.aiming)) {
+      ctx.setUi({ selected: null, aiming: false });
       ctx.announce("고르기를 풀었습니다.");
       return;
     }
@@ -892,6 +1060,43 @@ export const skirmishPage = {
         cursor: undefined,
       });
     },
+    "sk-draft"(ctx) {
+      ctx.setUi({ draft: createDraft(randomSeed()) });
+    },
+    "sk-pick"(ctx, el) {
+      const draft = /** @type {Draft} */ (draftOf(ctx));
+      const slug = /** @type {string} */ (el.dataset.slug);
+      const check = canPick(draft, slug);
+      if (!check.ok) {
+        ctx.announce(check.reason);
+        return;
+      }
+      ctx.setUi({ draft: pickRecruit(draft, slug) });
+      ctx.announce(`플레이어 ${draft.turn + 1}: ${getCard(slug).name} 뽑음`);
+    },
+    "sk-draft-stop"(ctx) {
+      const draft = /** @type {Draft} */ (draftOf(ctx));
+      if (!draft.picks[draft.turn].length) {
+        ctx.announce("한 명은 뽑아야 합니다.");
+        return;
+      }
+      ctx.setUi({ draft: stopDraft(draft) });
+    },
+    "sk-draft-quit"(ctx) {
+      ctx.setUi({ draft: null });
+    },
+    "sk-draft-start"(ctx) {
+      const draft = /** @type {Draft} */ (draftOf(ctx));
+      const armies = draftArmies(draft);
+      // 뽑은 군단을 이 화면의 군단으로 남겨, 「같은 군단으로 다시」에서도 그대로 씁니다.
+      setSkirmish(ctx, createSkirmish({ seed: randomSeed(), mode: "versus", boardId: boardIdOf(ctx), armies }), {
+        draft: null,
+        mode: "versus",
+        armies,
+        selected: null,
+        cursor: undefined,
+      });
+    },
     "sk-reveal"(ctx) {
       setSkirmish(ctx, revealSkirmish(/** @type {State} */ (stateOf(ctx))), { selected: null, cursor: undefined });
     },
@@ -914,6 +1119,13 @@ export const skirmishPage = {
       const options = optionsOf(state, selected);
       const occupant = unitAt(state, cell);
       if (ctx.ui.cursor !== key) ctx.setUi({ cursor: key });
+      // 권능의 대상을 고르는 중이면 그 칸의 적에게 권능을 씁니다.
+      const aim = aimOf(ctx, state);
+      if (aim.length) {
+        if (occupant && aim.some((foe) => foe.uid === occupant.uid)) commit(ctx, state, usePower(state, occupant.uid));
+        else ctx.announce("권능이 닿는 적을 고르세요. Esc로 거둡니다.");
+        return;
+      }
       // ① 고른 유닛이 칠 수 있는 적이면 공격 ② 내 유닛이면 고르기 ③ 갈 수 있는 빈칸이면 이동 ④ 아니면 칸을 읽어 줌
       if (selected && occupant && options.targets.some((foe) => foe.uid === occupant.uid))
         commit(ctx, state, attackUnit(state, selected.uid, occupant.uid));
@@ -937,11 +1149,22 @@ export const skirmishPage = {
       if (check.ok) commit(ctx, state, rally(state));
       else ctx.announce(check.reason);
     },
-    "sk-smite"(ctx) {
+    "sk-power"(ctx) {
       const state = /** @type {State} */ (stateOf(ctx));
-      const check = canSmite(state);
-      if (check.ok) commit(ctx, state, smite(state));
-      else ctx.announce(check.reason);
+      const check = canPower(state);
+      if (!check.ok) {
+        ctx.announce(check.reason);
+        return;
+      }
+      // 대상을 고르는 권능은 고르기 상태를 켜고 끄기만 합니다. 아니면 바로 씁니다.
+      if (activePower(state)?.power.aim) {
+        ctx.setUi({ aiming: !ctx.ui.aiming });
+        ctx.announce(ctx.ui.aiming ? "권능을 거뒀습니다." : "권능의 대상을 고르세요.");
+      } else commit(ctx, state, usePower(state));
+    },
+    "sk-power-at"(ctx, el) {
+      const state = /** @type {State} */ (stateOf(ctx));
+      commit(ctx, state, usePower(state, /** @type {string} */ (el.dataset.uid)));
     },
     "sk-end"(ctx) {
       const state = /** @type {State} */ (stateOf(ctx));

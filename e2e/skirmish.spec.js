@@ -88,19 +88,20 @@ test("원정: 군단을 고쳐 판을 시작하고, 키보드로 유닛을 움�
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { pressed: true })).toHaveCount(0);
 
-  // 신앙이 모자라면 독려·신의 일격은 못 쓰는 버튼(aria-disabled)이고, 모이면 쓸 수 있습니다.
-  const smite = page.getByRole("button", { name: /^신의 일격/ });
+  // 신앙이 모자라면 독려·권능은 못 쓰는 버튼(aria-disabled)이고, 모이면 쓸 수 있습니다.
   await expect(page.getByRole("button", { name: /^독려/ })).toHaveAttribute("aria-disabled", "true");
-  await expect(smite).toHaveAttribute("aria-disabled", "true");
+  await expect(page.getByRole("button", { name: /^권능/ })).toHaveAttribute("aria-disabled", "true");
+  // 지휘관의 속성을 지혜(智)로 바꾸고 신앙 3을 주면 권능 「묘책」으로 명령 둘을 더 받습니다.
   await page.evaluate(() => {
     const state = JSON.parse(localStorage.getItem("zero:skirmish") ?? "null");
-    localStorage.setItem("zero:skirmish", JSON.stringify({ ...state, faith: [3, 0] }));
+    const units = state.units.map((unit) => (unit.side === 0 && unit.leader ? { ...unit, aspect: "wisdom" } : unit));
+    localStorage.setItem("zero:skirmish", JSON.stringify({ ...state, units, faith: [3, 0] }));
   });
   await page.reload();
-  await expect(smite).not.toHaveAttribute("aria-disabled", "true");
-  await smite.click();
-  await expect(page.locator(".sk-log li").first()).toHaveText(/신의 일격을 준비함/);
-  await expect.poll(async () => (await saved(page)).faith).toEqual([0, 0]);
+  const left = (await saved(page)).commands;
+  await page.getByRole("button", { name: /^권능 「묘책」/ }).click();
+  await expect(page.locator(".sk-log li").first()).toHaveText(/권능 「묘책」: 명령 \+2/);
+  await expect.poll(async () => await saved(page)).toMatchObject({ faith: [0, 0], commands: left + 2 });
   await expectAccessible(page);
 
   // 차례를 끝내면 괴물이 움직이고 다음 라운드가 됩니다.
@@ -123,22 +124,100 @@ test("원정: 군단을 고쳐 판을 시작하고, 키보드로 유닛을 움�
   await expect(page.getByRole("button", { name: "판 시작" })).toBeVisible();
 });
 
-test("2인 대전: 차례마다 넘기기 화면을 거친다", async ({ page }) => {
+test("2인 대전: 유닛 하나씩 번갈아 움직이고, 대상을 고르는 권능을 쓴다", async ({ page }) => {
   await enter(page);
   await page.getByLabel("놀이 방식").selectOption("versus");
   await expect(page.getByRole("group", { name: "플레이어 2의 군단" })).toBeVisible();
   await expectAccessible(page);
   await page.getByRole("button", { name: "판 시작" }).click();
 
+  // 시작할 때 한 번만 알림 화면을 거칩니다.
   await expect(page.getByRole("heading", { level: 1, name: "플레이어 1의 차례" })).toBeVisible();
   await expect(page.getByRole("group", { name: /판$/ })).toHaveCount(0);
   await expectAccessible(page);
   await page.getByRole("button", { name: "판 펼치기" }).click();
-  await expect(page.getByRole("group", { name: /판$/ })).toBeVisible();
-  await page.getByRole("button", { name: "차례 끝내기" }).click();
+  const board = page.getByRole("group", { name: /판$/ });
+  await expect(board).toBeVisible();
 
+  // 유닛 하나를 움직이면 다른 유닛은 고를 수 없고(이유를 읽어 줌), 넘기면 바로 상대 차례가 됩니다.
+  const mine = page.getByRole("button", { name: /체력 \d+\/\d+ · [A-M]\d/ });
+  await mine.first().click();
+  await board
+    .getByRole("button", { name: /이동 가능$/ })
+    .first()
+    .click();
+  await mine.nth(1).click();
+  await expect(page.getByRole("status").filter({ hasText: "한 번에 한 유닛만 움직입니다" })).toHaveCount(1);
+  await page.getByRole("button", { name: "차례 넘기기" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "플레이어 2의 차례" })).toBeVisible();
-  await expect(page.getByRole("group", { name: /판$/ })).toHaveCount(0);
+  await expect(board).toBeVisible();
+  expect(await saved(page)).toMatchObject({ phase: "play", active: 1, round: 1 });
+
+  // 대상을 고르는 권능(천벌): 플레이어 2의 지휘관을 하늘(天)로 바꾸고, 3칸 안에 적을 세운 뒤 씁니다.
+  await page.evaluate(() => {
+    const state = JSON.parse(localStorage.getItem("zero:skirmish") ?? "null");
+    const leader = state.units.find((unit) => unit.side === 1 && unit.leader);
+    const foe = state.units.find((unit) => unit.side === 0 && !unit.leader);
+    const units = state.units.map((unit) =>
+      unit === leader
+        ? { ...unit, aspect: "sky" }
+        : unit === foe
+          ? { ...unit, hp: 9, maxHp: 9, pos: { c: leader.pos.c - 2, r: leader.pos.r } }
+          : unit,
+    );
+    localStorage.setItem("zero:skirmish", JSON.stringify({ ...state, units, faith: [0, 3] }));
+  });
+  await page.reload();
+  const power = page.getByRole("button", { name: /^권능 「천벌」/ });
+  await power.click();
+  await expect(power).toHaveAttribute("aria-pressed", "true");
+  const targets = page.getByRole("group", { name: "권능의 대상" });
+  await expect(targets.getByRole("button")).not.toHaveCount(0);
+  await expectAccessible(page);
+  // Esc로 거두고, 다시 눌러 대상을 고릅니다.
+  await page.keyboard.press("Escape");
+  await expect(targets).toHaveCount(0);
+  await power.click();
+  await targets.getByRole("button").first().click();
+  await expect(page.locator(".sk-log li").first()).toHaveText(/권능 「천벌」: .*피해 2/);
+  expect((await saved(page)).faith).toEqual([0, 0]);
+});
+
+test("군단 드래프트: 번갈아 뽑아 군단을 짜고 그 군단으로 판을 시작한다 @mobile", async ({ page }) => {
+  await enter(page);
+  await page.getByLabel("놀이 방식").selectOption("versus");
+  await page.getByRole("button", { name: "드래프트로 군단 뽑기" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "플레이어 1이 뽑을 차례" })).toBeVisible();
+  await expectAccessible(page);
+
+  const pool = page.getByRole("list", { name: "남은 후보" });
+  await expect(pool.getByRole("button")).toHaveCount(16);
+  // 한 명도 뽑지 않고는 그만둘 수 없습니다.
+  await expect(page.getByRole("button", { name: "그만 뽑기" })).toHaveAttribute("aria-disabled", "true");
+  // 1 → 2 → 2 → 1 순서로 뽑습니다.
+  await pool.locator("button:not([aria-disabled='true'])").first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "플레이어 2가 뽑을 차례" })).toBeVisible();
+  await pool.locator("button:not([aria-disabled='true'])").first().click();
+  await pool.locator("button:not([aria-disabled='true'])").first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "플레이어 1이 뽑을 차례" })).toBeVisible();
+  await expect(pool.getByRole("button")).toHaveCount(13);
+  // 먼저 뽑은 인물이 지휘관입니다.
+  await expect(
+    page.getByRole("region", { name: "플레이어 1이 뽑은 인물" }).getByRole("listitem").first(),
+  ).toContainText("지휘관");
+
+  // 두 사람 모두 그만 뽑으면 끝나고, 그 군단으로 판을 시작합니다.
+  await pool.locator("button:not([aria-disabled='true'])").first().click();
+  await page.getByRole("button", { name: "그만 뽑기" }).click();
+  await page.getByRole("button", { name: "그만 뽑기" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "드래프트 끝" })).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole("button", { name: "이 군단으로 판 시작" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "플레이어 1의 차례" })).toBeVisible();
+  const state = await saved(page);
+  expect(state.mode).toBe("versus");
+  expect(state.units.filter((unit) => unit.side === 0)).toHaveLength(2);
+  expect(state.units.filter((unit) => unit.side === 1)).toHaveLength(2);
 });
 
 test("인터넷 없이 원정 한 판을 끝까지 둔다", async ({ page, context }) => {
