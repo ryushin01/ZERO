@@ -1,7 +1,7 @@
 import { DUEL_HP, getClass, hasClass } from "./classes.js";
 import { ARMAMENTS, getArmament, hasArmament, isOncePerBattle } from "#entities/armament/index.js";
 import { FIGURE_CARDS, getCard, hasCard } from "#entities/card/index.js";
-import { describePerk, factionStatus, perksOf } from "#entities/faction/index.js";
+import { describePerk, factionStatus, perksOf, TIERS } from "#entities/faction/index.js";
 // 효과 수치 계산(힘·약화·주인 보너스)은 한 판의 전투와 같은 식을 씁니다.
 import { armEffects, scaleEffects } from "#features/run/index.js";
 import { MAX_HAND } from "#shared/config/index.js";
@@ -15,7 +15,8 @@ import { createRng, rollWith, withJosa } from "#shared/lib/index.js";
  * 한 판의 규칙과 같은 것(docs/card-rules.md의 「2인 듀얼」):
  * - 무구: 덱에 주인이 있는 무구를 먼저 골라 두 점을 듭니다. 에너지를 내고 휘두르며, 쓰고 나면 대기시간 동안 쉽니다.
  *   주인 카드를 낸 뒤에는 더 강해지거나(power) 대기시간 없이 돌아옵니다(return).
- * - 세력: 덱에 같은 신화 계열이 3장·5장 모이면 그 계열의 세력 효과가 켜집니다.
+ * - 세력: 덱에 같은 신화 계열이 3장·5장 모이면 그 계열의 세력 효과가 켜집니다. 덱을 짤 때 한 계열에서 세 장을 먼저 뽑아
+ *   두 사람 모두 세력 하나는 켜진 채 시작합니다.
  * - 효과 수치(힘·약화·주인 보너스)는 features/run의 scale.js 한 곳에서 계산합니다.
  *
  * @typedef {{ uid: string, id: string, up: boolean }} DuelCard
@@ -44,6 +45,8 @@ const DUEL_HAND = 5;
 const DUEL_ENERGY = 3;
 /** 덱: 클래스 속성의 신·영웅 카드 10장 + 필봉 2장 + 서가 2장 */
 const FIGURE_COUNT = 10;
+/** 덱에 먼저 넣는 본거지 계열의 카드 수. 세력 1단계가 켜지는 장수(entities/faction의 TIERS[0])와 같습니다. */
+const FACTION_CORE = TIERS[0];
 /** 한 사람이 드는 무구 수(한 판은 3점까지지만 듀얼은 체력이 적고 짧아 2점) */
 export const DUEL_ARMS = 2;
 
@@ -70,8 +73,23 @@ export function buildDeck(classId, seed, prefix) {
     (c) => cls.aspects.includes(c.aspect) || (c.secondary && cls.aspects[0] === c.secondary),
   );
   const legends = rng.shuffle(pool.filter((c) => c.rarity === "legend")).slice(0, 2);
-  const others = rng.shuffle(pool.filter((c) => c.rarity !== "legend")).slice(0, FIGURE_COUNT - legends.length);
-  const ids = [...legends, ...others].map((c) => c.id);
+  const plain = pool.filter((c) => c.rarity !== "legend");
+  // 세력이 켜지도록 "본거지 계열" 하나에서 세 장을 먼저 뽑습니다(세력은 같은 계열 3장부터).
+  // 무작위로만 뽑으면 세력이 켜지는 덱이 셋 가운데 하나뿐이라, 두 사람 가운데 한쪽만 세력을 갖는 일이 잦았습니다.
+  // 본거지는 후보에 세 장 이상 있는 계열 가운데 시드로 고릅니다(늘 가장 큰 계열만 나오지 않게).
+  /** @type {Map<string, typeof plain>} */
+  const byPantheon = new Map();
+  for (const c of plain) {
+    if (!c.pantheonSlug) continue;
+    byPantheon.set(c.pantheonSlug, [...(byPantheon.get(c.pantheonSlug) ?? []), c]);
+  }
+  const homes = [...byPantheon.values()].filter((list) => list.length >= FACTION_CORE);
+  const core = homes.length ? rng.shuffle(rng.shuffle(homes)[0]).slice(0, FACTION_CORE) : [];
+  // 나머지 자리는 본거지에서 뽑은 것을 뺀 후보에서 무작위로 채웁니다.
+  const others = rng
+    .shuffle(plain.filter((c) => !core.includes(c)))
+    .slice(0, FIGURE_COUNT - legends.length - core.length);
+  const ids = [...legends, ...core, ...others].map((c) => c.id);
   // 기본 카드 넷을 더하고, 장마다 고유 번호를 붙여 섞습니다.
   const all = [...ids, "quill", "quill", "shelf", "shelf"];
   return all.map((id, i) => ({ uid: `${prefix}-${i}`, id, up: false }));
