@@ -115,6 +115,43 @@
   opacity: 0.7;
 }
 
+/* 다른 놀이 방식 줄(오늘의 신화·2인 듀얼·피규어 게임). 항목 사이에 가운뎃점을 찍습니다. */
+.title__modes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: -12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.title__modes li + li::before {
+  content: "·";
+  padding: 0 14px;
+  color: var(--muted);
+}
+
+.title__modes li {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* 누르기 쉬운 높이(44px)를 주고, 밑줄로 링크임을 보입니다. */
+.title__modes a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--fg);
+  font-size: var(--fs-s);
+  letter-spacing: var(--tracking-label);
+  text-underline-offset: 0.3em;
+
+  /* 뒤에 그림이 걸쳐도 읽히도록 글자 둘레를 먹색으로 감쌉니다. */
+  text-shadow:
+    0 0 6px var(--ink),
+    0 0 2px var(--ink);
+}
+
 /* 바닥 글(출처 링크, 움직임 설정) */
 .title__foot {
   position: relative;
