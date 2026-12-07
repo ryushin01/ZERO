@@ -1,5 +1,5 @@
 import { getPantheon } from "#entities/figure/@x/card.js";
-import { h } from "#shared/lib/index.js";
+import { ELEMENTS, h } from "#shared/lib/index.js";
 
 import { cardArt } from "../lib/illustration.js";
 import { ASPECTS } from "../model/aspects.js";
@@ -86,7 +86,8 @@ export function cardFace(card, { tag = "div", lines, chain = null, attrs = {}, s
         "span",
         { class: "card__foot label" },
         h("span", { "aria-hidden": "true", class: "card__mark" }, aspect.mark),
-        ` ${aspect.label} · ${RARITY_LABEL[card.rarity]}`,
+        // 계열 · 속성(있을 때) · 희귀도
+        ` ${aspect.label}${card.element ? ` · ${ELEMENTS[card.element].label}` : ""} · ${RARITY_LABEL[card.rarity]}`,
       ),
     ),
     // 비용. 숫자만 있으면 낭독기가 뜻 없이 "1"이라고 읽으므로 앞에 숨긴 글 "비용 "을 둡니다.

@@ -85,7 +85,7 @@ export const armamentEditorPage = {
             { class: "editor__facts" },
             h("dt", null, "아이디"),
             h("dd", null, h("code", null, arm.id)),
-            h("dt", null, "주인·계열"),
+            h("dt", null, "주인·신화"),
             h("dd", null, `${arm.owner} · ${pantheonName(arm.pantheon)}`),
             h("dt", null, "주인과 함께"),
             h("dd", null, bonusText(arm)),

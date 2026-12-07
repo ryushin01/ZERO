@@ -44,7 +44,7 @@ test("원정: 군단을 고쳐 판을 시작하고, 키보드로 유닛을 움�
 
   // 군단 짜기: 유닛을 하나 빼면 "직접 짠 군단"이 되고, 추천으로 되돌릴 수 있습니다.
   const seat = page.getByRole("group", { name: "내 군단" });
-  await page.getByLabel("계열").selectOption({ label: "그리스 신화" });
+  await page.getByLabel("신화").selectOption({ label: "그리스 신화" });
   const before = await seat.getByRole("listitem").count();
   await seat
     .getByRole("button", { name: /: 빼기$/ })
@@ -91,7 +91,7 @@ test("원정: 군단을 고쳐 판을 시작하고, 키보드로 유닛을 움�
   // 신앙이 모자라면 독려·권능은 못 쓰는 버튼(aria-disabled)이고, 모이면 쓸 수 있습니다.
   await expect(page.getByRole("button", { name: /^독려/ })).toHaveAttribute("aria-disabled", "true");
   await expect(page.getByRole("button", { name: /^권능/ })).toHaveAttribute("aria-disabled", "true");
-  // 지휘관의 속성을 지혜(智)로 바꾸고 신앙 3을 주면 권능 「묘책」으로 명령 둘을 더 받습니다.
+  // 지휘관의 계열을 지혜(智)로 바꾸고 신앙 3을 주면 권능 「묘책」으로 명령 둘을 더 받습니다.
   await page.evaluate(() => {
     const state = JSON.parse(localStorage.getItem("zero:skirmish") ?? "null");
     const units = state.units.map((unit) => (unit.side === 0 && unit.leader ? { ...unit, aspect: "wisdom" } : unit));

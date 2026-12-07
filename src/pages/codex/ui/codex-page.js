@@ -16,7 +16,7 @@ import {
 } from "#entities/figure/index.js";
 import { relicCard, RELICS } from "#entities/relic/index.js";
 import { CREDITS_URL } from "#shared/config/index.js";
-import { h } from "#shared/lib/index.js";
+import { ELEMENTS, h } from "#shared/lib/index.js";
 
 import { filterCards } from "../model/filter.js";
 
@@ -62,11 +62,11 @@ const HAS_LEGENDS = FIGURE_CARDS.some((card) => card.source === "zero");
 // 카드 탭: 검색 칸과 거르기 단추, 서가 복원 진행도, 카드 목록
 /** @param {Ctx} ctx */
 function cardsTab(ctx) {
-  const { query = "", continent = "all", aspect = "all", seenOnly = false, source = "all" } = ctx.ui;
+  const { query = "", continent = "all", aspect = "all", element = "all", seenOnly = false, source = "all" } = ctx.ui;
   const { seen } = ctx.records;
-  const cards = filterCards(FIGURE_CARDS, { query, continent, aspect, seenOnly, seen, source });
+  const cards = filterCards(FIGURE_CARDS, { query, continent, aspect, element, seenOnly, seen, source });
   // 히든 카드도 같은 검색어와 거르기로 찾습니다. (서가 복원과 출처 거르기에는 들지 않음)
-  const hidden = seenOnly || source !== "all" ? [] : filterCards(HIDDEN_CARDS, { query, continent, aspect });
+  const hidden = seenOnly || source !== "all" ? [] : filterCards(HIDDEN_CARDS, { query, continent, aspect, element });
   // 서가 복원 진행도(만난 신 / 전체)
   const ratio = seen.length / FIGURE_CARDS.length;
   return [
@@ -114,9 +114,18 @@ function cardsTab(ctx) {
       ),
       h(
         "div",
-        { class: "codex__group", role: "group", "aria-label": "속성" },
-        toggle("aspect", "all", aspect === "all", "모든 속성"),
+        { class: "codex__group", role: "group", "aria-label": "계열" },
+        toggle("aspect", "all", aspect === "all", "모든 계열"),
         Object.entries(ASPECTS).map(([key, a]) => toggle("aspect", key, aspect === key, `${a.mark} ${a.label}`)),
+      ),
+      // 속성(상성). 무속성은 히든 카드 하나뿐이라 거르기에서는 뺍니다.
+      h(
+        "div",
+        { class: "codex__group", role: "group", "aria-label": "속성" },
+        toggle("element", "all", element === "all", "모든 속성"),
+        Object.entries(ELEMENTS)
+          .filter(([key]) => key !== "none")
+          .map(([key, e]) => toggle("element", key, element === key, `${e.mark} ${e.label}`)),
       ),
       // 전설 확장이 모두 Ark로 옮겨 가면 출처로 거를 일이 없으므로 감춥니다.
       HAS_LEGENDS
@@ -177,7 +186,7 @@ const drawnSeen = new WeakMap();
 function syncCardList(ctx, main) {
   const list = main.querySelector("[data-codex-cards]");
   if (!list) return;
-  const { query = "", continent = "all", aspect = "all", seenOnly = false, source = "all" } = ctx.ui;
+  const { query = "", continent = "all", aspect = "all", element = "all", seenOnly = false, source = "all" } = ctx.ui;
   const { seen } = ctx.records;
   // 복원 기록을 글자 하나로 이어 두고 지난번과 비교합니다(달라졌을 때만 카드를 다시 만듦).
   const seenKey = seen.join();
@@ -200,7 +209,7 @@ function syncCardList(ctx, main) {
   }
   // 지금 거르기에 맞는 카드 id 모음. 목록의 각 항목은 여기에 없으면 hidden으로 숨깁니다.
   const shown = new Set(
-    filterCards(FIGURE_CARDS, { query, continent, aspect, seenOnly, seen, source }).map((c) => c.id),
+    filterCards(FIGURE_CARDS, { query, continent, aspect, element, seenOnly, seen, source }).map((c) => c.id),
   );
   for (const item of /** @type {HTMLCollectionOf<HTMLElement>} */ (list.children)) {
     const hide = !shown.has(/** @type {string} */ (item.dataset.key));
@@ -377,7 +386,7 @@ function factionsTab() {
     h(
       "p",
       { class: "codex__intro muted" },
-      `같은 신화 계열의 신을 덱에 ${TIERS[0]}장 모으면 1단계, ${TIERS[1]}장 모으면 2단계 세력의 힘이 전투에 붙습니다. 신이 많은 계열은 고유한 세력을, 나머지는 신화권의 공통 세력을 갖습니다.`,
+      `같은 신화의 신을 덱에 ${TIERS[0]}장 모으면 1단계, ${TIERS[1]}장 모으면 2단계 세력의 힘이 전투에 붙습니다. 신이 많은 신화는 고유한 세력을, 나머지는 신화권의 공통 세력을 갖습니다.`,
     ),
     h(
       "div",
@@ -385,14 +394,14 @@ function factionsTab() {
       h(
         "table",
         { class: "codex__table" },
-        h("caption", { id: "faction-caption" }, `신화 계열 ${PANTHEONS.length}개의 세력`),
+        h("caption", { id: "faction-caption" }, `신화 ${PANTHEONS.length}곳의 세력`),
         h(
           "thead",
           null,
           h(
             "tr",
             null,
-            h("th", { scope: "col" }, "신화 계열"),
+            h("th", { scope: "col" }, "신화"),
             h("th", { scope: "col" }, "세력"),
             h("th", { scope: "col" }, `${TIERS[0]}장`),
             h("th", { scope: "col" }, `${TIERS[1]}장`),
@@ -499,7 +508,7 @@ function kinTab(ctx) {
     h(
       "p",
       { class: "codex__intro muted" },
-      `Ark에 기록된 신화 계열 ${genealogies().length}곳의 집안 내력입니다. 계열을 펼쳐 보고, 이름을 누르면 그 인물의 카드를 봅니다.`,
+      `Ark에 기록된 신화 ${genealogies().length}곳의 집안 내력입니다. 신화를 펼쳐 보고, 이름을 누르면 그 인물의 카드를 봅니다.`,
     ),
     h(
       "div",
@@ -628,6 +637,7 @@ export const codexPage = {
     tab: (ctx, el) => ctx.setUi({ tab: el.dataset.value }),
     continent: (ctx, el) => ctx.setUi({ continent: el.dataset.value }),
     aspect: (ctx, el) => ctx.setUi({ aspect: el.dataset.value }),
+    element: (ctx, el) => ctx.setUi({ element: el.dataset.value }),
     "seen-only": (ctx) => ctx.setUi({ seenOnly: !ctx.ui.seenOnly }),
     source: (ctx, el) => ctx.setUi({ source: el.dataset.value }),
     "open-card": (ctx, el) => ctx.openCard(/** @type {string} */ (el.dataset.id)),

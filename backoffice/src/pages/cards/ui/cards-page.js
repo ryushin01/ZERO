@@ -87,7 +87,7 @@ export const cardsPage = {
         }),
         selectField({
           id: "card-aspect",
-          label: "속성",
+          label: "계열",
           value: filter.aspect,
           input: "filter",
           attrs: { "data-filter": "aspect" },
@@ -100,7 +100,7 @@ export const cardsPage = {
         }),
         selectField({
           id: "card-pantheon",
-          label: "신화 계열",
+          label: "신화",
           value: filter.pantheon,
           input: "filter",
           attrs: { "data-filter": "pantheon" },
@@ -139,7 +139,7 @@ export const cardsPage = {
               null,
               h("th", { scope: "col" }, h("span", { class: "sr-only" }, "그림")),
               h("th", { scope: "col" }, "이름"),
-              h("th", { scope: "col" }, "계열"),
+              h("th", { scope: "col" }, "신화"),
               h("th", { scope: "col" }, "희귀도"),
               h("th", { scope: "col", class: "num" }, "비용"),
               h("th", { scope: "col" }, "효과"),

@@ -39,7 +39,7 @@ describe("카드 목록 화면", () => {
   // 레이블의 for가 가리키는 id의 입력칸이 실제로 있는지: placeholder만 있는 입력칸은 낭독기가 이름을 읽지 못합니다.
   it("거르기 칸마다 레이블이 있습니다", () => {
     const root = render();
-    for (const label of ["이름·아이디·영역으로 찾기", "희귀도", "속성", "신화 계열", "상태"]) {
+    for (const label of ["이름·아이디·영역으로 찾기", "희귀도", "계열", "신화", "상태"]) {
       const el = [...root.querySelectorAll("label")].find((l) => l.textContent === label);
       expect(el && root.querySelector(`#${el.getAttribute("for")}`)).toBeTruthy();
     }

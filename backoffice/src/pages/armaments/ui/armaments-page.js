@@ -84,7 +84,7 @@ export const armamentsPage = {
               null,
               h("th", { scope: "col" }, h("span", { class: "sr-only" }, "그림")),
               h("th", { scope: "col" }, "이름"),
-              h("th", { scope: "col" }, "주인·계열"),
+              h("th", { scope: "col" }, "주인·신화"),
               h("th", { scope: "col", class: "num" }, "에너지"),
               h("th", { scope: "col", class: "num" }, "쉬는 턴"),
               h("th", { scope: "col" }, "효과"),

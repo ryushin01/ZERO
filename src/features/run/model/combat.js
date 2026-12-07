@@ -5,7 +5,7 @@ import { bondEffects, bondOf, partnerOf } from "#entities/bond/index.js";
 import { describeEffect, getCard } from "#entities/card/index.js";
 import { getEnemy, isNemesis } from "#entities/enemy/index.js";
 import { MAX_HAND } from "#shared/config/index.js";
-import { createRng, rollWith, withJosa } from "#shared/lib/index.js";
+import { createRng, elementRate, rateNote, rollWith, withJosa } from "#shared/lib/index.js";
 
 import { oblivionEffects } from "./oblivion.js";
 import { armEffects as armByStatuses, scaleEffects as scaleByStatuses } from "./scale.js";
@@ -458,7 +458,7 @@ function hitEnemy(state, enemy, amount, pierce = false) {
 /**
  * 효과를 차례로 적용합니다. 카드와 무구가 함께 씁니다.
  * @param {CombatState} state @param {any[]} effects @param {EnemyState | null} target
- * @param {{ figureSlug: string | null, pantheonSlug: string | null, domains: string[] }} source 천적 판정에 쓰는 출처
+ * @param {{ figureSlug: string | null, pantheonSlug: string | null, domains: string[], element?: import("#shared/lib/rules/element.js").Element | null }} source 천적·상성 판정에 쓰는 출처
  * @param {string[]} parts 기록할 문장
  */
 function applyEffects(state, effects, target, source, parts) {
@@ -471,16 +471,20 @@ function applyEffects(state, effects, target, source, parts) {
         for (const enemy of targets) {
           const def = getEnemy(enemy.id);
           let value = effect.value;
-          // 대상마다 따로 곱하는 배율: 천적 ×1.5 → 취약 ×1.5 (각각 버림)
+          // 대상마다 따로 곱하는 배율: 천적 ×1.5 → 상성(속성) → 취약 ×1.5 (각각 버림)
           const nemesis = isNemesis(def, card);
           if (nemesis) value = Math.floor(value * NEMESIS);
+          // 상성: 카드의 속성과 적의 속성으로 정한 배율(0.5~3배). 줄어도 피해는 1 이상 남깁니다.
+          const rate = elementRate(card.element, def.element);
+          if (rate !== 1 && value > 0) value = Math.max(1, Math.floor(value * rate));
           if (enemy.statuses.vulnerable > 0) value = Math.floor(value * 1.5);
           let dealt = 0;
           // 여러 번 치는 공격은 한 번씩 따로 들어갑니다(방어를 여러 번 깎음). 이미 쓰러진 적은 더 치지 않습니다.
           for (let i = 0; i < (effect.times ?? 1); i += 1) {
             if (enemy.hp > 0) dealt += hitEnemy(state, enemy, value, Boolean(effect.pierce));
           }
-          parts.push(`${def.name}에게 피해 ${dealt}${nemesis ? " (천적)" : ""}`);
+          const notes = [nemesis ? "천적" : "", rateNote(rate)].filter(Boolean).join(", ");
+          parts.push(`${def.name}에게 피해 ${dealt}${notes ? ` (${notes})` : ""}`);
         }
         break;
       }
@@ -822,7 +826,8 @@ export function useArmament(prev, id, targetUid = null) {
   const parts = withOwner ? [`${withJosa(arm.owner, "과/와")} 함께`] : [];
 
   // 주인 신을 천적으로 둔 괴물에게는 무구도 천적으로 통합니다. (비슈누의 원반과 라후 등)
-  const source = { figureSlug: arm.owners[0], pantheonSlug: arm.pantheon, domains: [] };
+  // 무구는 속성이 없습니다(주인의 속성을 빌리지 않음).
+  const source = { figureSlug: arm.owners[0], pantheonSlug: arm.pantheon, domains: [], element: null };
   applyEffects(state, effects, target, source, parts);
 
   const slot = /** @type {{ id: string, cd: number }} */ (state.armaments.find((a) => a.id === id));

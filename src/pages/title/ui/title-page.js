@@ -89,7 +89,7 @@ function view(ctx) {
       h(
         "p",
         { class: "label" },
-        `신과 영웅 ${FIGURES.length} · 신화 계열 ${PANTHEONS.length} · 괴물 ${ENEMIES.length} · 유물 ${RELICS.length}`,
+        `신과 영웅 ${FIGURES.length} · 신화 ${PANTHEONS.length} · 괴물 ${ENEMIES.length} · 유물 ${RELICS.length}`,
         records.seen.length > 0 ? ` · 서가 복원 ${records.seen.length}/${FIGURES.length}` : "",
         records.runs > 0 ? ` · 지금까지 ${records.runs}판, 승리 ${records.wins}` : "",
       ),

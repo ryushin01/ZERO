@@ -32,7 +32,7 @@ describe("filterCards", () => {
   });
 
   // every로 "걸러진 카드가 모두 조건에 맞는지" 확인합니다. 속성은 주 속성이나 보조 속성 어느 쪽이든 맞으면 됩니다.
-  it("대륙과 속성으로 거릅니다", () => {
+  it("대륙과 계열로 거릅니다", () => {
     const cards = filterCards(FIGURE_CARDS, { continent: "oceania", aspect: "all" });
     expect(cards.length).toBeGreaterThan(0);
     expect(cards.every((c) => c.continent === "oceania")).toBe(true);

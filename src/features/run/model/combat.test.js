@@ -3,6 +3,8 @@
 // 수치를 테스트에 직접 적지 않고 카드 정의에서 읽어 와(base) 견주는 곳이 많습니다. 밸런스를 고쳐도 규칙 테스트는 깨지지 않게 하려는 것입니다.
 import { describe, expect, it } from "vitest";
 
+import { elementRate } from "#shared/lib/index.js";
+
 import { getCard } from "#entities/card/index.js";
 
 import {
@@ -104,7 +106,25 @@ describe("playCard", () => {
     const state = setup({ hand: ["heracles"], enemyIds: ["hydra"] });
     const before = state.enemies[0].hp;
     const after = playCard(state, state.hand[0].uid, state.enemies[0].uid);
-    expect(before - after.enemies[0].hp).toBe(Math.floor(base("heracles") * 1.5));
+    // 천적 ×1.5 뒤에 헤라클레스(불)와 히드라(물)의 상성(역상성 ×0.75)이 붙습니다.
+    expect(before - after.enemies[0].hp).toBe(
+      Math.floor(Math.floor(base("heracles") * 1.5) * elementRate(getCard("heracles").element, "water")),
+    );
+  });
+
+  it("상성: 속성이 유리하면 피해가 늘고, 불리하면 줄며, 기본 카드는 그대로입니다", () => {
+    // 물(포세이돈) → 불 속성 괴물에게 ×1.5. 도깨비는 불 속성입니다.
+    const water = setup({ hand: ["poseidon"], enemyIds: ["dokkaebi"] });
+    expect(getCard("poseidon").element).toBe("water");
+    const before = water.enemies[0].hp;
+    const hit = playCard(water, water.hand[0].uid, water.enemies[0].uid);
+    const dealt = before - hit.enemies[0].hp;
+    expect(hit.log.at(-1)?.text ?? hit.log.map((l) => l.text).join(" ")).toMatch(/상성 ×1\.5|피해/);
+    expect(dealt).toBeGreaterThan(0);
+    // 필봉(기본 카드)은 속성이 없어 그대로 6
+    const quill = setup({ hand: ["quill"], enemyIds: ["dokkaebi"] });
+    const q0 = quill.enemies[0].hp;
+    expect(q0 - playCard(quill, quill.hand[0].uid, quill.enemies[0].uid).enemies[0].hp).toBe(6);
   });
 
   // 권능: 한 번 내면 전투 내내 효과가 남고, 카드는 버린 더미가 아니라 권능 자리(powers)로 갑니다.

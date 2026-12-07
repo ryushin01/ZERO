@@ -66,7 +66,7 @@ function classSummary(id) {
   return h(
     "div",
     { class: "duel__class" },
-    h("p", { class: "label muted" }, `${CLASS_GROUPS[cls.group].label} 계열${cls.base ? " · 기본 클래스" : ""}`),
+    h("p", { class: "label muted" }, `${CLASS_GROUPS[cls.group].label} 유형${cls.base ? " · 기본 클래스" : ""}`),
     h(
       "p",
       { class: "duel__class-name serif" },
@@ -77,7 +77,7 @@ function classSummary(id) {
     h(
       "p",
       { class: "muted" },
-      `덱: ${cls.aspects.map((a) => `${ASPECTS[a].mark} ${ASPECTS[a].label}`).join(", ")} 속성의 신·영웅 10장과 기본 카드 4장`,
+      `덱: ${cls.aspects.map((a) => `${ASPECTS[a].mark} ${ASPECTS[a].label}`).join(", ")} 계열의 신·영웅 10장과 기본 카드 4장`,
     ),
   );
 }
@@ -97,7 +97,7 @@ function setupView(ctx) {
       h(
         "p",
         null,
-        "한 기기에서 두 사람이 번갈아 둡니다. 각자 클래스를 고르면 그 클래스의 속성에 맞는 신·영웅 카드로 덱이 무작위로 짜이고, 상대의 체력을 먼저 0으로 만든 쪽이 이깁니다. 덱에 맞는 신화 무구 두 점을 함께 들고, 덱에 같은 신화 계열이 3장 이상 모이면 세력 효과가 켜집니다. 차례가 바뀔 때마다 상대의 패를 가리는 화면이 나옵니다.",
+        "한 기기에서 두 사람이 번갈아 둡니다. 각자 클래스를 고르면 그 클래스의 계열에 맞는 신·영웅 카드로 덱이 무작위로 짜이고, 상대의 체력을 먼저 0으로 만든 쪽이 이깁니다. 덱에 맞는 신화 무구 두 점을 함께 들고, 덱에 같은 신화 계열이 3장 이상 모이면 세력 효과가 켜집니다. 차례가 바뀔 때마다 상대의 패를 가리는 화면이 나옵니다.",
       ),
     ),
     h(

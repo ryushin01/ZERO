@@ -9,7 +9,7 @@ import { BASIC_CARDS, FIGURE_CARDS, getCard } from "./build.js";
 import { describeCard } from "./describe.js";
 
 // 영역(한글 낱말) → 여섯 속성(war, wisdom, doom, guard, life, sky)
-describe("영역과 속성", () => {
+describe("영역과 계열", () => {
   it("표에 있는 영역은 바로 찾습니다", () => {
     expect(aspectOf("번개")).toBe("war");
     expect(aspectOf("지혜")).toBe("wisdom");
@@ -17,7 +17,7 @@ describe("영역과 속성", () => {
   });
 
   // 영역 목록의 앞쪽이 주 속성, 그다음 다른 속성이 보조 속성
-  it("앞에 적힌 영역이 주 속성이 됩니다", () => {
+  it("앞에 적힌 영역이 주 계열이 됩니다", () => {
     expect(pickAspects(["지혜", "전쟁의 전략", "공예"])).toMatchObject({ primary: "wisdom", secondary: "war" });
   });
 });
@@ -79,7 +79,7 @@ describe("신 카드", () => {
   });
 
   // 쓰이지 않는 속성이 생기지 않았는지
-  it("여섯 속성이 모두 쓰입니다", () => {
+  it("여섯 계열이 모두 쓰입니다", () => {
     const aspects = new Set(FIGURE_CARDS.map((c) => c.aspect));
     expect([...aspects].sort()).toEqual(["doom", "guard", "life", "sky", "war", "wisdom"]);
   });

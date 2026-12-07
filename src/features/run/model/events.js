@@ -103,12 +103,12 @@ export const EVENTS = [
     figure: "thoth",
     text: [
       "망각의 안개 속에서 Ark의 서가 하나가 떠올랐습니다. 문자의 신 토트의 표식이 남아 있습니다.",
-      "한 계열의 기록이 아직 온전합니다. 한 장을 골라 덱에 옮겨 적을 수 있습니다.",
+      "한 신화의 기록이 아직 온전합니다. 한 장을 골라 덱에 옮겨 적을 수 있습니다.",
     ],
     choices: [
       {
         id: "read",
-        label: "서가를 펼친다 · 한 신화 계열의 카드 가운데 하나 고르기",
+        label: "서가를 펼친다 · 한 신화의 카드 가운데 하나 고르기",
         result: "",
         apply(run, { rollCards, pickPantheon }) {
           const pantheon = pickPantheon();

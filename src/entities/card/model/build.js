@@ -4,6 +4,8 @@
 import { FIGURES, getPantheon } from "#entities/figure/@x/card.js";
 import { BALANCE } from "#shared/lib/balance/index.js";
 
+import { elementOf } from "#shared/lib/index.js";
+
 import { hasAny, pickAspects, SKY_CREATION, SKY_SUN, TRAITS } from "./aspects.js";
 import { HIDDEN_CARDS } from "./hidden.js";
 
@@ -31,6 +33,7 @@ import { HIDDEN_CARDS } from "./hidden.js";
  *   type: CardType,
  *   aspect: Aspect,
  *   secondary: Aspect | null,
+ *   element: import("#shared/lib/rules/element.js").Element | null,
  *   cost: number,
  *   effects: Effect[],
  *   exhaust: boolean,
@@ -200,6 +203,8 @@ function buildFigureCard(figure) {
     type: typeOf(effects, power),
     aspect: primary,
     secondary,
+    // 속성(상성): 영역 낱말로 정합니다(shared/lib/element.js).
+    element: elementOf(figure.slug, domains, figure.pantheonSlug),
     cost,
     effects,
     exhaust: bigHeal && !power,
@@ -228,6 +233,8 @@ export const BASIC_CARDS = [
     type: "attack",
     aspect: "war",
     secondary: null,
+    // 사서의 기본 카드는 속성이 없습니다(상성 없이 1배).
+    element: null,
     cost: 1,
     effects: [{ op: "damage", value: 6 }],
     exhaust: false,
@@ -251,6 +258,8 @@ export const BASIC_CARDS = [
     type: "skill",
     aspect: "guard",
     secondary: null,
+    // 사서의 기본 카드는 속성이 없습니다(상성 없이 1배).
+    element: null,
     cost: 1,
     effects: [{ op: "block", value: 5 }],
     exhaust: false,

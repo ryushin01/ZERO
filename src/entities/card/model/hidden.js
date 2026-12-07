@@ -23,6 +23,8 @@ export const HIDDEN_CARDS = [
     type: "attack",
     aspect: "war",
     secondary: "doom",
+    // 유일한 무속성: 모든 속성에 강합니다(빛·어둠 2배, 그 밖 3배).
+    element: "none",
     cost: 0,
     effects: [
       { op: "damage", value: 15, times: 2, all: true },

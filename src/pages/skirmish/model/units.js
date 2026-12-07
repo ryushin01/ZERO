@@ -13,7 +13,7 @@ import { getFigure } from "#entities/figure/index.js";
  * @typedef {{
  *   uid: string, side: 0 | 1, source: "figure" | "enemy", ref: string, name: string, kind: Kind | "boss" | "minion",
  *   leader: boolean, hp: number, maxHp: number, atk: number, def: number, move: number, range: number,
- *   aspect: string | null, flying: boolean, mend: boolean, pierce: number, gear: Gear,
+ *   aspect: string | null, element?: import("#shared/lib/rules/element.js").Element | null, flying: boolean, mend: boolean, pierce: number, gear: Gear,
  *   pos: import("./hex.js").Cell, moved: boolean, acted: boolean, ran?: number, blessed?: boolean, warded?: boolean, statuses: Statuses,
  * }} Unit
  * - source/ref: 어디서 온 유닛인지(인물이면 slug, 괴물이면 괴물 id) / leader: 지휘관(쓰러지면 패배)
@@ -149,6 +149,7 @@ export function figureUnit(slug, { uid, side, leader = false, gear = {} }) {
     move,
     range,
     aspect: card.aspect,
+    element: card.element,
     flying,
     mend,
     pierce,
@@ -194,6 +195,7 @@ export function enemyUnit(id, { uid, side = 1 }) {
     move: base.move,
     range: 1,
     aspect: null,
+    element: enemy.element,
     flying: false,
     mend: false,
     pierce: 0,

@@ -30,7 +30,7 @@ import {
 // 클래스 목록의 모양
 describe("클래스", () => {
   // 기본 클래스 넷이 있고, id가 겹치지 않으며, 100종이 넘습니다.
-  it("나무위키의 갈래대로 기본 4종과 근접·민첩·마법·성직·기타 클래스가 있고, 이름이 겹치지 않습니다", () => {
+  it("나무위키의 갈래(유형)대로 기본 4종과 근접·민첩·마법·성직·기타 클래스가 있고, 이름이 겹치지 않습니다", () => {
     expect(CLASSES.filter((c) => c.base).map((c) => c.name)).toEqual(["전사", "도적", "마법사", "성직자"]);
     expect(new Set(CLASSES.map((c) => c.id)).size).toBe(CLASSES.length);
     expect(CLASSES.length).toBeGreaterThan(100);
@@ -40,7 +40,7 @@ describe("클래스", () => {
 // 클래스로 덱 짜기
 describe("덱", () => {
   // 116개 클래스를 모두 돌며: 14장인지, 전설이 두 장 이하인지, 인물 카드가 모두 그 클래스의 속성에 맞는지
-  it("클래스 속성의 신·영웅 10장과 기본 카드 4장으로 짜고, 전설은 두 장까지입니다", () => {
+  it("클래스 계열의 신·영웅 10장과 기본 카드 4장으로 짜고, 전설은 두 장까지입니다", () => {
     for (const cls of CLASSES) {
       const deck = buildDeck(cls.id, 7, "t");
       expect(deck).toHaveLength(14);
@@ -200,8 +200,8 @@ describe("클래스 고르기 화면에 보이는 것", () => {
     }
   });
 
-  // 갈래별 목록을 모두 합치면 전체 수와 같고, 갈래 안에서는 기본 클래스가 앞에 옵니다(기본이 아닌 것이 나온 뒤로는 기본이 없음).
-  it("갈래마다 기본 클래스를 먼저 보여 주고, 모든 클래스가 어느 갈래엔가 들어 있습니다", () => {
+  // 유형별 목록을 모두 합치면 전체 수와 같고, 유형 안에서는 기본 클래스가 앞에 옵니다(기본이 아닌 것이 나온 뒤로는 기본이 없음).
+  it("유형마다 기본 클래스를 먼저 보여 주고, 모든 클래스가 어느 유형엔가 들어 있습니다", () => {
     const groups = /** @type {(keyof typeof CLASS_GROUPS)[]} */ (Object.keys(CLASS_GROUPS));
     expect(groups.flatMap((group) => classesOf(group)).length).toBe(CLASSES.length);
     for (const group of groups) {
