@@ -27,6 +27,9 @@
 - **Ark 동기화 뒤 배포가 안 됨:** `GITHUB_TOKEN` 푸시는 다른 워크플로를 깨우지 않아 `sync-ark.yml`이 `deploy.yml`을 직접 부릅니다. 실패하면 `gh workflow run deploy.yml`로 다시 돌립니다.
 - **시각 회귀 불일치:** Linux에서만 비교합니다. `pnpm test:visual:update`(Docker) 또는 CI의 「시각 회귀 기준 이미지 다시 만들기」로 갱신합니다.
 - **저장된 판이 이어지지 않음:** `migrateRun`·`isRunUsable` 검사에 걸린 것입니다. 사용자는 새 판을 시작할 수 있어야 합니다.
+- **카드 상세의 Ark 링크가 열리지 않음:** Ark의 주소가 바뀐 것입니다(2026-12-06 Vercel → Cloudflare Workers). `src/shared/config/index.js`의 `ARK_URL`과 README·`scripts/credits.mjs`를 고칩니다([연동](INTEGRATION.md#ark-주소)).
+- **저장소 맨 위에 `localhost--*.report.*` 파일이 생김:** 예전 `pnpm check lighthouse`가 남긴 보고서입니다. 지금은 `.lighthouseci/reports`에 남기고 `.gitignore`가 막습니다. 남아 있으면 지웁니다.
+- **글꼴 검사(`fonts.test.js`) 실패:** 화면에 쓰는 한글이 늘어난 것입니다. `pnpm fonts`로 다시 만듭니다(fontTools 필요, [개발 가이드](development.md#글꼴)).
 - **문서 속 수량이 어긋나 테스트 실패:** `pnpm docs:counts`(README·문서), `pnpm credits`(`docs/credits.md`)로 갱신합니다.
 
 ## 사후 분석

@@ -1,4 +1,4 @@
-// README 화면(docs/images/*.jpg)과 공유 그림(public/og.jpg)을 다시 찍습니다. 판의 상태는 localStorage(zero:run)로 만들어 같은 장면을 찍습니다.
+// README 화면(docs/images/*.jpg: 게임과 운영 백오피스)과 공유 그림(public/og.jpg)을 다시 찍습니다. 판의 상태는 localStorage(zero:run)로 만들어 같은 장면을 찍습니다.
 // 먼저 프로덕션 빌드를 띄워 두세요: pnpm build && pnpm preview
 // 사용: BASE_URL=http://localhost:4173 pnpm screenshots
 import { chromium } from "@playwright/test";
@@ -168,14 +168,14 @@ async function startGreek(page) {
   await context.close();
 }
 
-// 도감: 기사 찾기, 아서 상세, 무구, 세력, 괴물, 유신
+// 도감: 기사 찾기, 아더 왕 상세, 무구, 세력, 괴물, 유신
 {
   const { page, context } = await open("/#/codex");
   await page.getByLabel("이름·영역으로 찾기").fill("기사");
   await page.evaluate(() => document.activeElement?.blur());
   await shot(page, "codex");
-  await page.getByLabel("이름·영역으로 찾기").fill("아서");
-  await page.getByRole("button", { name: /^아서/ }).first().click();
+  await page.getByLabel("이름·영역으로 찾기").fill("아더");
+  await page.getByRole("button", { name: /^아더/ }).first().click();
   await shot(page, "detail");
   await page.keyboard.press("Escape");
   await page.getByLabel("이름·영역으로 찾기").fill("유신");
@@ -233,6 +233,53 @@ async function startGreek(page) {
   );
   await shot(page, "mobile-battle");
   await context.close();
+}
+
+// 운영 백오피스: 대시보드의 Works 구역, 카드 목록, 카드 편집(오류가 난 상태), 메뉴, 휴대폰
+{
+  const enter = async (page, hash = "") => {
+    await go(page, `/backoffice/${hash}`);
+    const demo = page.getByRole("button", { name: "관리자로 둘러보기" });
+    if (await demo.count()) await demo.click();
+    await page.getByRole("heading", { level: 1 }).first().waitFor();
+  };
+  /** Works 구역이 화면 위쪽에 오도록 내립니다(이 구역에 닿으면 낮에서 밤으로 바뀜). */
+  const toWorks = async (page) => {
+    await page.getByRole("heading", { name: "Works" }).evaluate((el) => {
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 120 });
+    });
+  };
+
+  const { page, context } = await open("/backoffice/");
+  await enter(page);
+  await toWorks(page);
+  await shot(page, "backoffice-works", 2000);
+
+  await enter(page, "#/cards");
+  await shot(page, "backoffice-cards");
+
+  // 카드 편집: 오딘의 1번 효과 수치를 틀리게 적어 오류 문구가 이어진 모습
+  await page.getByLabel("이름·아이디·영역으로 찾기").fill("오딘");
+  await page.getByRole("link", { name: "오딘", exact: true }).click();
+  await page.getByLabel("1번 효과 수치").fill("많이");
+  await page.getByRole("button", { name: "저장" }).click();
+  // 오류 칸으로 초점이 가며 내려간 화면을, 오류 문구가 보이는 만큼만 다시 올립니다.
+  await page.getByLabel("1번 효과 수치").evaluate((el) => {
+    window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 560) });
+  });
+  await shot(page, "backoffice-editor");
+
+  await enter(page, "#/dashboard");
+  await page.getByRole("button", { name: "메뉴 열기" }).click();
+  await page.getByRole("dialog", { name: "백오피스 메뉴" }).waitFor();
+  await shot(page, "backoffice-nav", 2000);
+  await context.close();
+
+  const mobile = await open("/backoffice/", { viewport: { width: 390, height: 844 }, scale: 2 });
+  await enter(mobile.page);
+  await toWorks(mobile.page);
+  await shot(mobile.page, "backoffice-mobile", 2000);
+  await mobile.context.close();
 }
 
 await browser.close();

@@ -18,15 +18,17 @@
 - `src/widgets`: 인트로, 헤더, 카드 상세, 덱 보기, 전장 3D 배경(`battle-stage`)
 - `src/features/run`: 전투·판 흐름(상태를 복사해 새 상태를 돌려주는 순수 함수)
 - `src/entities`: 카드, 무구, 유물, 괴물, 전장, 짝, 계열, 인물, 지도
-- `src/shared`: 설정, 유틸리티(`dom.js`·`morph.js`·`rng.js` 등), 공용 UI
+- `src/shared`: 설정, 유틸리티(`dom.js`·`morph.js`·`rng.js` 등), 공용 UI(대화상자, 제목으로 초점 옮기기, 그림)
 - `backoffice/src`: 따로 FSD 뿌리(별칭 `#bo/*`). 게임 엔티티를 읽기만 합니다.
 
 ## 실행 구조
 
 - 화면은 `h()`로 DOM을 만드는 `view(ctx)`, 다시 그리기는 `morph.js`(기존 DOM을 새 모양으로 패치), 이벤트는 `document`의 `data-action` 위임, 화면 이동은 해시 주소, 상태는 `app/model/store.js` 하나입니다.
+- 주소가 바뀌어 다른 화면으로 넘어갈 때는 View Transitions API로 겹쳐 바꾸고(`app/render/app.js`의 `renderRoute`), 상태가 바뀌어 넘어가는 화면과 움직임을 끈 환경은 바로 그립니다. 흐름은 [시퀀스 다이어그램](sequence-diagrams.md#3-화면-이동과-그리기)에 있습니다.
 - 첫 화면 묶음은 화면별 코드 분할로 작게 두고(`size` 예산 115 kB), 3D 전장(Babylon.js)과 Ark 소장 자료(`art.json`)는 필요할 때 `import()`로 받습니다.
 - 밸런스: 저장소 `src/shared/config/balance.json` 위에 브라우저 저장소 `zero:balance`를 덮어, 엔티티가 처음 읽힐 때 카드·무구·괴물·전장 수치에 씁니다. 백오피스에서 내보낸 JSON을 `balance.json`에 넣어 PR로 병합하면 운영에 반영됩니다.
-- 신화 데이터는 Ark 저장소에서 `pnpm sync:ark`로 가져와 커밋합니다(실행 중에는 바깥 API를 부르지 않음).
+- 신화 데이터는 Ark 저장소에서 `pnpm sync:ark`로 가져와 커밋합니다(실행 중에는 바깥 API를 부르지 않음). 바깥과 주고받는 것은 [연동](INTEGRATION.md)에 모았습니다.
+- 색·글자·간격 토큰과 공용 부품은 [디자인 시스템](DESIGN_SYSTEM.md)에 있습니다.
 
 ## 빌드와 배포
 
