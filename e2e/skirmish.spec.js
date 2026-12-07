@@ -237,6 +237,19 @@ test("군단 드래프트: 번갈아 뽑아 군단을 짜고 그 군단으로 �
   expect(state.units.filter((unit) => unit.side === 1)).toHaveLength(2);
 });
 
+test("원정 시나리오와 전장을 골라 시작하면 목표가 위에 보인다", async ({ page }) => {
+  await enter(page);
+  await page.getByLabel("시나리오").selectOption("recover");
+  await page.getByLabel("전장").selectOption("glacier");
+  await page.getByRole("button", { name: "판 시작" }).click();
+  await expect(page.getByText(/괴물이 쥔 신전 가운데 넷을 되찾으면 승리/)).toBeVisible();
+  await expect(page.getByRole("group", { name: "빙하 판" })).toBeVisible();
+  // 새 지형도 칸 이름으로 읽힙니다.
+  await expect(page.getByRole("button", { name: /· 얽힘/ }).first()).toBeVisible();
+  expect((await saved(page)).scenario).toBe("recover");
+  await expectAccessible(page);
+});
+
 test("인터넷 없이 원정 한 판을 끝까지 둔다", async ({ page, context }) => {
   const blocked = await goOffline(context);
   /** @type {string[]} */

@@ -38,6 +38,10 @@ const TERRAIN = /** @type {Record<string, { rgb: Rgb, height: number }>} */ ({
   shrine: { rgb: [0.72, 0.6, 0.28], height: 0.24 },
   rift: { rgb: [0.38, 0.2, 0.52], height: 0.08 },
   lava: { rgb: [0.75, 0.3, 0.12], height: 0.08 },
+  swamp: { rgb: [0.3, 0.36, 0.2], height: 0.06 },
+  void: { rgb: [0.06, 0.06, 0.1], height: 0.01 },
+  snare: { rgb: [0.55, 0.68, 0.76], height: 0.1 },
+  spring: { rgb: [0.25, 0.55, 0.52], height: 0.1 },
 });
 /** 표시마다 섞을 색과 비율 */
 const MARK = /** @type {Record<string, { rgb: Rgb, mix: number }>} */ ({

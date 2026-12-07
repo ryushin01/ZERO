@@ -48,6 +48,8 @@ import {
   RALLY_COST,
   reachable,
   revealSkirmish,
+  scenarioOf,
+  SCENARIOS,
   SHRINES_TO_WIN,
   shrinesOf,
   targetsOf,
@@ -71,7 +73,11 @@ import "./skirmish-page.css";
  */
 
 const MODES = /** @type {{ id: Mode, name: string, note: string }[]} */ ([
-  { id: "expedition", name: "원정 · 괴물 사냥", note: "혼자서 군단을 이끌고 8라운드 안에 우두머리를 쓰러뜨립니다." },
+  {
+    id: "expedition",
+    name: "원정",
+    note: "혼자서 군단을 이끌고 괴물과 싸웁니다. 8라운드 안에 시나리오의 목표를 이루면 이깁니다.",
+  },
   {
     id: "versus",
     name: "2인 대전 · 신위 대결",
@@ -89,6 +95,8 @@ const unlocked = () => (opened ||= isUnlocked());
 const modeOf = (ctx) => (ctx.ui.mode === "versus" ? "versus" : "expedition");
 /** @param {Ctx} ctx */
 const boardIdOf = (ctx) => (hasBoard(ctx.ui.boardId) ? ctx.ui.boardId : BOARDS[0].id);
+/** 고른 원정 시나리오 @param {Ctx} ctx @returns {import("../model/skirmish.js").Scenario} */
+const scenarioPick = (ctx) => SCENARIOS.find((x) => x.id === ctx.ui.scenario)?.id ?? "hunt";
 /** 두 자리가 고른 계열 @param {Ctx} ctx @returns {[string, string]} */
 const pantheonsOf = (ctx) => ctx.ui.pantheons ?? [ARMY_PANTHEONS[0].slug, ARMY_PANTHEONS[1].slug];
 /** 그 자리의 군단: 손으로 짠 것이 있으면 그것, 없으면 계열의 추천 군단 @param {Ctx} ctx @param {number} side @returns {Recruit[]} */
@@ -359,12 +367,19 @@ function setupView(ctx) {
               ],
               ctx.ui.bot ? "bot" : "human",
             )
-          : null,
+          : // 원정은 시나리오를 고릅니다.
+            picker(
+              "sk-scenario",
+              "시나리오",
+              "sk-scenario",
+              SCENARIOS.map((x) => ({ value: x.id, text: `${x.name} · ${x.goal}` })),
+              scenarioPick(ctx),
+            ),
         picker(
           "sk-board",
           "전장",
           "sk-board",
-          BOARDS.map((b) => ({ value: b.id, text: `${b.name} · ${b.difficulty}` })),
+          BOARDS.map((b) => ({ value: b.id, text: `${b.realm} · ${b.name} · ${b.difficulty}` })),
           board.id,
         ),
         h("p", null, `${board.summary} (${cols}×${rows}칸)`),
@@ -740,7 +755,7 @@ function playView(ctx, state) {
         ` · 신앙 ${faithOf(state, state.active)}`,
         state.mode === "versus"
           ? ` · 신전 ${shrinesOf(state, 0)} : ${shrinesOf(state, 1)} (${SHRINES_TO_WIN}곳이면 승리)`
-          : " · 우두머리를 쓰러뜨리면 승리",
+          : ` · ${SCENARIOS.find((x) => x.id === scenarioOf(state))?.goal ?? ""}`,
       ),
       h(
         "div",
@@ -1092,10 +1107,14 @@ export const skirmishPage = {
         return;
       }
       const bot = mode === "versus" && Boolean(ctx.ui.bot);
-      setSkirmish(ctx, createSkirmish({ seed: randomSeed(), mode, boardId: boardIdOf(ctx), armies, bot }), {
-        selected: null,
-        cursor: undefined,
-      });
+      setSkirmish(
+        ctx,
+        createSkirmish({ seed: randomSeed(), mode, boardId: boardIdOf(ctx), armies, bot, scenario: scenarioPick(ctx) }),
+        {
+          selected: null,
+          cursor: undefined,
+        },
+      );
     },
     "sk-draft"(ctx) {
       ctx.setUi({ draft: botDraft(ctx, createDraft(randomSeed())) });
@@ -1219,6 +1238,7 @@ export const skirmishPage = {
     "sk-mode": (ctx, el) => ctx.setUi({ mode: el.value }),
     "sk-opponent": (ctx, el) => ctx.setUi({ bot: el.value === "bot" }),
     "sk-board": (ctx, el) => ctx.setUi({ boardId: el.value }),
+    "sk-scenario": (ctx, el) => ctx.setUi({ scenario: el.value }),
     // 계열을 바꾸면 그 자리의 군단은 새 계열의 추천 군단으로 돌아갑니다.
     "sk-pantheon-0": (ctx, el) => changePantheon(ctx, 0, el.value),
     "sk-pantheon-1": (ctx, el) => changePantheon(ctx, 1, el.value),
