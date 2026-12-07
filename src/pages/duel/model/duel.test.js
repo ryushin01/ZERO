@@ -59,6 +59,25 @@ describe("덱", () => {
 });
 
 // 기본 흐름: 넘기기 화면 → 패 펼치기 → 카드 내기 → 차례 넘기기
+describe("덱의 세력", () => {
+  it("어느 클래스든 덱에 한 계열의 카드가 세 장 이상 들어 세력이 하나는 켜집니다", () => {
+    // 무작위로만 뽑던 때는 세력이 켜지는 덱이 셋 가운데 하나였습니다. 클래스마다 시드 셋으로 확인합니다.
+    for (const cls of CLASSES)
+      for (const seed of [1, 2, 3]) {
+        const duel = startDuel({ seed, classes: [cls.id, "warrior"] });
+        expect(Object.keys(duel.players[0].perks).length, `${cls.id} / 시드 ${seed}`).toBeGreaterThan(0);
+      }
+  });
+
+  it("본거지 계열은 시드에 따라 달라져, 같은 클래스라도 늘 같은 세력만 나오지 않습니다", () => {
+    const kinds = new Set();
+    for (let seed = 1; seed <= 40; seed += 1)
+      for (const kind of Object.keys(startDuel({ seed, classes: ["warrior", "mage"] }).players[0].perks))
+        kinds.add(kind);
+    expect(kinds.size).toBeGreaterThan(2);
+  });
+});
+
 describe("듀얼", () => {
   // 전사 대 성직자, 시드 42로 시작한 듀얼
   const start = () => startDuel({ seed: 42, classes: ["warrior", "cleric"] });
