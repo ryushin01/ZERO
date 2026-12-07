@@ -1,3 +1,4 @@
+// 괴물 자료와 장마다 나오는 적 무리. 대부분이 자료 표이고, 맨 아래에 찾기·천적 판정 함수가 있습니다.
 import { BALANCE } from "#shared/lib/balance/index.js";
 
 /**
@@ -18,6 +19,8 @@ import { BALANCE } from "#shared/lib/balance/index.js";
  */
 
 /** 밸런스 패치 전의 괴물 전체. 백오피스가 원래 값과 비교할 때 씁니다. @type {EnemyDef[]} */
+// 괴물 한 마리의 칸: tier 등급(일반·정예·보스), act 나오는 장, hp [최소, 최대] 체력,
+// intents 행동 목록(order가 cycle이면 차례대로, random이면 무작위), heads 머리 수, nemesis 천적
 export const BASE_ENEMIES = [
   // 1장 · 지상의 경계
   {
@@ -736,10 +739,12 @@ export const BASE_ENEMIES = [
 
 /** 괴물 전체: 밸런스 패치의 체력을 덮은 것 @type {EnemyDef[]} */
 export const ENEMIES = BASE_ENEMIES.map((enemy) => {
+  // 패치에 체력이 있으면 그 값으로 바꾼 복사본을, 없으면 원래 것을 씁니다.
   const hp = BALANCE.enemies[enemy.id]?.hp;
   return hp ? { ...enemy, hp: /** @type {[number, number]} */ ([...hp]) } : enemy;
 });
 
+// id로 바로 찾는 표
 const BY_ID = new Map(ENEMIES.map((e) => [e.id, e]));
 
 /** 지금 있는 적인지. 저장된 판이 가리키는 적을 확인할 때 씁니다. @param {string} id */
@@ -796,8 +801,10 @@ export const isBossOf = (id, act) => BY_ID.get(id)?.tier === "boss" && BY_ID.get
  * @type {typeof BASE_ENCOUNTERS}
  */
 export const ENCOUNTERS = /** @type {typeof BASE_ENCOUNTERS} */ (
+  // 장(1·2·3)마다 [장, 적 무리] 쌍을 만들고, Object.fromEntries로 다시 객체로 묶습니다.
   Object.fromEntries(
     /** @type {(1 | 2 | 3)[]} */ ([1, 2, 3]).map((act) => {
+      // 패치가 고른 보스 가운데 그 장의 보스로 쓸 수 있는 것만 남깁니다.
       const picked = (BALANCE.bosses[/** @type {"1" | "2" | "3"} */ (String(act))] ?? []).filter((id) =>
         isBossOf(id, act),
       );
@@ -815,6 +822,7 @@ export const ENCOUNTERS = /** @type {typeof BASE_ENCOUNTERS} */ (
  * @param {{ figureSlug: string | null, pantheonSlug: string | null, domains: string[] }} card
  */
 export function isNemesis(enemy, card) {
+  // 천적 조건: 인물이 맞거나, 계열이 맞거나, 관장 영역이 하나라도 맞으면 천적입니다. 기본 카드(인물 없음)는 해당 없음
   const n = enemy.nemesis;
   if (!n || !card.figureSlug) return false;
   return Boolean(

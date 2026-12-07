@@ -1,3 +1,4 @@
+// 전장 자료. 대부분이 자료 표이고, 맨 아래에 밸런스 패치 덮기·찾기·문장 만들기 함수가 있습니다.
 import { BALANCE } from "#shared/lib/balance/index.js";
 import { describeCombatEffect } from "#shared/lib/index.js";
 
@@ -49,10 +50,12 @@ export const REALMS = {
 /** 지형 공명: 전장의 신화권 카드가 얻는 배율 */
 export const TERRAIN_RATE = 1.25;
 
+// 출처 주소를 짧게 적기 위한 도우미(한국어·영어 위키백과)
 const wiki = (title) => `https://ko.wikipedia.org/wiki/${title}`;
 const enwiki = (title) => `https://en.wikipedia.org/wiki/${title}`;
 
 /** 밸런스 패치 전의 전장 전체. 백오피스가 원래 값과 비교할 때 씁니다. @type {Battlefield[]} */
+// 전장 한 곳의 칸: realm 영역, pantheons 지형 공명하는 계열, summary 소개, field 효과의 종류, value 수치, source 참고 글
 export const BASE_BATTLEFIELDS = [
   // 성역: 사람의 땅에 남은 전설의 장소
   {
@@ -391,6 +394,7 @@ export const BASE_BATTLEFIELDS = [
 
 /** 전장 전체: 밸런스 패치의 효과 수치를 덮은 것 @type {Battlefield[]} */
 export const BATTLEFIELDS = BASE_BATTLEFIELDS.map((field) => {
+  // 패치에 수치가 있으면 그 값으로 바꾼 복사본을, 없으면 원래 것을 씁니다. (0도 뜻 있는 값이라 undefined와만 비교)
   const value = BALANCE.battlefields[field.id]?.value;
   return value === undefined ? field : { ...field, value };
 });
@@ -398,6 +402,7 @@ export const BATTLEFIELDS = BASE_BATTLEFIELDS.map((field) => {
 /** 판에 나오는 전장인지: 밸런스 패치에서 끈 전장은 새 판에 고르지 않습니다. @param {string} id */
 export const isFieldEnabled = (id) => BALANCE.battlefields[id]?.enabled !== false;
 
+// id로 바로 찾는 표
 const BY_ID = new Map(BATTLEFIELDS.map((b) => [b.id, b]));
 
 /** @param {string} id */
@@ -419,10 +424,12 @@ export function battlefieldsOf(realm) {
 }
 
 /** 장마다 지나는 영역 @param {1 | 2 | 3} act @returns {Realm} */
+// 삼항 연산자를 이어 쓴 것: 1장이면 성역, 2장이면 신역, 아니면 아우터 유니버스
 export const realmOfAct = (act) => (act === 1 ? "sanctuary" : act === 2 ? "divine" : "outer");
 
 /** 전장 효과를 문장으로 씁니다. @param {Pick<Battlefield, "field" | "value">} field */
 export function describeField({ field, value }) {
+  // 세력 효과와 같은 종류면 공용 문장을 쓰고, 전장에만 있는 효과만 아래에서 씁니다.
   const common = describeCombatEffect(field, value);
   if (common) return common;
   switch (field) {

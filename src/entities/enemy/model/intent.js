@@ -1,13 +1,18 @@
 /**
  * 적의 다음 행동을 글로 풉니다. 화면에는 짧게, 화면 낭독기에는 문장으로 알립니다.
+ * (덱빌딩 게임은 적이 다음 턴에 무엇을 할지 미리 보여 주고, 플레이어가 그에 맞춰 카드를 냅니다)
  * @typedef {import("./enemies.js").Action} Action
  */
 
+// 행동 하나를 글로. state에는 적의 힘·머리 수·약화와 플레이어의 취약을 넘겨, 실제로 들어올 수치를 보여 줍니다.
 /** @param {Action} action @param {{ strength?: number, heads?: number, weak?: number, vulnerable?: number }} [state] 적의 힘·머리·약화와 플레이어의 취약 */
 export function describeAction(action, state = {}) {
   switch (action.op) {
+    // case 안에서 const·let을 쓰려면 중괄호로 범위를 만들어 줍니다.
     case "attack": {
+      // 횟수가 "heads"면 머리 수만큼 때립니다(히드라).
       const times = action.times === "heads" ? (state.heads ?? 1) : (action.times ?? 1);
+      // 전투 엔진과 같은 순서로 계산합니다: 힘을 더하고 → 약화면 ×0.75 → 플레이어가 취약이면 ×1.5 (소수점은 버림)
       let value = action.value + (state.strength ?? 0);
       if ((state.weak ?? 0) > 0) value = Math.floor(value * 0.75);
       if ((state.vulnerable ?? 0) > 0) value = Math.floor(value * 1.5);
@@ -37,7 +42,7 @@ export function describeAction(action, state = {}) {
   }
 }
 
-/** 행동의 성격. 아이콘 대신 짧은 글자로 보여 줍니다. */
+/** 행동의 성격. 아이콘 대신 짧은 글자로 보여 줍니다(색·아이콘만으로 뜻을 전하지 않기 위해). */
 export function intentKind(actions) {
   if (actions.some((a) => a.op === "attack")) return "공격";
   if (actions.some((a) => ["weak", "vulnerable", "erosion", "eclipse", "erase"].includes(a.op))) return "방해";

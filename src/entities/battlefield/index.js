@@ -1,4 +1,5 @@
 /**
+ * battlefield(전장) 엔티티의 공개 API
  * @typedef {import("./model/battlefields.js").Battlefield} Battlefield
  * @typedef {import("./model/battlefields.js").Realm} Realm
  */

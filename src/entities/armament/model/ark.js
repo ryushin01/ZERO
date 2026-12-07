@@ -12,6 +12,7 @@
  */
 
 /** Ark 유물 slug → 같은 무구의 ZERO id (ZERO가 먼저 만든 무구) */
+// 아래 표들은 `/** @type {Record<string, string>} */ (...)`로 감싸 "문자열 → 문자열 표"라고 타입을 알려 줍니다.
 export const ARK_ALIASES = /** @type {Record<string, string>} */ ({
   caduceus: "kerykeion",
   "sudarshana-chakra": "sudarshana",
@@ -40,6 +41,7 @@ export const ARK_TREASURES = /** @type {Record<string, string>} */ ({
  * Ark 유물이 ZERO에서 쓰는 무구 id. ZERO의 보물과 같은 유물이면 null
  * @param {string} slug
  */
+// 보물이면 null, 별명이 있으면 ZERO의 id, 없으면 Ark의 slug를 그대로 씁니다.
 export const armamentIdOf = (slug) => (Object.hasOwn(ARK_TREASURES, slug) ? null : (ARK_ALIASES[slug] ?? slug));
 
 /**
@@ -229,6 +231,7 @@ const NAME_ENDINGS = /** @type {[string, Form][]} */ (
   ].sort((a, b) => b[0].length - a[0].length)
 );
 
+// 정규식의 \b는 낱말 경계(sword는 맞고 swordfish는 안 맞음), 끝의 i는 대소문자 무시입니다.
 /** 영어 이름의 낱말 → 생김새 @type {[RegExp, Form][]} */
 const EN_WORDS = [
   [/\b(sword|blade|sabre|saber|dagger|knife|sickle|scythe|katana)\b/i, "blade"],
@@ -264,9 +267,13 @@ const KIND_FORM = { weapon: "blade", armor: "armor", ornament: "jewel", treasure
  * @returns {Form | null}
  */
 export function formOf({ slug, name, nameEn, kind }) {
+  // 1) 손으로 정해 둔 것이 있으면 그것
   if (Object.hasOwn(FORM_OVERRIDES, slug)) return FORM_OVERRIDES[slug];
+  // 2) 한국어 이름 끝의 괄호 설명을 떼고, 끝 낱말로 가립니다("…의 검" → blade)
   const korean = name.replace(/\s*\(.*\)$/, "").trim();
   for (const [ending, form] of NAME_ENDINGS) if (korean.endsWith(ending)) return form;
+  // 3) 영어 이름에 든 낱말로 가립니다.
   for (const [pattern, form] of EN_WORDS) if (pattern.test(nameEn)) return form;
+  // 4) 그래도 못 가리면 유물의 종류로 정합니다(도구는 null → 주인의 속성을 따름).
   return KIND_FORM[kind] ?? null;
 }
