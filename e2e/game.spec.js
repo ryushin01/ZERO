@@ -64,7 +64,7 @@ test.describe("처음 화면", () => {
     });
     const count = () => page.evaluate(() => window.__transitions);
 
-    await page.getByRole("link", { name: "처음이라면 도움말" }).click();
+    await page.getByRole("link", { name: "도움말", exact: true }).click();
     await expect(page).toHaveURL(/#\/guide$/);
     await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
     expect(await count()).toBe(1);
@@ -77,7 +77,7 @@ test.describe("처음 화면", () => {
     // 움직임을 끄면 효과 없이 바로 바뀝니다.
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
-    await page.getByRole("link", { name: "처음이라면 도움말" }).click();
+    await page.getByRole("link", { name: "도움말", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
     expect(await count()).toBe(2);
   });
