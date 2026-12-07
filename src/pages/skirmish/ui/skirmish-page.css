@@ -127,6 +127,16 @@
   justify-content: space-between;
 }
 
+.sk-bar__acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sk-bar__acts [aria-disabled="true"] {
+  opacity: 0.55;
+}
+
 /* 3D 판이 놓일 자리. 3D를 켰을 때만 펼칩니다(스크립트가 body에 data-board를 답니다). */
 .sk-stage {
   display: none;
