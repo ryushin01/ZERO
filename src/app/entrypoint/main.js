@@ -18,7 +18,7 @@ import { attachRestFonts } from "../styles/rest-fonts.js";
 
 // `#entities/...`는 package.json의 imports에 적은 경로 별칭입니다. "../../entities"처럼 점을 세지 않아도 됩니다.
 import { loadArkArt, loadKin, loadSummaries } from "#entities/figure/index.js";
-import { afterLoadIdle } from "#shared/lib/index.js";
+import { afterLoadIdle, registerServiceWorker } from "#shared/lib/index.js";
 import { mountIntro, shouldShowIntro } from "#widgets/intro/index.js";
 
 import { initMonitoring } from "../monitoring/index.js";
@@ -50,3 +50,6 @@ attachRestFonts(restFontsCss);
 afterLoadIdle(() => void Promise.all([loadArkArt(), loadSummaries(), loadKin()]).catch(() => undefined), {
   delay: 2000,
 });
+
+// 한 번 방문한 뒤에는 인터넷이 끊겨도 열리게 서비스 워커를 등록합니다(운영 빌드에서만, 첫 화면 뒤 한가할 때).
+registerServiceWorker();

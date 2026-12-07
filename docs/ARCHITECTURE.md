@@ -34,6 +34,8 @@
 
 `pnpm build` = 게임 + 백오피스(따로 빌드해 공유 묶음을 만들지 않음) + Storybook → `dist`. PostCSS(`postcss-preset-env`, `package.json`의 browserslist)가 CSS 하위 호환을 맞춥니다. `deploy.yml`이 Cloudflare Pages에 올립니다([DEPLOYMENT](../DEPLOYMENT.md)).
 
+서비스 워커(`dist/sw.js`)는 빌드 뒤 `scripts/sw/build.mjs`가 만듭니다. 한 번 방문하면 문서·모든 화면의 묶음·첫 화면 글꼴을 받아 두어 인터넷 없이도 열립니다(자세한 내용은 `DEPLOYMENT.md`의 「서비스 워커」).
+
 ## 검사
 
 `pnpm check`(`scripts/check.mjs`)가 CI와 같은 검사를 돌립니다: format, ESLint, Stylelint(`lint:css`), Steiger, `tsc --checkJs`, 커버리지 단위 테스트, 빌드와 size-limit, Playwright E2E(axe·CSP·오프라인·시각 회귀), Lighthouse 데스크톱·휴대폰. 커밋 전에는 Husky + lint-staged가 바뀐 파일에 ESLint·Stylelint·Prettier를 돌립니다.
