@@ -1,0 +1,371 @@
+// @vitest-environment jsdom
+// (자동 플레이로 여러 판을 도는 검사는 node 환경에서 느려지는 일이 있어, 카드 게임의 같은 검사들처럼 jsdom에서 돕니다)
+//
+// 피규어 게임 엔진 테스트. 엔진은 순수 함수라 상태를 꾸며 넣고 결과를 봅니다.
+// 주사위는 상태 안의 난수(시드)로 굴리므로, 같은 상태에서는 늘 같은 눈이 나옵니다.
+import { describe, expect, it } from "vitest";
+
+import { autoSkirmish, botTurn } from "../lib/autoplay.js";
+import { ARMY_PANTHEONS, ARMY_POINTS, armyPoints, recommendArmy, validateArmy } from "./army.js";
+import { BOARDS, getBoard, terrainAt } from "./boards.js";
+import { distance, keyOf } from "./hex.js";
+import {
+  attackUnit,
+  canCommand,
+  COMMANDS,
+  createSkirmish,
+  endSkirmishTurn,
+  healTargetsOf,
+  healUnit,
+  isSkirmishUsable,
+  living,
+  moveUnit,
+  reachable,
+  revealSkirmish,
+  shrinesOf,
+  targetsOf,
+  unitOf,
+} from "./skirmish.js";
+import { figureUnit, pointsOf } from "./units.js";
+
+/** 북유럽 추천 군단으로 성역의 폐허에서 원정을 시작합니다. */
+const expedition = (seed = 7, boardId = "ruins") =>
+  createSkirmish({ seed, mode: "expedition", boardId, armies: [recommendArmy("norse")] });
+/** 북유럽 대 그리스의 2인 대전(패를 펼친 상태) */
+const versus = (seed = 7) =>
+  revealSkirmish(
+    createSkirmish({
+      seed,
+      mode: "versus",
+      boardId: "ruins",
+      armies: [recommendArmy("norse"), recommendArmy("greek")],
+    }),
+  );
+/** 내 유닛 하나를 적 유닛 바로 옆 칸에 옮겨 놓은 상태(공격을 시험하려고) */
+function adjacent(state) {
+  const next = structuredClone(state);
+  const me = living(next, 0)[0];
+  const foe = living(next, 1)[0];
+  // 다른 유닛은 멀리 치워, 둘만 맞붙게 합니다.
+  me.pos = { c: 4, r: 3 };
+  foe.pos = { c: 5, r: 3 };
+  return { state: next, me, foe };
+}
+
+describe("유닛", () => {
+  it("종류·희귀도·속성·영역으로 능력치를 정합니다", () => {
+    // 토르: 희귀한 신(체력 10+2), 전투(戰)의 속성이라 공격 3+1, 천둥의 신이라 사거리 3. 희귀한 신의 신위는 8
+    const thor = figureUnit("thor", { uid: "t", side: 0 });
+    expect(thor).toMatchObject({ kind: "god", maxHp: 12, atk: 4, def: 2, range: 3 });
+    expect(pointsOf("thor")).toBe(8);
+  });
+
+  it("주인 무구는 한 단계 더 강하고, 탈것은 키워드의 효과를 줍니다", () => {
+    const bare = figureUnit("thor", { uid: "a", side: 0 });
+    const armed = figureUnit("thor", { uid: "b", side: 0, gear: { arm: "mjolnir" } });
+    // 묠니르의 첫 효과는 피해이고 토르가 주인이라 공격 +2
+    expect(armed.atk).toBe(bare.atk + 2);
+    const odin = figureUnit("odin", { uid: "c", side: 0 });
+    const riding = figureUnit("odin", { uid: "d", side: 0, gear: { partner: "sleipnir" } });
+    // 슬레이프니르(선제)는 이동 +1, 오딘과는 신화 속 짝이라 체력 +2
+    expect(riding.move).toBe(odin.move + 1);
+    expect(riding.maxHp).toBe(odin.maxHp + 2);
+  });
+
+  it("없는 무구·동반자가 적혀 있어도 장비 없이 만듭니다", () => {
+    const unit = figureUnit("thor", { uid: "x", side: 0, gear: { arm: "no-such", partner: "no-such" } });
+    expect(unit.gear).toEqual({ arm: null, partner: null });
+  });
+});
+
+describe("군단 짜기", () => {
+  it("추천 군단은 어느 계열이든 규칙에 맞습니다(지휘관 하나, 24점 이하, 겹치지 않음)", () => {
+    expect(ARMY_PANTHEONS.length).toBeGreaterThan(20);
+    for (const pantheon of ARMY_PANTHEONS) {
+      const army = recommendArmy(pantheon.slug);
+      expect(validateArmy(army), pantheon.slug).toEqual({ ok: true, reason: "" });
+      expect(army.length, pantheon.slug).toBeGreaterThanOrEqual(2);
+    }
+    expect(recommendArmy("norse")).toEqual(recommendArmy("norse"));
+  });
+
+  it("규칙에 어긋난 군단은 이유를 알려 줍니다", () => {
+    const army = recommendArmy("norse");
+    expect(validateArmy([]).ok).toBe(false);
+    expect(validateArmy(army.map((r) => ({ ...r, leader: false }))).reason).toMatch(/지휘관/);
+    expect(validateArmy([...army, army[1]]).reason).toMatch(/한 번만/);
+    expect(validateArmy([{ slug: "no-such", leader: true }]).reason).toMatch(/없는 인물/);
+    const rich = [
+      { slug: "odin", leader: true },
+      { slug: "thor", leader: false },
+      { slug: "zeus", leader: false },
+    ];
+    expect(armyPoints(rich)).toBeGreaterThan(ARMY_POINTS);
+    expect(validateArmy(rich).reason).toMatch(/신위가/);
+  });
+});
+
+describe("판 시작", () => {
+  it("원정은 내 군단을 왼쪽에, 우두머리가 이끄는 괴물 군단을 오른쪽에 세우고 바로 내 차례입니다", () => {
+    const state = expedition();
+    expect(state.phase).toBe("play");
+    expect(state.commands).toBeGreaterThanOrEqual(COMMANDS);
+    expect(living(state, 0).filter((u) => u.leader)).toHaveLength(1);
+    expect(living(state, 1).filter((u) => u.leader)).toHaveLength(1);
+    expect(living(state, 0).every((u) => u.pos.c <= 1)).toBe(true);
+    expect(living(state, 1).every((u) => u.pos.c >= 9)).toBe(true);
+    // 같은 칸에 둘이 서지 않습니다.
+    expect(new Set(state.units.map((u) => keyOf(u.pos))).size).toBe(state.units.length);
+  });
+
+  it("2인 대전은 넘기기 화면으로 시작하고, 같은 시드면 같은 판입니다", () => {
+    const options = { seed: 3, mode: /** @type {const} */ ("versus"), boardId: "lava" };
+    const armies = [recommendArmy("norse"), recommendArmy("greek")];
+    const state = createSkirmish({ ...options, armies });
+    expect(state.phase).toBe("handoff");
+    expect(createSkirmish({ ...options, armies })).toEqual(state);
+    expect(revealSkirmish(state).phase).toBe("play");
+  });
+});
+
+describe("이동", () => {
+  it("이동 수치 안에서만 가고, 벽과 다른 유닛의 칸에는 들어가지 못합니다", () => {
+    const state = expedition();
+    const unit = living(state, 0)[0];
+    const cells = [...reachable(state, unit).values()];
+    expect(cells.length).toBeGreaterThan(0);
+    const board = getBoard(state.boardId);
+    for (const { cell, cost } of cells) {
+      expect(cost).toBeLessThanOrEqual(unit.move);
+      expect(terrainAt(board, cell)).not.toBe("wall");
+      expect(state.units.some((u) => keyOf(u.pos) === keyOf(cell))).toBe(false);
+    }
+  });
+
+  it("유닛을 처음 깨울 때 명령 하나를 쓰고, 한 차례에 한 번만 움직입니다", () => {
+    const state = expedition();
+    const unit = living(state, 0)[0];
+    const [first, second] = [...reachable(state, unit).values()].map((o) => o.cell);
+    const moved = moveUnit(state, unit.uid, first);
+    expect(moved.commands).toBe(state.commands - 1);
+    expect(keyOf(unitOf(moved, unit.uid).pos)).toBe(keyOf(first));
+    // 원래 상태는 그대로입니다(엔진이 복사본을 고침).
+    expect(keyOf(unit.pos)).not.toBe(keyOf(first));
+    expect(moveUnit(moved, unit.uid, second)).toBe(moved);
+    // 갈 수 없는 칸이면 상태를 그대로 돌려줍니다.
+    expect(moveUnit(state, unit.uid, { c: 10, r: 4 })).toBe(state);
+  });
+
+  it("명령을 다 쓰면 아직 깨우지 않은 유닛은 움직일 수 없고, 이미 깨운 유닛은 마저 행동할 수 있습니다", () => {
+    let state = expedition();
+    const [a, b] = living(state, 0);
+    state = moveUnit(state, a.uid, [...reachable(state, a).values()][0].cell);
+    state = { ...state, commands: 0 };
+    expect(canCommand(state, b.uid)).toEqual({ ok: false, reason: expect.stringContaining("명령") });
+    expect(canCommand(state, a.uid).ok).toBe(true);
+  });
+});
+
+describe("공격", () => {
+  it("이웃한 적을 칠 수 있고, 주사위 눈과 결과를 기록에 남깁니다", () => {
+    const { state, me, foe } = adjacent(expedition());
+    expect(targetsOf(state, me).map((u) => u.uid)).toContain(foe.uid);
+    const after = attackUnit(state, me.uid, foe.uid);
+    expect(after).not.toBe(state);
+    expect(after.log.at(-1).text).toMatch(/공격 \[[\d ]*\] 방어 \[[\d ]*\]/);
+    expect(unitOf(after, me.uid)).toMatchObject({ acted: true, moved: true });
+    // 같은 상태에서 다시 치면 같은 결과입니다(주사위가 상태의 난수에서 나옴).
+    expect(attackUnit(state, me.uid, foe.uid)).toEqual(after);
+    // 한 차례에 한 번만 공격합니다.
+    expect(attackUnit(after, me.uid, foe.uid)).toBe(after);
+  });
+
+  it("멀리 있는 적은 사거리 안이고 사이가 트여 있을 때만 칩니다", () => {
+    const { state, me, foe } = adjacent(expedition());
+    me.range = 3;
+    foe.pos = { c: 7, r: 3 };
+    expect(targetsOf(state, me).map((u) => u.uid)).toContain(foe.uid);
+    // 사이에 다른 유닛이 서면 시야가 막힙니다.
+    living(state, 0)[1].pos = { c: 5, r: 3 };
+    expect(targetsOf(state, me).map((u) => u.uid)).not.toContain(foe.uid);
+    // 근접 유닛(사거리 1)은 떨어진 적을 치지 못합니다.
+    me.range = 1;
+    expect(targetsOf(state, me)).toEqual([]);
+  });
+
+  it("주사위: 4·5는 명중(5 이상의 방어로 막힘), 6은 막을 수 없는 치명타입니다", () => {
+    // 여러 시드로 쳐 보며, 기록에 적힌 눈으로 피해를 다시 계산해 엔진의 결과와 견줍니다.
+    for (let seed = 1; seed <= 40; seed += 1) {
+      const { state, me, foe } = adjacent(expedition(seed));
+      const after = attackUnit(state, me.uid, foe.uid);
+      const [, attack, defense] = /공격 \[([\d ]*)\] 방어 \[([\d ]*)\]/.exec(after.log.at(-1).text);
+      const dice = (text) => text.split(" ").filter(Boolean).map(Number);
+      const crits = dice(attack).filter((d) => d === 6).length;
+      const hits = dice(attack).filter((d) => d === 4 || d === 5).length;
+      const blocks = dice(defense).filter((d) => d >= 5).length;
+      const expected = Math.min(foe.hp, crits + Math.max(0, hits - blocks));
+      const target = after.units.find((u) => u.uid === foe.uid);
+      expect(foe.hp - target.hp, `시드 ${seed}`).toBe(expected);
+    }
+  });
+
+  it("생(生)의 인물은 자신이나 이웃 아군의 체력을 2 되찾아 줍니다", () => {
+    const { state, me } = adjacent(expedition());
+    me.aspect = "life";
+    me.hp = me.maxHp - 3;
+    expect(healTargetsOf(state, me).map((u) => u.uid)).toEqual([me.uid]);
+    const after = healUnit(state, me.uid, me.uid);
+    expect(unitOf(after, me.uid).hp).toBe(me.maxHp - 1);
+    // 생의 인물이 아니면 회복할 수 없습니다.
+    me.aspect = "war";
+    expect(healUnit(state, me.uid, me.uid)).toBe(state);
+  });
+});
+
+describe("차례와 승패", () => {
+  it("원정에서 차례를 끝내면 괴물이 다가오고, 다음 라운드에 명령을 다시 받습니다", () => {
+    const state = expedition();
+    const gap = (s) =>
+      Math.min(...living(s, 1).map((foe) => Math.min(...living(s, 0).map((u) => distance(u.pos, foe.pos)))));
+    const next = endSkirmishTurn(state);
+    expect(next.round).toBe(2);
+    expect(next.active).toBe(0);
+    expect(next.commands).toBeGreaterThanOrEqual(COMMANDS);
+    expect(gap(next)).toBeLessThan(gap(state));
+  });
+
+  it("우두머리를 쓰러뜨리면 이기고, 내 지휘관이 쓰러지면 집니다", () => {
+    const win = adjacent(expedition());
+    const boss = living(win.state, 1).find((u) => u.leader);
+    // 우두머리를 내 유닛 옆에 세우고(다른 괴물이 그 자리에 있었다면 구석으로 치움) 체력을 1로 낮춥니다.
+    if (win.foe !== boss) win.foe.pos = { c: 9, r: 0 };
+    boss.pos = { c: 5, r: 3 };
+    boss.hp = 1;
+    boss.def = 0;
+    win.me.atk = 12;
+    const won = attackUnit(win.state, win.me.uid, boss.uid);
+    expect(won).toMatchObject({ phase: "over", winner: 0 });
+    // 끝난 판에서는 아무것도 바뀌지 않습니다.
+    expect(endSkirmishTurn(won)).toBe(won);
+
+    const lose = expedition();
+    living(lose, 0).find((u) => u.leader).hp = 0;
+    expect(endSkirmishTurn(lose)).toMatchObject({ phase: "over", winner: 1 });
+  });
+
+  it("2인 대전은 차례를 끝내면 넘기기 화면이 되고, 신전 셋을 차지하면 이깁니다", () => {
+    let state = versus();
+    const mine = living(state, 0);
+    // 신전 세 칸에 내 유닛을 세워 두고 차례를 끝냅니다.
+    const shrines = [
+      { c: 5, r: 1 },
+      { c: 2, r: 4 },
+      { c: 5, r: 7 },
+    ];
+    shrines.forEach((cell, i) => (mine[i].pos = cell));
+    state = endSkirmishTurn(state);
+    expect(shrinesOf(state, 0)).toBe(3);
+    expect(state).toMatchObject({ phase: "over", winner: 0 });
+
+    const passed = endSkirmishTurn(versus());
+    expect(passed).toMatchObject({ phase: "handoff", active: 1, round: 1 });
+    expect(endSkirmishTurn(revealSkirmish(passed)).round).toBe(2);
+  });
+
+  it("용암에서 차례를 끝내면 체력 2를 잃습니다", () => {
+    const state = expedition(7, "lava");
+    const unit = living(state, 0)[0];
+    unit.pos = { c: 6, r: 0 };
+    const next = endSkirmishTurn(state);
+    expect(next.units.find((u) => u.uid === unit.uid).hp).toBeLessThanOrEqual(unit.hp - 2);
+  });
+});
+
+describe("저장된 판", () => {
+  it("지금 판은 이어 하고, 모양이 다르거나 없는 인물·괴물·판을 가리키면 버립니다", () => {
+    const state = expedition();
+    // JSON으로 저장했다가 읽은 것과 같은 값
+    const saved = JSON.parse(JSON.stringify(state));
+    expect(isSkirmishUsable(saved)).toBe(true);
+    expect(isSkirmishUsable(null)).toBe(false);
+    expect(isSkirmishUsable({ ...saved, version: 9 })).toBe(false);
+    expect(isSkirmishUsable({ ...saved, boardId: "nowhere" })).toBe(false);
+    expect(isSkirmishUsable({ ...saved, phase: "lobby" })).toBe(false);
+    expect(isSkirmishUsable({ ...saved, phase: "over", winner: null })).toBe(false);
+    const broken = (change) => {
+      const copy = structuredClone(saved);
+      change(copy.units[0]);
+      return isSkirmishUsable(copy);
+    };
+    expect(broken((u) => (u.ref = "removed-figure"))).toBe(false);
+    expect(broken((u) => (u.hp = "많음"))).toBe(false);
+    expect(broken((u) => (u.pos = { c: 99, r: 0 }))).toBe(false);
+    expect(broken((u) => delete u.statuses)).toBe(false);
+  });
+});
+
+describe("자동 플레이", () => {
+  it("봇은 넘겨받은 상태를 고치지 않고, 명령 수 안에서만 움직입니다", () => {
+    const state = expedition();
+    const before = JSON.stringify(state);
+    const next = botTurn(state);
+    expect(JSON.stringify(state)).toBe(before);
+    expect(living(next, 0).filter((u) => u.moved || u.acted).length).toBeLessThanOrEqual(state.commands);
+  });
+
+  // 계열 31개 × 판 3곳을 끝까지 두는 검사라 오래 걸립니다.
+  it(
+    "어느 계열·어느 판에서도 끝까지 막힘 없이 가고, 판의 난이도가 정한 범위 안에 있습니다",
+    { timeout: 60_000 },
+    () => {
+      // 봇은 가까운 적만 치므로 사람보다 서툽니다. 그래서 범위를 넉넉히 잡습니다(쉬움 50~85%, 보통 35~75%, 어려움 10~50%).
+      const range = { 쉬움: [0.5, 0.85], 보통: [0.35, 0.75], 어려움: [0.1, 0.5] };
+      for (const board of BOARDS) {
+        let wins = 0;
+        let games = 0;
+        for (const [i, pantheon] of ARMY_PANTHEONS.entries()) {
+          for (const seed of [1, 2, 3]) {
+            const start = createSkirmish({
+              seed: seed * 17 + i,
+              mode: "expedition",
+              boardId: board.id,
+              armies: [recommendArmy(pantheon.slug)],
+            });
+            const end = autoSkirmish(start);
+            expect(end.phase, `${board.id} ${pantheon.slug} ${seed}`).toBe("over");
+            expect(isSkirmishUsable(JSON.parse(JSON.stringify(end)))).toBe(true);
+            games += 1;
+            if (end.winner === 0) wins += 1;
+          }
+        }
+        const [low, high] = range[board.difficulty];
+        expect(wins / games, `${board.name} 승률`).toBeGreaterThanOrEqual(low);
+        expect(wins / games, `${board.name} 승률`).toBeLessThanOrEqual(high);
+      }
+    },
+  );
+
+  it("2인 대전은 먼저 두는 쪽이 지나치게 유리하지 않습니다(선공 승률 35~65%)", { timeout: 60_000 }, () => {
+    let first = 0;
+    let games = 0;
+    for (const board of BOARDS)
+      for (let i = 0; i < 40; i += 1) {
+        const a = ARMY_PANTHEONS[i % ARMY_PANTHEONS.length].slug;
+        const b = ARMY_PANTHEONS[(i * 7 + 3) % ARMY_PANTHEONS.length].slug;
+        const end = autoSkirmish(
+          createSkirmish({
+            seed: i + 1,
+            mode: "versus",
+            boardId: board.id,
+            armies: [recommendArmy(a), recommendArmy(b)],
+          }),
+          80,
+        );
+        expect(end.phase, `${board.id} ${a} 대 ${b}`).toBe("over");
+        games += 1;
+        if (end.winner === 0) first += 1;
+      }
+    expect(first / games).toBeGreaterThanOrEqual(0.35);
+    expect(first / games).toBeLessThanOrEqual(0.65);
+  });
+});
