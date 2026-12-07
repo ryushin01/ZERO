@@ -7,6 +7,7 @@ import { describeCombatEffect } from "#shared/lib/index.js";
  *
  * 신이 많은 계열은 고유한 세력 이름과 효과를 갖고, 나머지 계열은 신화권의 공통 효과를 씁니다.
  *
+ * - PerkKind: 효과의 종류 / values: [1단계 수치, 2단계 수치]
  * @typedef {"startBlock" | "startStrength" | "startWeakAll" | "startVulnAll" | "startErosionAll" | "startDamageAll"
  *   | "firstDraw" | "firstEnergy" | "turnBlock" | "turnHeal" | "endHeal" | "resonanceBoost"} PerkKind
  * @typedef {{ title: string, motto: string, perk: PerkKind, values: [number, number] }} FactionRule
@@ -14,9 +15,11 @@ import { describeCombatEffect } from "#shared/lib/index.js";
  * @typedef {Partial<Record<PerkKind, number>>} Perks
  */
 
+// 단계가 켜지는 카드 수: 3장이면 1단계, 5장이면 2단계
 export const TIERS = [3, 5];
 
-/** 신화권의 공통 세력 @type {Record<string, FactionRule>} */
+// 신화권의 공통 세력
+/** @type {Record<string, FactionRule>} */
 const REGION_RULES = {
   greek: { title: "올림포스의 질서", motto: "질서는 방패가 됩니다.", perk: "startBlock", values: [6, 12] },
   north: { title: "북방의 전사들", motto: "끝을 알기에 두려움이 없습니다.", perk: "startStrength", values: [1, 2] },
@@ -39,7 +42,8 @@ const REGION_RULES = {
   steppe: { title: "초원의 궁수", motto: "말 위에서 쏜 화살은 해까지 닿습니다.", perk: "startVulnAll", values: [1, 2] },
 };
 
-/** 신이 많은 계열의 고유 세력 @type {Record<string, FactionRule>} */
+// 신이 많은 계열의 고유 세력(신화권 규칙보다 먼저 적용)
+/** @type {Record<string, FactionRule>} */
 const PANTHEON_RULES = {
   greek: { title: "올림포스 열두 신", motto: "올림포스의 질서가 방패가 됩니다.", perk: "startBlock", values: [6, 12] },
   norse: {
@@ -78,6 +82,7 @@ const PANTHEON_RULES = {
     perk: "startDamageAll",
     values: [4, 8],
   },
+
   // ZERO 전설 확장
   arthurian: { title: "원탁의 기사", motto: "원탁에는 윗자리가 없습니다.", perk: "turnBlock", values: [3, 5] },
   carolingian: {
@@ -95,14 +100,17 @@ const PANTHEON_RULES = {
   },
 };
 
+// 한 계열의 세력 정보
 /** @param {string} pantheonSlug @returns {Faction} */
 export function factionOf(pantheonSlug) {
   const pantheon = getPantheon(pantheonSlug);
+  // 고유 세력이 있으면 그것을, 없으면 신화권의 공통 세력을, 그것도 없으면 그리스 신화권을 씁니다(?? 는 앞이 없을 때만 뒤).
   const rule = PANTHEON_RULES[pantheonSlug] ?? REGION_RULES[PANTHEON_REGION[pantheonSlug] ?? "greek"];
   return { pantheon: pantheonSlug, name: pantheon?.name ?? pantheonSlug, ...rule };
 }
 
-/** 세력 효과를 문장으로 @param {PerkKind} perk @param {number} value */
+// 세력 효과를 문장으로. 전장과 같은 효과는 공용 문장을 쓰고, 세력에만 있는 효과만 여기서 씁니다.
+/** @param {PerkKind} perk @param {number} value */
 export function describePerk(perk, value) {
   const common = describeCombatEffect(perk, value);
   if (common) return common;
@@ -119,12 +127,16 @@ export function describePerk(perk, value) {
  * @param {(string | null)[]} pantheonsInDeck 카드마다의 계열 (기본 카드는 null)
  */
 export function factionStatus(pantheonsInDeck) {
+  // 계열 → 장수
   /** @type {Map<string, number>} */
   const counts = new Map();
+  // 계열마다 장수를 셉니다. 처음 보는 계열이면 0에서 시작(?? 0)합니다.
   for (const slug of pantheonsInDeck) if (slug) counts.set(slug, (counts.get(slug) ?? 0) + 1);
+  // Map을 [계열, 장수] 쌍의 배열로 펼쳐, 단계가 높은 순 → 장수가 많은 순으로 늘어놓습니다.
   return [...counts]
     .map(([slug, count]) => {
       const faction = factionOf(slug);
+      // 5장 이상이면 2단계, 3장 이상이면 1단계, 아니면 0(꺼짐)
       const tier = count >= TIERS[1] ? 2 : count >= TIERS[0] ? 1 : 0;
       return { ...faction, count, tier };
     })
@@ -132,7 +144,7 @@ export function factionStatus(pantheonsInDeck) {
 }
 
 /**
- * 켜진 세력 효과를 합칩니다.
+ * 켜진 세력 효과를 합칩니다. 같은 효과를 가진 세력이 둘이면 수치를 더합니다.
  * @param {ReturnType<typeof factionStatus>} status
  * @returns {Perks}
  */
