@@ -5,7 +5,7 @@ import { STORAGE_KEYS } from "#shared/config/index.js";
 import { storage } from "#shared/lib/index.js";
 
 /** 비밀번호의 SHA-256 해시(앞에 "zero-skirmish:"를 붙여 계산). 비밀번호 자체는 저장소 어디에도 적지 않습니다. */
-export const PASS_HASH = "0000000000000000000000000000000000000000000000000000000000000000";
+export const PASS_HASH = "4357d0ba90cb04319f1ae2108c3ec9fb8a2122a5a4a7121145426415a6c66a33";
 
 /**
  * 글자를 해시(16진수 64자)로 바꿉니다. crypto.subtle은 브라우저에 들어 있는 암호 도구로, 결과를 Promise로 돌려줍니다.
