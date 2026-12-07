@@ -3,6 +3,7 @@
 // 판의 상태는 이 화면의 임시 상태(ui.skirmish)에 두고 브라우저에도 저장해, 새로 고쳐도 이어 둡니다(2인 듀얼과 같은 방식).
 import { ASPECTS, getCard } from "#entities/card/index.js";
 import { getFigure } from "#entities/figure/index.js";
+import { runBot } from "../lib/autoplay.js";
 import { isUnlocked, unlock } from "../lib/gate.js";
 import {
   ARMY_PANTHEONS,
@@ -16,7 +17,16 @@ import {
   validateArmy,
 } from "../model/army.js";
 import { BOARDS, getBoard, hasBoard, sizeOf, terrainAt, TERRAINS } from "../model/boards.js";
-import { canPick, createDraft, draftArmies, draftPoints, isDraftOver, pickRecruit, stopDraft } from "../model/draft.js";
+import {
+  botPick,
+  canPick,
+  createDraft,
+  draftArmies,
+  draftPoints,
+  isDraftOver,
+  pickRecruit,
+  stopDraft,
+} from "../model/draft.js";
 import { cellName, keyOf } from "../model/hex.js";
 import { boardLook, hueOf } from "../model/look.js";
 import { activePower, canPower, POWERS, powerTargets, usePower } from "../model/powers.js";
@@ -87,7 +97,8 @@ const armyOf = (ctx, side) => ctx.ui.armies?.[side] ?? recommendArmy(pantheonsOf
 /** 저장해 둔 판을 읽습니다. 모양이 맞지 않으면 버립니다. @returns {State | null} */
 function savedSkirmish() {
   const saved = storage.read(STORAGE_KEYS.skirmish, null);
-  return isSkirmishUsable(saved) ? saved : null;
+  // 봇의 차례에 저장됐다면(창을 닫았던 경우 등) 봇이 마저 둡니다.
+  return isSkirmishUsable(saved) ? runBot(saved) : null;
 }
 /** 지금 판. 이 화면에서 아직 정한 적이 없으면(새로 고침 등) 저장해 둔 판을 이어 둡니다. @param {Ctx} ctx @returns {State | null} */
 const stateOf = (ctx) => (ctx.ui.skirmish === undefined ? savedSkirmish() : ctx.ui.skirmish);
@@ -101,7 +112,13 @@ function setSkirmish(ctx, skirmish, more = {}) {
 
 /** 편의 이름: 원정은 아군·괴물, 대전은 플레이어 1·2 @param {State} state @param {0 | 1} side */
 const sideName = (state, side) =>
-  state.mode === "expedition" ? (side === 0 ? "아군" : "괴물") : `플레이어 ${side + 1}`;
+  state.mode === "expedition"
+    ? side === 0
+      ? "아군"
+      : "괴물"
+    : state.bot && side === 1
+      ? "봇"
+      : `플레이어 ${side + 1}`;
 
 /** 지금 고른 내 유닛(없거나 쓰러졌으면 null) @param {Ctx} ctx @param {State} state */
 function selectedOf(ctx, state) {
@@ -330,6 +347,19 @@ function setupView(ctx) {
           mode,
         ),
         h("p", null, MODES.find((m) => m.id === mode)?.note),
+        // 2인 대전은 플레이어 2 자리에 봇을 앉혀 혼자 둘 수도 있습니다.
+        mode === "versus"
+          ? picker(
+              "sk-opponent",
+              "상대",
+              "sk-opponent",
+              [
+                { value: "human", text: "사람(한 기기에서 번갈아)" },
+                { value: "bot", text: "봇" },
+              ],
+              ctx.ui.bot ? "bot" : "human",
+            )
+          : null,
         picker(
           "sk-board",
           "전장",
@@ -339,7 +369,13 @@ function setupView(ctx) {
         ),
         h("p", null, `${board.summary} (${cols}×${rows}칸)`),
       ),
-      sides.map((side) => seat(ctx, side, mode === "versus" ? `플레이어 ${side + 1}의 군단` : "내 군단")),
+      sides.map((side) =>
+        seat(
+          ctx,
+          side,
+          mode !== "versus" ? "내 군단" : side === 1 && ctx.ui.bot ? "봇의 군단" : `플레이어 ${side + 1}의 군단`,
+        ),
+      ),
     ),
     h(
       "div",
@@ -1055,13 +1091,14 @@ export const skirmishPage = {
         ctx.announce(bad.reason);
         return;
       }
-      setSkirmish(ctx, createSkirmish({ seed: randomSeed(), mode, boardId: boardIdOf(ctx), armies }), {
+      const bot = mode === "versus" && Boolean(ctx.ui.bot);
+      setSkirmish(ctx, createSkirmish({ seed: randomSeed(), mode, boardId: boardIdOf(ctx), armies, bot }), {
         selected: null,
         cursor: undefined,
       });
     },
     "sk-draft"(ctx) {
-      ctx.setUi({ draft: createDraft(randomSeed()) });
+      ctx.setUi({ draft: botDraft(ctx, createDraft(randomSeed())) });
     },
     "sk-pick"(ctx, el) {
       const draft = /** @type {Draft} */ (draftOf(ctx));
@@ -1071,8 +1108,13 @@ export const skirmishPage = {
         ctx.announce(check.reason);
         return;
       }
-      ctx.setUi({ draft: pickRecruit(draft, slug) });
-      ctx.announce(`플레이어 ${draft.turn + 1}: ${getCard(slug).name} 뽑음`);
+      const next = botDraft(ctx, pickRecruit(draft, slug));
+      ctx.setUi({ draft: next });
+      // 봇이 이어서 뽑았으면 그것까지 읽어 줍니다.
+      const botPicks = next.picks[1].slice(draft.picks[1].length).map((id) => getCard(id).name);
+      ctx.announce(
+        `플레이어 ${draft.turn + 1}: ${getCard(slug).name} 뽑음${botPicks.length && ctx.ui.bot ? ` · 봇: ${botPicks.join(", ")} 뽑음` : ""}`,
+      );
     },
     "sk-draft-stop"(ctx) {
       const draft = /** @type {Draft} */ (draftOf(ctx));
@@ -1080,7 +1122,7 @@ export const skirmishPage = {
         ctx.announce("한 명은 뽑아야 합니다.");
         return;
       }
-      ctx.setUi({ draft: stopDraft(draft) });
+      ctx.setUi({ draft: botDraft(ctx, stopDraft(draft)) });
     },
     "sk-draft-quit"(ctx) {
       ctx.setUi({ draft: null });
@@ -1089,7 +1131,8 @@ export const skirmishPage = {
       const draft = /** @type {Draft} */ (draftOf(ctx));
       const armies = draftArmies(draft);
       // 뽑은 군단을 이 화면의 군단으로 남겨, 「같은 군단으로 다시」에서도 그대로 씁니다.
-      setSkirmish(ctx, createSkirmish({ seed: randomSeed(), mode: "versus", boardId: boardIdOf(ctx), armies }), {
+      const bot = Boolean(ctx.ui.bot);
+      setSkirmish(ctx, createSkirmish({ seed: randomSeed(), mode: "versus", boardId: boardIdOf(ctx), armies, bot }), {
         draft: null,
         mode: "versus",
         armies,
@@ -1168,11 +1211,13 @@ export const skirmishPage = {
     },
     "sk-end"(ctx) {
       const state = /** @type {State} */ (stateOf(ctx));
-      commit(ctx, state, endSkirmishTurn(state));
+      // 봇 상대면 봇이 자기 차례를 다 둔 뒤에 돌려줍니다.
+      commit(ctx, state, runBot(endSkirmishTurn(state)));
     },
   },
   inputs: {
     "sk-mode": (ctx, el) => ctx.setUi({ mode: el.value }),
+    "sk-opponent": (ctx, el) => ctx.setUi({ bot: el.value === "bot" }),
     "sk-board": (ctx, el) => ctx.setUi({ boardId: el.value }),
     // 계열을 바꾸면 그 자리의 군단은 새 계열의 추천 군단으로 돌아갑니다.
     "sk-pantheon-0": (ctx, el) => changePantheon(ctx, 0, el.value),
@@ -1181,6 +1226,14 @@ export const skirmishPage = {
     "sk-add-1": (ctx, el) => addRecruit(ctx, 1, el),
   },
 };
+
+/** 봇 상대면 봇의 차례인 동안 봇이 뽑습니다. @param {Ctx} ctx @param {Draft} start @returns {Draft} */
+function botDraft(ctx, start) {
+  let draft = start;
+  for (let step = 0; step < 20 && ctx.ui.bot && draft.turn === 1 && !isDraftOver(draft); step += 1)
+    draft = botPick(draft);
+  return draft;
+}
 
 /** @param {Ctx} ctx @param {0 | 1} side @param {string} slug */
 function changePantheon(ctx, side, slug) {

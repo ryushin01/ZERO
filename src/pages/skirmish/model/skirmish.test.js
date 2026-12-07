@@ -5,7 +5,7 @@
 // 주사위는 상태 안의 난수(시드)로 굴리므로, 같은 상태에서는 늘 같은 눈이 나옵니다.
 import { describe, expect, it } from "vitest";
 
-import { autoSkirmish, botTurn } from "../lib/autoplay.js";
+import { autoSkirmish, botTurn, runBot } from "../lib/autoplay.js";
 import { ARMY_PANTHEONS, ARMY_POINTS, armyPoints, recommendArmy, validateArmy } from "./army.js";
 import { BOARDS, getBoard, terrainAt } from "./boards.js";
 import { distance, keyOf } from "./hex.js";
@@ -593,5 +593,36 @@ describe("전술: 교전·협공·돌격·신앙", () => {
     expect(faithOf(old, 0)).toBe(0);
     // 예전 저장에는 번갈아 움직이기의 값이 없으므로, 차례를 넘기면 라운드가 넘어갑니다.
     expect(endSkirmishTurn(old)).toMatchObject({ phase: "play", round: old.round + 1 });
+  });
+});
+
+describe("봇 상대 대전", () => {
+  const withBot = (seed = 7) =>
+    createSkirmish({
+      seed,
+      mode: "versus",
+      boardId: "ruins",
+      armies: [recommendArmy("norse"), recommendArmy("greek")],
+      bot: true,
+    });
+
+  it("넘기기 화면 없이 바로 시작하고, 사람이 넘기면 봇이 두고 다시 사람 차례가 됩니다", () => {
+    const start = withBot();
+    expect(start).toMatchObject({ phase: "play", active: 0, bot: true });
+    // 봇의 차례가 아니면 그대로 돌려줍니다.
+    expect(runBot(start)).toBe(start);
+    const after = runBot(endSkirmishTurn(start));
+    expect(after.active === 0 || after.phase === "over").toBe(true);
+    // 봇이 유닛 하나를 움직였습니다.
+    expect(living(after, 1).some((unit) => unit.moved || unit.acted) || after.round > start.round).toBe(true);
+  });
+
+  it("사람이 계속 넘기기만 해도 판이 끝까지 갑니다", () => {
+    for (const seed of [1, 2, 3]) {
+      let state = withBot(seed);
+      for (let guard = 0; guard < 100 && state.phase !== "over"; guard += 1) state = runBot(endSkirmishTurn(state));
+      expect(state.phase).toBe("over");
+      expect(isSkirmishUsable(JSON.parse(JSON.stringify(state)))).toBe(true);
+    }
   });
 });

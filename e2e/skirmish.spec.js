@@ -183,6 +183,23 @@ test("2인 대전: 유닛 하나씩 번갈아 움직이고, 대상을 고르는 
   expect((await saved(page)).faith).toEqual([0, 0]);
 });
 
+test("봇 상대 대전: 넘기기 화면 없이 시작하고, 넘기면 봇이 두고 내 차례로 돌아온다", async ({ page }) => {
+  await enter(page);
+  await page.getByLabel("놀이 방식").selectOption("versus");
+  await page.getByLabel("상대").selectOption("bot");
+  await expect(page.getByRole("group", { name: "봇의 군단" })).toBeVisible();
+  await page.getByRole("button", { name: "판 시작" }).click();
+  // 넘기기 화면 없이 바로 판이 펼쳐집니다.
+  await expect(page.getByRole("group", { name: /판$/ })).toBeVisible();
+  await page.getByRole("button", { name: "차례 넘기기" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "플레이어 1의 차례" })).toBeVisible();
+  const state = await saved(page);
+  expect(state).toMatchObject({ bot: true, active: 0 });
+  // 봇이 움직인 기록이 남습니다(봇의 유닛 이름이 기록에 나옴).
+  await expect(page.getByRole("heading", { name: /^봇 · 신전/ })).toBeVisible();
+  await expectAccessible(page);
+});
+
 test("군단 드래프트: 번갈아 뽑아 군단을 짜고 그 군단으로 판을 시작한다 @mobile", async ({ page }) => {
   await enter(page);
   await page.getByLabel("놀이 방식").selectOption("versus");
