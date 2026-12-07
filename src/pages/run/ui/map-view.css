@@ -67,11 +67,11 @@
 
 /* 이름과 설명을 위아래로 쌓습니다. */
 .map__arms span,
-/* 세력 한 줄: 왼쪽에 선 */
 .map__factions li {
   display: grid;
 }
 
+/* 세력 한 줄: 왼쪽에 선 */
 .map__factions li {
   padding-left: 10px;
   border-left: 2px solid var(--line);

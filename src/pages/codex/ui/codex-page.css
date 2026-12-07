@@ -1,8 +1,15 @@
+/*
+ * 도감 화면(pages/codex): 탭(신·무구·세력·괴물·전장·유물·계보)과 탭마다의 목록.
+ * 카드 탭은 475장을 한 번에 그리므로, 화면 밖 카드는 그리기를 미루는 규칙(맨 아래)이 있습니다.
+ */
+
+/* 화면 폭이 넓어도 1320px까지만 */
 .codex {
   max-width: 1320px;
   margin: 0 auto;
 }
 
+/* 탭 줄과 거르기 버튼 묶음: 가운데로 모으고 넘치면 다음 줄로 */
 .codex__tabs,
 .codex__group {
   display: flex;
@@ -11,10 +18,12 @@
   gap: 8px;
 }
 
+/* 탭 줄 아래 여백 */
 .codex__tabs {
   margin-bottom: 32px;
 }
 
+/* 알약 모양 버튼(탭·거르기). 누르는 높이 40px */
 .chip {
   min-height: 40px;
   padding: 6px 16px;
@@ -26,10 +35,12 @@
     border-color 0.2s ease-out;
 }
 
+/* 마우스를 올리면 테두리를 진하게 */
 .chip:hover {
   border-color: var(--fg);
 }
 
+/* 켜진 거르기(aria-pressed)와 고른 탭(aria-selected)은 색을 뒤집습니다. 상태를 클래스가 아니라 ARIA 속성으로 나타내 낭독기도 같은 정보를 받습니다. */
 .chip[aria-pressed="true"],
 .chip[aria-selected="true"] {
   background: var(--fg);
@@ -37,6 +48,7 @@
   color: var(--bg);
 }
 
+/* 모은 정도(복원한 신 수) */
 .codex__progress {
   display: grid;
   justify-items: center;
@@ -46,6 +58,7 @@
   text-align: center;
 }
 
+/* 진행 막대의 바탕 */
 .codex__track {
   display: block;
   width: 100%;
@@ -53,6 +66,7 @@
   background: var(--line);
 }
 
+/* 채워진 부분. 폭은 --ratio(0~1)로 정합니다. */
 .codex__fill {
   display: block;
   height: 100%;
@@ -61,10 +75,12 @@
   transition: width 0.6s var(--ease);
 }
 
+/* "475 가운데 120" 같은 글 */
 .codex__progress-text {
   font-size: var(--fs-s);
 }
 
+/* 찾기와 거르기 */
 .codex__filters {
   display: grid;
   justify-items: center;
@@ -72,12 +88,14 @@
   margin-bottom: 24px;
 }
 
+/* 찾기 칸: 레이블과 입력칸 */
 .codex__search {
   display: grid;
   gap: 6px;
   width: min(420px, 100%);
 }
 
+/* 입력칸. 높이 44px */
 .codex__search input {
   min-height: 44px;
   padding: 8px 14px;
@@ -86,12 +104,14 @@
   background: transparent;
 }
 
+/* 히든 카드 구역(붉은 선으로 구분) */
 .codex__hidden {
   margin-top: 56px;
   padding-top: 32px;
   border-top: 1px solid #a3161a;
 }
 
+/* 히든 구역 제목 */
 .codex__hidden-title {
   margin-bottom: 8px;
   text-align: center;
@@ -99,12 +119,14 @@
   color: #a3161a;
 }
 
+/* "N장" 안내 */
 .codex__count {
   margin-bottom: 20px;
   text-align: center;
   color: var(--muted);
 }
 
+/* 카드 격자 */
 .codex__cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
@@ -112,16 +134,19 @@
   justify-items: center;
 }
 
+/* 찾은 것이 없을 때 */
 .codex__empty {
   text-align: center;
 }
 
+/* 괴물 목록 격자 */
 .codex__enemies {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
   gap: 40px 32px;
 }
 
+/* 괴물 하나. container-type: 이 칸의 폭으로 영문 이름 크기를 정합니다. */
 .codex-enemy {
   container-type: inline-size;
   display: grid;
@@ -131,20 +156,24 @@
   border-top: 1px solid var(--line);
 }
 
+/* 이름(영문·한글) */
 .codex-enemy__name {
   display: grid;
   gap: 4px;
   font-weight: 400;
 }
 
+/* 영문 이름의 최대 크기 */
 .codex-enemy__name .display {
   --fit-max: 2.25rem;
 }
 
+/* 한글 이름 */
 .codex-enemy__name .serif {
   font-size: 1.125rem;
 }
 
+/* 정보 표(체력·행동·천적) */
 .codex-enemy__facts {
   display: grid;
   grid-template-columns: max-content 1fr;
@@ -152,10 +181,12 @@
   font-size: var(--fs-s);
 }
 
+/* 항목 이름 */
 .codex-enemy__facts dt {
   font-weight: 600;
 }
 
+/* 괴물 그림(4:3) */
 .codex-enemy__art {
   width: 100%;
 
@@ -167,18 +198,21 @@
   border-radius: 6px;
 }
 
+/* 탭 설명 글 */
 .codex__intro {
   max-width: 44em;
   margin: 0 auto 24px;
   text-align: center;
 }
 
+/* 무구 격자 */
 .codex__arms {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 20px;
 }
 
+/* 세력 표 */
 .codex__table {
   width: 100%;
   min-width: 640px;
@@ -186,12 +220,14 @@
   font-size: var(--fs-s);
 }
 
+/* 표 제목 */
 .codex__table caption {
   margin-bottom: 8px;
   text-align: left;
   color: var(--muted);
 }
 
+/* 칸 */
 .codex__table th,
 .codex__table td {
   padding: 10px 12px;
@@ -200,30 +236,36 @@
   vertical-align: top;
 }
 
+/* 머리 줄 */
 .codex__table thead th {
   border-bottom-color: var(--fg);
 }
 
+/* 표가 넓으면 표만 옆으로 스크롤(도움말과 같은 클래스 이름을 함께 씀) */
 .guide__table-wrap {
   overflow-x: auto;
 }
 
+/* 유물 격자 */
 .codex__relics {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 20px;
 }
 
+/* 휴대폰: 카드 칸을 줄입니다. */
 @media (width <= 640px) {
   .codex__cards {
     grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
   }
 }
 
+/* 전장 탭의 영역(성역·신역·아우터 유니버스) 구역 */
 .codex__realm {
   margin-top: 48px;
 }
 
+/* 영역 제목 */
 .codex__realm-title {
   margin-bottom: 8px;
   font-size: 1.5rem;
@@ -238,22 +280,26 @@
   margin: 0 auto;
 }
 
+/* 계열 하나(<details>: 누르면 펼쳐지는 네이티브 요소) */
 .kin {
   border: 1px solid var(--line);
   border-radius: 6px;
   padding: 12px 16px;
 }
 
+/* 제목 줄(<summary>): 누를 수 있음을 손 모양 커서로 알립니다. */
 .kin summary {
   cursor: pointer;
   font-weight: 600;
 }
 
+/* 출처 */
 .kin__source {
   margin: 8px 0 12px;
   font-size: var(--fs-s);
 }
 
+/* 족보의 목록들: 들여쓰기로 세대를 나타냅니다. */
 .kin__tree,
 .kin__unions,
 .kin__children {
@@ -261,25 +307,30 @@
   padding-left: 1.2em;
 }
 
+/* 맨 위 목록은 들여쓰지 않고 점도 없앱니다. */
 .kin__tree {
   padding-left: 0;
   list-style: none;
 }
 
+/* 짝 목록 */
 .kin__unions {
   list-style: none;
 }
 
+/* 인물과 짝 한 줄 */
 .kin__who,
 .kin__union {
   margin: 4px 0;
   font-size: var(--fs-s);
 }
 
+/* "자녀" 같은 작은 라벨 */
 .kin__label {
   font-size: var(--fs-xs);
 }
 
+/* 카드가 있는 인물의 이름은 버튼입니다(누르면 카드 상세). 버튼의 기본 모양을 지우고 밑줄 글자로 보입니다. */
 .kin__name--card {
   min-height: 24px;
   padding: 0;
@@ -292,8 +343,11 @@
   cursor: pointer;
 }
 
-/* 화면 밖 카드(수백 장)는 그리기·배치를 미뤄, 도감에 들어가거나 거를 때의 작업을 줄입니다.
-   접근성 트리와 찾기(Ctrl+F)에는 그대로 남습니다. 크기는 카드 기본 크기로 자리만 잡아 둡니다. */
+/*
+ * 화면 밖 카드(수백 장)는 그리기·배치를 미뤄, 도감에 들어가거나 거를 때의 작업을 줄입니다(content-visibility: auto).
+ * 접근성 트리와 찾기(Ctrl+F)에는 그대로 남습니다.
+ * contain-intrinsic-size: 아직 그리지 않은 카드의 자리를 카드 기본 크기(168×249)로 미리 잡아, 스크롤 막대가 튀지 않게 합니다.
+ */
 .codex__cards > li {
   content-visibility: auto;
   contain-intrinsic-size: auto 168px auto 249px;

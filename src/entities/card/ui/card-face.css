@@ -51,12 +51,12 @@
 
 /* 누를 수 있는 카드(<button>)에 마우스를 올리거나 키보드 초점이 가면 위로 올라옵니다. */
 button.card:hover,
-/* 키보드 초점 테두리 */
 button.card:focus-visible {
   transform: translateY(-10px);
   box-shadow: 0 18px 40px -16px rgb(0 0 0 / 60%);
 }
 
+/* 키보드 초점 테두리 */
 button.card:focus-visible {
   outline: 3px solid var(--fg);
   outline-offset: 3px;
