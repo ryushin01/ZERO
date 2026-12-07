@@ -22,7 +22,7 @@ import {
   worksOf,
 } from "#entities/figure/index.js";
 import { arkFigureUrl, arkPantheonUrl, CREDITS_URL } from "#shared/config/index.js";
-import { fillWhenLoaded, h } from "#shared/lib/index.js";
+import { elementText, fillWhenLoaded, h } from "#shared/lib/index.js";
 import { isArkArtwork } from "#shared/ui/artwork/index.js";
 import { openDialog } from "#shared/ui/index.js";
 
@@ -237,7 +237,7 @@ export function cardDetail(cardId) {
             { class: "card-detail__facts" },
             h("dt", null, "관장 영역"),
             h("dd", null, card.domains.join(", ")),
-            h("dt", null, "속성"),
+            h("dt", null, "계열"),
             h(
               "dd",
               null,
@@ -245,6 +245,9 @@ export function cardDetail(cardId) {
               card.secondary ? ` · 보조 ${ASPECTS[card.secondary].mark} ${ASPECTS[card.secondary].label}` : "",
               h("span", { class: "muted" }, ` — ${ASPECTS[card.aspect].summary}`),
             ),
+            // 속성(상성): 무엇에 강하고 무엇에 약한지 함께 적습니다.
+            card.element ? h("dt", null, "속성") : null,
+            card.element ? h("dd", null, elementText(card.element)) : null,
             // 아래 항목들은 해당할 때만 그립니다. dt와 dd를 따로 조건으로 두는 까닭은 h()가 null을 건너뛰기 때문입니다.
             faction ? h("dt", null, "세력") : null,
             faction

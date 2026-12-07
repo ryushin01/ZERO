@@ -97,7 +97,7 @@ describe("생김새", () => {
 // forgeEffects(생김새, 주인의 속성): 무구의 효과 목록을 계산
 describe("수치", () => {
   // 전투 속성이면 생김새의 효과 그대로, 다른 속성이면 주 효과를 줄이고 그 속성다운 작은 효과를 덧붙입니다.
-  it("전투의 신은 무기를 온전히 휘두르고, 다른 속성은 주 효과를 줄여 작은 효과를 덧붙입니다", () => {
+  it("전투의 신은 무기를 온전히 휘두르고, 다른 계열은 주 효과를 줄여 작은 효과를 덧붙입니다", () => {
     expect(forgeEffects("blade", "war")).toEqual([{ op: "damage", value: 10 }]);
     expect(forgeEffects("blade", "wisdom")).toEqual([
       { op: "damage", value: 8 },
@@ -123,7 +123,7 @@ describe("수치", () => {
   });
 
   // 두루마리·영약 같은 도구는 속성과 상관없이 정해진 효과
-  it("도구와 보물은 주인의 속성과 상관없이 생김새의 효과를 씁니다", () => {
+  it("도구와 보물은 주인의 계열과 상관없이 생김새의 효과를 씁니다", () => {
     expect(forgeEffects("scroll", "war")).toEqual(FORMS.scroll.effects);
     expect(forgeEffects("elixir", "doom")).toEqual(FORMS.elixir.effects);
   });

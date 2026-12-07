@@ -70,7 +70,7 @@
 | `entities` | `figure`, `card`, `armament`, `bond`, `enemy`, `relic`, `map` | Ark 데이터, 카드·무구 생성 규칙과 카드 앞면, 탈것·동반자, 괴물, 보물, 지도 생성         |
 | `shared`   | `lib`, `ui`, `config`                                         | DOM 도구, 시드 난수, 조사 붙이기, 저장소, 대화상자, Ark 주소                            |
 
-- 슬라이스는 공개 API(`index.js`)로만 가져옵니다. 엔티티끼리는 교차 공개 API(`@x`)로만 읽습니다: 카드·무구가 신화 데이터를(`figure/@x/card.js`, `figure/@x/armament.js`), 무구가 카드의 속성과 효과 문장을(`card/@x/armament.js`) 읽습니다.
+- 슬라이스는 공개 API(`index.js`)로만 가져옵니다. 엔티티끼리는 교차 공개 API(`@x`)로만 읽습니다: 카드·무구가 신화 데이터를(`figure/@x/card.js`, `figure/@x/armament.js`), 무구가 카드의 계열과 효과 문장을(`card/@x/armament.js`) 읽습니다.
 - `package.json`의 `imports`(`#entities/*` 등)를 별칭으로 쓰고, Steiger가 같은 경로를 읽도록 `tsconfig.json`의 `paths`에도 적었습니다.
 - 타입은 JSDoc으로 적고 `pnpm typecheck`(`tsc --checkJs`)로 검사합니다.
 

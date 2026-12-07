@@ -48,7 +48,7 @@ function links(map, row, path) {
 function factionList(run) {
   const status = factionStatus(run.deck.map((c) => getCard(c.id).pantheonSlug)).slice(0, 4);
   if (!status.length)
-    return h("p", { class: "muted map__none" }, "같은 신화 계열의 신을 3장 모으면 세력의 힘이 깨어납니다.");
+    return h("p", { class: "muted map__none" }, "같은 신화의 신을 3장 모으면 세력의 힘이 깨어납니다.");
   return h(
     "ul",
     { class: "map__factions" },

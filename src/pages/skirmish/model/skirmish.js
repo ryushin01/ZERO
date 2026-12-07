@@ -8,7 +8,7 @@
 // - 원정(혼자): 괴물 군단은 내 차례가 끝나면 스스로 움직입니다. 우두머리를 쓰러뜨리면 이기고, 내 지휘관이 쓰러지거나 라운드가 다하면 집니다.
 // - 2인 대전(한 기기): 상대 지휘관을 쓰러뜨리거나 신전 셋을 먼저 차지하면 이깁니다. 차례가 바뀔 때 넘기기 화면을 거칩니다.
 import { ENCOUNTERS, hasEnemy } from "#entities/enemy/index.js";
-import { createRng, rollWith, withJosa } from "#shared/lib/index.js";
+import { createRng, elementRate, rateNote, rollWith, withJosa } from "#shared/lib/index.js";
 
 import { cellsOf, getBoard, hasBoard, sizeOf, startCells, terrainAt } from "./boards.js";
 import { cellName, distance, keyOf, lineBetween, neighbors, sameCell } from "./hex.js";
@@ -358,12 +358,15 @@ function resolveAttack(state, attacker, target) {
     (charge ? 1 : 0) +
     (smite ? 2 : 0) -
     (attacker.statuses.weak > 0 ? 1 : 0);
+  // 상성: 속성이 유리하면 공격 주사위를 배율만큼 늘리고(올림), 불리하면 줄입니다(적어도 1개).
+  const rate = elementRate(attacker.element, target.element);
+  const rolled = rate === 1 ? attackDice : Math.max(1, Math.ceil(attackDice * rate));
   // 방어 주사위: 기본 + 숲에서 원거리 공격을 받으면 +1 − 취약 − 관통
   const cover = ranged && terrainAt(board, target.pos) === "forest";
   const defenseDice =
     target.def + (cover ? 1 : 0) + (target.warded ? 1 : 0) - (target.statuses.vulnerable > 0 ? 1 : 0) - attacker.pierce;
 
-  const attack = rollDice(state, attackDice);
+  const attack = rollDice(state, rolled);
   const defense = rollDice(state, defenseDice);
   const crits = attack.filter((d) => d === 6).length;
   const hits = attack.filter((d) => d === 4 || d === 5).length;
@@ -382,6 +385,7 @@ function resolveAttack(state, attacker, target) {
     flank ? "협공" : "",
     charge ? "돌격" : "",
     smite ? "돌파" : "",
+    rateNote(rate),
     cover ? "숲의 엄폐" : "",
     target.warded ? "방패의 벽" : "",
   ].filter(Boolean);

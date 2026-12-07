@@ -603,7 +603,7 @@ test("홈 화면에 설치할 수 있는 매니페스트와 아이콘이 있습�
 test("도움말이 접근성 검사를 통과합니다 @mobile", async ({ page }) => {
   await page.goto("/#/guide");
   await expect(page.getByRole("heading", { level: 1, name: "도움말" })).toBeVisible();
-  await expect(page.getByRole("table", { name: /속성별 효과/ })).toBeVisible();
+  await expect(page.getByRole("table", { name: /계열별 효과/ })).toBeVisible();
   await expectAccessible(page);
 });
 

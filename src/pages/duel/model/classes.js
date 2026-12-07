@@ -1,6 +1,6 @@
 /**
  * 2인 듀얼의 클래스(직업). 게임에서 흔히 쓰는 직업 이름을 나무위키 「클래스(게임 용어)」의
- * 갈래(기본 클래스의 근접·민첩·마법·성직, 그리고 기타 클래스)대로 모았습니다. 특정 게임의 고유 직업은 넣지 않았습니다.
+ * 유형(기본 클래스의 근접·민첩·마법·성직, 그리고 기타 클래스)대로 모았습니다. 특정 게임의 고유 직업은 넣지 않았습니다.
  * 능력과 덱 구성은 ZERO의 규칙에 맞게 새로 정했습니다.
  *
  * @typedef {"melee" | "agile" | "magic" | "holy" | "other"} ClassGroup
@@ -13,11 +13,11 @@
 
 /** @type {Record<ClassGroup, { label: string, summary: string }>} */
 export const CLASS_GROUPS = {
-  melee: { label: "근접", summary: "무기를 들고 앞에서 싸우는 계열" },
-  agile: { label: "민첩", summary: "기습과 원거리, 속임수에 능한 계열" },
-  magic: { label: "마법", summary: "지식으로 주문을 부리는 계열" },
-  holy: { label: "성직", summary: "믿음과 자연의 힘으로 지키고 치유하는 계열" },
-  other: { label: "기타", summary: "예술·기술·신분 등 전투 밖에서 온 계열" },
+  melee: { label: "근접", summary: "무기를 들고 앞에서 싸우는 유형" },
+  agile: { label: "민첩", summary: "기습과 원거리, 속임수에 능한 유형" },
+  magic: { label: "마법", summary: "지식으로 주문을 부리는 유형" },
+  holy: { label: "성직", summary: "믿음과 자연의 힘으로 지키고 치유하는 유형" },
+  other: { label: "기타", summary: "예술·기술·신분 등 전투 밖에서 온 유형" },
 };
 
 /** @type {Record<PassiveKind, (value: number) => string>} */
@@ -43,7 +43,7 @@ const PASSIVE_TEXT = {
   damageBonus: (v) => `공격 카드의 피해 +${v}`,
 };
 
-/** [id, 이름, 영문, 갈래, 능력, 값, 속성들, 기본 클래스?] */
+/** [id, 이름, 영문, 유형, 능력, 값, 속성들, 기본 클래스?] */
 // 클래스를 한 줄씩 배열로 적어 두고(표처럼 읽기 쉽게), 아래에서 이름 붙은 객체로 바꿉니다.
 const ROWS = /** @type {[string, string, string, ClassGroup, PassiveKind, number, Aspect[], boolean?][]} */ ([
   // 근접
@@ -198,7 +198,7 @@ export function getClass(id) {
 /** 클래스 능력을 문장으로 @param {ClassDef} cls */
 export const describePassive = (cls) => PASSIVE_TEXT[cls.passive](cls.value);
 
-/** 갈래의 클래스들 (기본 클래스가 먼저) @param {ClassGroup} group */
+/** 유형의 클래스들 (기본 클래스가 먼저) @param {ClassGroup} group */
 export const classesOf = (group) =>
   CLASSES.filter((c) => c.group === group).sort((a, b) => Number(b.base) - Number(a.base));
 

@@ -4,7 +4,7 @@ import { BATTLEFIELDS } from "#entities/battlefield/index.js";
 import { ARK_FIGURE_COUNT, FIGURES, PANTHEONS } from "#entities/figure/index.js";
 import { dailyKey, OBLIVION_MAX, OBLIVION_RULES, readRecordsFile, recordsFile } from "#features/run/index.js";
 import { ARK_URL, CREDITS_URL } from "#shared/config/index.js";
-import { h } from "#shared/lib/index.js";
+import { BEATS, ELEMENTS, h } from "#shared/lib/index.js";
 
 import "./guide-page.css";
 
@@ -48,7 +48,8 @@ function view(ctx) {
           ["flow", "한 판의 흐름"],
           ["battle", "전투"],
           ["card", "카드 읽는 법"],
-          ["aspects", "여섯 속성"],
+          ["aspects", "여섯 계열"],
+          ["elements", "속성과 상성"],
           ["armaments", "신화 무구"],
           ["factions", "세력"],
           ["battlefields", "전장"],
@@ -144,17 +145,21 @@ function view(ctx) {
         ),
         h("dt", null, "효과"),
         h("dd", null, "가운데 문장. 손에 든 카드는 힘, 약화, 공명을 반영한 실제 수치를 보여 줍니다."),
-        h("dt", null, "속성"),
-        h("dd", null, "아래쪽 한자. 신이 관장하는 영역에서 나옵니다."),
+        h("dt", null, "계열·속성"),
+        h(
+          "dd",
+          null,
+          "아래쪽 한자와 낱말. 앞의 계열은 효과의 종류를, 뒤의 속성은 상성을 정합니다. 둘 다 신이 관장하는 영역에서 나옵니다.",
+        ),
       ),
     ),
     section(
       "aspects",
-      "여섯 속성",
+      "여섯 계열",
       h(
         "p",
         null,
-        "카드 효과는 손으로 정한 것이 아니라, Ark에 적힌 신의 관장 영역에서 계산합니다. 맨 앞에 적힌 영역이 주 속성, 다음으로 다른 속성의 영역이 보조 속성이 됩니다. 번개·천둥의 신은 모든 적을, 폭풍·바람의 신은 두 번 치고, 속임수의 신은 비용이 0이며, 부활·불사의 신은 손에 남습니다.",
+        "카드 효과는 손으로 정한 것이 아니라, Ark에 적힌 신의 관장 영역에서 계산합니다. 맨 앞에 적힌 영역이 주 계열, 다음으로 다른 계열의 영역이 보조 계열이 됩니다. 번개·천둥의 신은 모든 적을, 폭풍·바람의 신은 두 번 치고, 속임수의 신은 비용이 0이며, 부활·불사의 신은 손에 남습니다.",
       ),
       h(
         "div",
@@ -162,14 +167,14 @@ function view(ctx) {
         h(
           "table",
           { class: "guide__table" },
-          h("caption", { id: "aspect-caption" }, "속성별 효과와 해당 영역의 예"),
+          h("caption", { id: "aspect-caption" }, "계열별 효과와 해당 영역의 예"),
           h(
             "thead",
             null,
             h(
               "tr",
               null,
-              h("th", { scope: "col" }, "속성"),
+              h("th", { scope: "col" }, "계열"),
               h("th", { scope: "col" }, "효과"),
               h("th", { scope: "col" }, "영역의 예"),
             ),
@@ -195,6 +200,65 @@ function view(ctx) {
         ),
       ),
     ),
+    // 속성(상성): 공격하는 쪽과 받는 쪽의 속성으로 피해 배율이 정해집니다(shared/lib/element.js).
+    section(
+      "elements",
+      "속성과 상성",
+      h(
+        "p",
+        null,
+        "신·영웅·괴물은 모두 속성을 하나씩 가집니다. 신이 관장하는 영역에서 정해지며(바다는 물, 번개는 뇌전, 저승은 어둠), 공격하는 쪽과 받는 쪽의 속성에 따라 피해가 늘거나 줄어듭니다. 피규어 게임에서는 공격 주사위 수가 그만큼 늘거나 줄어듭니다. 사서의 기본 카드와 무구는 속성이 없어 그대로입니다.",
+      ),
+      h(
+        "ul",
+        { class: "guide__steps guide__steps--bullets" },
+        h("li", null, "무속성(1티어): 유신만 가집니다. 빛·어둠에게 2배, 그 밖의 속성에게 3배를 줍니다."),
+        h("li", null, "빛·어둠(2티어): 서로에게 1.5배, 여덟 속성에게 1.5배를 줍니다."),
+        h("li", null, "여덟 속성(3티어): 저마다 강한 상대 둘에게 1.5배, 약한 상대 둘에게 0.75배를 줍니다."),
+        h("li", null, "낮은 티어가 높은 티어를 치면 한 등급 차이 0.75배, 두 등급 차이 0.5배입니다."),
+      ),
+      h(
+        "div",
+        { class: "guide__table-wrap", role: "region", "aria-labelledby": "element-caption", tabindex: "0" },
+        h(
+          "table",
+          { class: "guide__table", "aria-describedby": "element-caption" },
+          h("caption", { id: "element-caption" }, "여덟 속성의 상성"),
+          h(
+            "thead",
+            null,
+            h(
+              "tr",
+              null,
+              h("th", { scope: "col" }, "속성"),
+              h("th", { scope: "col" }, "강한 상대(1.5배)"),
+              h("th", { scope: "col" }, "약한 상대(0.75배)"),
+            ),
+          ),
+          h(
+            "tbody",
+            null,
+            Object.entries(BEATS).map(([key, wins]) => {
+              const info = ELEMENTS[/** @type {keyof typeof ELEMENTS} */ (key)];
+              const name = (/** @type {string} */ e) => ELEMENTS[/** @type {keyof typeof ELEMENTS} */ (e)].label;
+              const losses = Object.keys(BEATS).filter((other) => BEATS[other].includes(/** @type {any} */ (key)));
+              return h(
+                "tr",
+                null,
+                h(
+                  "th",
+                  { scope: "row" },
+                  h("span", { class: "guide__mark", "aria-hidden": "true" }, info.mark),
+                  ` ${info.label}`,
+                ),
+                h("td", null, wins.map(name).join(", ")),
+                h("td", null, losses.map(name).join(", ")),
+              );
+            }),
+          ),
+        ),
+      ),
+    ),
     section(
       "armaments",
       "신화 무구",
@@ -215,12 +279,12 @@ function view(ctx) {
       h(
         "p",
         null,
-        "같은 신화 계열의 신을 덱에 3장 모으면 그 계열의 세력이 깨어나고, 5장이면 더 강해집니다. 한국 신화의 ‘홍익인간’은 매 턴 체력을 되찾고, 북유럽 신화의 ‘아스가르드’는 전투를 힘을 얻은 채 시작합니다.",
+        "같은 신화의 신을 덱에 3장 모으면 그 신화의 세력이 깨어나고, 5장이면 더 강해집니다. 한국 신화의 ‘홍익인간’은 매 턴 체력을 되찾고, 북유럽 신화의 ‘아스가르드’는 전투를 힘을 얻은 채 시작합니다.",
       ),
       h(
         "p",
         null,
-        `지도의 ‘사서의 상태’에서 지금 덱의 세력을, 도감의 ‘세력’ 탭에서 ${PANTHEONS.length}개 계열의 세력을 모두 볼 수 있습니다.`,
+        `지도의 ‘사서의 상태’에서 지금 덱의 세력을, 도감의 ‘세력’ 탭에서 신화 ${PANTHEONS.length}곳의 세력을 모두 볼 수 있습니다.`,
       ),
     ),
     section(
@@ -248,7 +312,7 @@ function view(ctx) {
       h(
         "p",
         null,
-        "처음 화면의 ‘2인 듀얼’에서 한 기기로 두 사람이 번갈아 둡니다. 각자 전사·도적·마법사·성직자 같은 클래스를 고르면 그 클래스의 속성에 맞는 신·영웅 카드로 덱이 무작위로 짜이고, 클래스마다 능력이 하나씩 붙습니다.",
+        "처음 화면의 ‘2인 듀얼’에서 한 기기로 두 사람이 번갈아 둡니다. 각자 전사·도적·마법사·성직자 같은 클래스를 고르면 그 클래스의 계열에 맞는 신·영웅 카드로 덱이 무작위로 짜이고, 클래스마다 능력이 하나씩 붙습니다.",
       ),
       h(
         "p",
@@ -286,7 +350,7 @@ function view(ctx) {
         h(
           "li",
           null,
-          "신앙은 차례마다, 신전마다, 적을 쓰러뜨릴 때 모입니다. 독려로 명령을 늘리거나, 지휘관의 속성에 따른 권능(돌파·방패의 벽·묘책·소생·저주·천벌)을 씁니다.",
+          "신앙은 차례마다, 신전마다, 적을 쓰러뜨릴 때 모입니다. 독려로 명령을 늘리거나, 지휘관의 계열에 따른 권능(돌파·방패의 벽·묘책·소생·저주·천벌)을 씁니다.",
         ),
         h("li", null, "상대 지휘관을 쓰러뜨리면 이깁니다. 원정은 우두머리 괴물을, 대전은 신전 셋을 차지해도 이깁니다."),
       ),
@@ -336,7 +400,7 @@ function view(ctx) {
       h(
         "p",
         null,
-        "신과 영웅, 신화 계열의 소개는 ",
+        "신과 영웅, 신화의 소개는 ",
         h(
           "a",
           { href: ARK_URL, target: "_blank", rel: "noopener" },

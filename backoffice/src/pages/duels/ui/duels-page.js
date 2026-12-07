@@ -159,7 +159,7 @@ export const duelsPage = {
                 "tr",
                 null,
                 h("th", { scope: "col" }, "클래스"),
-                h("th", { scope: "col" }, "갈래"),
+                h("th", { scope: "col" }, "유형"),
                 h("th", { scope: "col", class: "num" }, "출전"),
                 h("th", { scope: "col" }, "승률"),
               ),

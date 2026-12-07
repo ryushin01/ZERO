@@ -58,7 +58,7 @@ import {
 } from "../model/skirmish.js";
 import { gearPoints, gearText, KIND_LABEL, pointsOf } from "../model/units.js";
 import { STORAGE_KEYS } from "#shared/config/index.js";
-import { h, randomSeed, srOnly, storage } from "#shared/lib/index.js";
+import { ELEMENTS, h, randomSeed, srOnly, storage } from "#shared/lib/index.js";
 import { hideBoard, showBoard } from "#widgets/battle-stage/index.js";
 import "./skirmish-page.css";
 
@@ -219,7 +219,7 @@ function seat(ctx, side, legend) {
     h("legend", { class: "serif" }, legend),
     picker(
       `sk-pantheon-${side}`,
-      "계열",
+      "신화",
       `sk-pantheon-${side}`,
       ARMY_PANTHEONS.map((p) => ({ value: p.slug, text: p.name })),
       pantheon,
@@ -422,12 +422,12 @@ function setupView(ctx) {
 /** 지금 드래프트(없으면 null) @param {Ctx} ctx @returns {Draft | null} */
 const draftOf = (ctx) => ctx.ui.draft ?? null;
 
-/** 후보 한 명의 소개: 종류·속성·신위, 지휘관이 됐을 때의 권능 @param {string} slug */
+/** 후보 한 명의 소개: 종류·계열·속성·신위, 지휘관이 됐을 때의 권능 @param {string} slug */
 function candidateText(slug) {
   const card = getCard(slug);
   const kind = getFigure(slug)?.kind ?? "other";
   const aspect = /** @type {keyof typeof ASPECTS} */ (card.aspect);
-  return `${KIND_LABEL[kind] ?? "인물"} · ${ASPECTS[aspect]?.label ?? ""} · 신위 ${pointsOf(slug)} · 권능 ${(POWERS[aspect] ?? POWERS.war).name}`;
+  return `${KIND_LABEL[kind] ?? "인물"} · ${ASPECTS[aspect]?.label ?? ""} · ${card.element ? ELEMENTS[card.element].label : ""} · 신위 ${pointsOf(slug)} · 권능 ${(POWERS[aspect] ?? POWERS.war).name}`;
 }
 
 /** 번갈아 뽑는 화면: 남은 후보(버튼)와 두 사람이 뽑은 인물 @param {Draft} draft */
@@ -638,7 +638,7 @@ function unitPanel(state, unit, options) {
     h(
       "p",
       { class: "label" },
-      `${KIND_LABEL[unit.kind] ?? "유닛"} · 체력 ${unit.hp}/${unit.maxHp} · 공격 ${unit.atk} · 방어 ${unit.def} · 이동 ${unit.move} · 사거리 ${unit.range}`,
+      `${KIND_LABEL[unit.kind] ?? "유닛"}${unit.element ? ` · ${ELEMENTS[unit.element].label}` : ""} · 체력 ${unit.hp}/${unit.maxHp} · 공격 ${unit.atk} · 방어 ${unit.def} · 이동 ${unit.move} · 사거리 ${unit.range}`,
     ),
     gear ? h("p", { class: "label muted" }, gear) : null,
     statuses ? h("p", { class: "label" }, statuses) : null,

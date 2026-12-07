@@ -67,7 +67,7 @@ test.describe("오프라인", () => {
 
     await page.goto("/#/guide");
     await expectScreen(page, "도움말");
-    await expect(page.getByRole("table", { name: /속성별 효과/ })).toBeVisible();
+    await expect(page.getByRole("table", { name: /계열별 효과/ })).toBeVisible();
 
     await page.goto("/#/duel");
     await expectScreen(page, "2인 듀얼");
