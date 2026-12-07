@@ -1,10 +1,15 @@
-// README 화면(docs/images/*.jpg: 게임과 운영 백오피스)과 공유 그림(public/og.jpg)을 다시 찍습니다. 판의 상태는 localStorage(zero:run)로 만들어 같은 장면을 찍습니다.
+// README 화면(docs/images/*.jpg: 게임과 운영 백오피스)과 공유 그림(public/og.jpg)을 다시 찍습니다.
+// 판의 상태는 localStorage(zero:run)로 만들어 늘 같은 장면을 찍습니다.
 // 먼저 프로덕션 빌드를 띄워 두세요: pnpm build && pnpm preview
 // 사용: BASE_URL=http://localhost:4173 pnpm screenshots
+//
+// Playwright의 chromium을 테스트가 아니라 "브라우저를 움직이는 도구"로 직접 씁니다.
 import { chromium } from "@playwright/test";
 
+// 찍을 주소와 그림을 둘 폴더
 const BASE = process.env.BASE_URL ?? "http://localhost:4173";
 const OUT = "docs/images";
+
 // 전장 3D(WebGL)를 찍으므로 GPU를 씁니다. macOS는 Metal, 그 밖에는 소프트웨어 렌더러(SwiftShader)로 그립니다.
 const browser = await chromium.launch({
   args:
@@ -13,26 +18,32 @@ const browser = await chromium.launch({
       : ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
 });
 
+// 새 창을 열어 path로 갑니다. viewport: 창 크기, scale: 화소 배율(2면 휴대폰처럼 또렷하게), intro: 입장 인트로를 볼지
 async function open(path = "/", { viewport = { width: 1440, height: 900 }, scale = 1, intro = false } = {}) {
+  // context: 쿠키·저장소가 따로인 브라우저 프로필 하나. 장면마다 새로 만들어 서로 영향을 주지 않게 합니다.
   const context = await browser.newContext({
     viewport,
     deviceScaleFactor: scale,
     isMobile: scale > 1,
     locale: "ko-KR",
   });
+
   // 입장 인트로는 따로 찍고, 나머지는 「다음부터 바로 시작」을 고른 방문자처럼 찍습니다.
+  // addInitScript: 페이지의 스크립트보다 먼저 실행되는 코드
   if (!intro) await context.addInitScript(() => localStorage.setItem("zero:intro", '"skip"'));
   const page = await context.newPage();
   await go(page, path);
   return { page, context };
 }
 
+// 주소로 가서 요청이 잦아들고(networkidle) 글꼴이 준비될 때까지 기다립니다(글꼴이 바뀌는 순간을 찍지 않게).
 async function go(page, path) {
   await page.goto(BASE + path, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(800);
 }
 
+// 조금 기다렸다가 JPEG로 찍습니다. wait: 등장 효과가 끝나기를 기다리는 시간
 async function shot(page, name, wait = 1500) {
   await page.waitForLoadState("networkidle").catch(() => {});
   await page.waitForTimeout(wait);
@@ -40,7 +51,8 @@ async function shot(page, name, wait = 1500) {
   console.log("저장", name);
 }
 
-/** 판 상태를 고치고 다시 그립니다. */
+// 판 상태를 고치고 다시 그립니다. patch는 "run을 받아 고쳐 돌려주는 함수의 본문" 글입니다.
+// page.evaluate는 브라우저 안에서 도는 코드라, 바깥의 함수를 넘길 수 없어 글로 넘겨 new Function으로 만듭니다.
 async function patchRun(page, patch) {
   await page.evaluate((source) => {
     const run = JSON.parse(localStorage.getItem("zero:run"));
@@ -51,7 +63,7 @@ async function patchRun(page, patch) {
   await page.waitForTimeout(800);
 }
 
-/** 그리스 신화가 있는 셋이 나올 때까지 다시 고른 뒤, 그 신화로 시작합니다(무구 아이기스). */
+// 그리스 신화가 있는 셋이 나올 때까지 다시 고른 뒤, 그 신화로 시작합니다(무구 아이기스).
 async function startGreek(page) {
   await go(page, "/#/new");
   for (let i = 0; i < 30; i += 1) {
@@ -63,8 +75,9 @@ async function startGreek(page) {
   await page.getByRole("heading", { level: 1, name: /1장/ }).waitFor();
 }
 
-// 공유 그림(public/og.jpg, 1200×630): 지금 첫 화면을 그대로 찍습니다.
 {
+  // 공유 그림(public/og.jpg, 1200×630): 지금 첫 화면을 그대로 찍습니다.
+  // { … } 로 감싼 것은 블록입니다. 장면마다 page·context라는 같은 이름을 쓰려고 범위를 나눕니다.
   const { page, context } = await open("/", { viewport: { width: 1200, height: 630 } });
   await page.waitForTimeout(2500);
   await page.screenshot({ path: "public/og.jpg", type: "jpeg", quality: 85 });
@@ -72,29 +85,31 @@ async function startGreek(page) {
   await context.close();
 }
 
-// 입장 인트로
 {
+  // 입장 인트로
   const { page, context } = await open("/", { intro: true });
   await shot(page, "intro", 2500);
   await context.close();
 }
 
-// 첫 화면과 새 판 화면
 {
   const { page, context } = await open("/");
+
+  // 첫 화면과 새 판 화면
   await shot(page, "title", 2500);
   await go(page, "/#/new");
   await shot(page, "new");
   await context.close();
 }
 
-// 지도, 전투(드라우그), 정예 보상, 사건, 장착
 {
   const { page, context } = await open("/");
+
+  // 지도, 전투(드라우그), 정예 보상, 사건, 장착
   await startGreek(page);
   await shot(page, "map");
 
-  // 첫 전투의 적을 드라우그로 둡니다.
+  // 첫 전투에 들어가, 적을 드라우그 하나로 둡니다.
   await page.locator("[data-action='enter']").first().click();
   await page.waitForTimeout(800);
   await patchRun(
@@ -122,6 +137,8 @@ async function startGreek(page) {
       page,
       `run.act = ${act}; run.fields[${act}] = "${field.id}"; run.combat.field = ${JSON.stringify(field)}; run.combat.energy = 3; return run;`,
     );
+
+    // 3D 장면이 돌기 시작할 때까지 기다린 뒤, 무구나 카드를 눌러 연출이 한창일 때(0.22초 뒤) 찍습니다.
     await page.locator("canvas.battle-stage[data-stage-state='running']").waitFor();
     await page.waitForTimeout(2500);
     await page.locator(selector).first().click();
@@ -133,9 +150,10 @@ async function startGreek(page) {
     console.log("저장", name);
   }
 
-  // 정예 보상: 카드 셋, 무구 와스 홀과 케리케이온, 유물 암리타
   await patchRun(
     page,
+
+    // 정예 보상: 카드 셋, 무구 와스 홀과 케리케이온, 유물 암리타
     `run.phase = "reward"; run.combat = null;
      run.reward = { title: "정예를 물리쳤습니다", cards: run.deck.slice(0, 3).map((c) => c.id), relics: ["amrita"], relicPick: false,
        cardTaken: false, relicTaken: false, armaments: ["was", "kerykeion"], armamentTaken: false };
@@ -145,7 +163,7 @@ async function startGreek(page) {
   await shot(page, "reward");
   await page.setViewportSize({ width: 1440, height: 900 });
 
-  // 미미르의 샘
+  // 미미르의 샘(사건)
   await patchRun(page, `run.phase = "event"; run.event = "mimir"; run.reward = null; return run;`);
   await shot(page, "event");
 
@@ -153,9 +171,10 @@ async function startGreek(page) {
   await patchRun(page, `run.phase = "event"; run.event = "crimson"; return run;`);
   await shot(page, "hidden-event");
 
-  // 장착: 오딘에 슬레이프니르를 끼웁니다.
   await patchRun(
     page,
+
+    // 장착: 덱에 오딘과 슬레이프니르를 넣고, 오딘에 슬레이프니르와 무구를 끼웁니다.
     `run.phase = "map"; run.event = null;
      run.deck.push({ uid: "shot-odin", id: "odin", up: false }, { uid: "shot-sleipnir", id: "sleipnir", up: false });
      return run;`,
@@ -168,10 +187,12 @@ async function startGreek(page) {
   await context.close();
 }
 
-// 도감: 기사 찾기, 아더 왕 상세, 무구, 세력, 괴물, 유신
 {
+  // 도감: 기사 찾기, 아더 왕 상세, 유신(히든) 상세, 무구·세력·괴물 탭
   const { page, context } = await open("/#/codex");
   await page.getByLabel("이름·영역으로 찾기").fill("기사");
+
+  // 검색 칸의 초점 테두리가 찍히지 않게 초점을 뺍니다.
   await page.evaluate(() => document.activeElement?.blur());
   await shot(page, "codex");
   await page.getByLabel("이름·영역으로 찾기").fill("아더");
@@ -192,8 +213,8 @@ async function startGreek(page) {
   await context.close();
 }
 
-// 오늘의 신화와 판이 끝난 화면
 {
+  // 오늘의 신화와 판이 끝난 화면(갓파에게 진 것으로)
   const { page, context } = await open("/#/new/daily");
   await shot(page, "daily");
   await page
@@ -208,9 +229,10 @@ async function startGreek(page) {
   await context.close();
 }
 
-// 2인 듀얼: 성기사 대 강령술사, 플레이어 1이 패를 본 화면
 {
   const { page, context } = await open("/");
+
+  // 2인 듀얼: 성기사 대 강령술사, 플레이어 1이 패를 본 화면
   await page.getByRole("link", { name: "2인 듀얼" }).click();
   await page.getByLabel("클래스").first().selectOption("paladin");
   await page.getByLabel("클래스").nth(1).selectOption("necromancer");
@@ -220,8 +242,8 @@ async function startGreek(page) {
   await context.close();
 }
 
-// 모바일
 {
+  // 모바일(390×844, 2배율): 첫 화면과 전투
   const { page, context } = await open("/", { viewport: { width: 390, height: 844 }, scale: 2 });
   await shot(page, "mobile-title", 2500);
   await startGreek(page);
@@ -235,15 +257,17 @@ async function startGreek(page) {
   await context.close();
 }
 
-// 운영 백오피스: 대시보드의 Works 구역, 카드 목록, 카드 편집(오류가 난 상태), 메뉴, 휴대폰
 {
+  // 운영 백오피스: 대시보드의 Works 구역, 카드 목록, 카드 편집(오류가 난 상태), 메뉴, 휴대폰
+  // enter: 백오피스 주소로 가서, 데모 입장 버튼이 보이면 누르고 화면 제목을 기다립니다.
   const enter = async (page, hash = "") => {
     await go(page, `/backoffice/${hash}`);
     const demo = page.getByRole("button", { name: "관리자로 둘러보기" });
     if (await demo.count()) await demo.click();
     await page.getByRole("heading", { level: 1 }).first().waitFor();
   };
-  /** Works 구역이 화면 위쪽에 오도록 내립니다(이 구역에 닿으면 낮에서 밤으로 바뀜). */
+
+  // Works 구역이 화면 위쪽에 오도록 내립니다(이 구역에 닿으면 낮에서 밤으로 바뀜).
   const toWorks = async (page) => {
     await page.getByRole("heading", { name: "Works" }).evaluate((el) => {
       window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 120 });
@@ -263,18 +287,21 @@ async function startGreek(page) {
   await page.getByRole("link", { name: "오딘", exact: true }).click();
   await page.getByLabel("1번 효과 수치").fill("많이");
   await page.getByRole("button", { name: "저장" }).click();
+
   // 오류 칸으로 초점이 가며 내려간 화면을, 오류 문구가 보이는 만큼만 다시 올립니다.
   await page.getByLabel("1번 효과 수치").evaluate((el) => {
     window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 560) });
   });
   await shot(page, "backoffice-editor");
 
+  // 메뉴(모달)를 연 모습
   await enter(page, "#/dashboard");
   await page.getByRole("button", { name: "메뉴 열기" }).click();
   await page.getByRole("dialog", { name: "백오피스 메뉴" }).waitFor();
   await shot(page, "backoffice-nav", 2000);
   await context.close();
 
+  // 휴대폰 크기의 백오피스
   const mobile = await open("/backoffice/", { viewport: { width: 390, height: 844 }, scale: 2 });
   await enter(mobile.page);
   await toWorks(mobile.page);
@@ -282,4 +309,5 @@ async function startGreek(page) {
   await mobile.context.close();
 }
 
+// 브라우저를 닫아야 스크립트가 끝납니다.
 await browser.close();
