@@ -6,6 +6,7 @@
  * @typedef {{ cost: string, cooldown: string, rarity: string, released: boolean, effects: EffectInput[] }} EditForm
  */
 
+// 양식의 값은 모두 "글자"로 들고 있다가(입력 중에는 "1a"처럼 틀린 값도 있을 수 있음) 저장할 때 검사해 숫자로 바꿉니다.
 export const MAX_EFFECTS = 6;
 
 /** 효과 종류 이름 */
@@ -64,6 +65,7 @@ const toInt = (text) => (/^\d+$/.test(text.trim()) ? Number(text.trim()) : null)
  * @param {EditForm} form @param {{ cooldown?: boolean }} [options]
  * @returns {Record<string, string>}
  */
+// 칸마다 검사해 { 칸 id: 오류 글 } 표를 돌려줍니다. 비어 있으면 통과입니다.
 export function validateForm(form, { cooldown = false } = {}) {
   /** @type {Record<string, string>} */
   const errors = {};
@@ -97,6 +99,7 @@ export const effectsOf = (form) =>
   });
 
 /** 두 효과 목록이 같은지 @param {object[]} a @param {object[]} b */
+// 두 목록을 JSON 글자로 바꿔 비교하는 간단한 방법(칸의 순서가 같을 때만 통함. normalizeEffects가 순서를 맞춰 줌)
 export const sameEffects = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /** 원래 효과를 비교할 수 있게 같은 모양으로 @param {{ op: string, value: number, times?: number, all?: boolean, pierce?: boolean }[]} effects */

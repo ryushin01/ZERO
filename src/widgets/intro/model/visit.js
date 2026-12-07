@@ -4,7 +4,8 @@ import { storage } from "#shared/lib/index.js";
 /** 다음 방문부터 인트로를 건너뛰기로 했는지 */
 export const isIntroSkipped = () => storage.read(STORAGE_KEYS.intro, null) === "skip";
 
-/** 다음 방문부터 인트로 건너뛰기를 저장하거나 지웁니다. @param {boolean} skip */
+// 다음 방문부터 인트로 건너뛰기를 저장하거나 지웁니다.
+/** @param {boolean} skip */
 export function rememberIntroSkip(skip) {
   if (skip) storage.write(STORAGE_KEYS.intro, "skip");
   else storage.remove(STORAGE_KEYS.intro);

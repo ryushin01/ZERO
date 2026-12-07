@@ -4,8 +4,10 @@
  * 키워드 대신 더 강한 고유 효과가 붙습니다.
  *
  * 짝(누가 누구를 타거나 곁에 두는지)은 Ark의 `figure/model/bonds.ts`에서 `sync:ark`로 받은 `data/bonds.json`을 쓰고,
- * 짝마다 붙는 효과(게임 규칙)는 이 파일의 BOND_RULES에 둡니다.
+ * 짝마다 붙는 효과(게임 규칙)는 이 파일의 BOND_RULES에 둡니다. (자료는 Ark, 규칙은 ZERO라는 나눔)
  *
+ * - Keyword: 탈것·동반자가 가진 기본 효과의 이름 / Partner: 끼울 수 있는 탈것·동반자
+ * - BondRule: 짝의 고유 효과(innate: 전투 첫 턴에 손에 들어옴, costDelta: 비용 변화)
  * @typedef {"agile" | "vanguard" | "flight" | "scout" | "guard" | "mend"} Keyword
  * @typedef {{ op: string, value: number, all?: boolean }} BondEffect
  * @typedef {{ slug: string, relation: "mount" | "companion", keyword: Keyword }} Partner
@@ -15,6 +17,7 @@
  */
 import arkBonds from "../data/bonds.json" with { type: "json" };
 
+// 키워드마다의 이름, 설명, 실제 효과
 /** @type {Record<Keyword, { label: string, text: string, effects: BondEffect[], innate?: boolean }>} */
 export const KEYWORDS = {
   agile: { label: "기동", text: "카드 1장 뽑기", effects: [{ op: "draw", value: 1 }] },
@@ -25,7 +28,8 @@ export const KEYWORDS = {
   mend: { label: "치유", text: "체력 4 회복", effects: [{ op: "heal", value: 4 }] },
 };
 
-/** 다른 카드에 끼울 수 있는 탈것·동반자 (Ark의 카드) @type {Partner[]} */
+// 다른 카드에 끼울 수 있는 탈것(mount)·동반자(companion). 모두 Ark에 있는 인물의 카드입니다.
+/** @type {Partner[]} */
 export const PARTNERS = [
   { slug: "sleipnir", relation: "mount", keyword: "vanguard" },
   { slug: "pegasus", relation: "mount", keyword: "flight" },
@@ -46,7 +50,9 @@ export const PARTNERS = [
   { slug: "kim-quy", relation: "companion", keyword: "guard" },
 ];
 
-/** 신화 속 짝마다 붙는 효과. 키는 "rider:partner" @type {Record<string, BondRule>} */
+// 신화 속 짝마다 붙는 고유 효과. 열쇠는 "타는 쪽:탈것" 모양입니다.
+// Ark에 새 짝이 생겼는데 여기에 효과가 없으면 동기화가 멈춥니다(규칙을 먼저 더해야 함).
+/** @type {Record<string, BondRule>} */
 const BOND_RULES = {
   "odin:sleipnir": {
     title: "아홉 세계를 달리는 여덟 다리",
@@ -157,21 +163,26 @@ const BOND_RULES = {
   },
 };
 
-/** Ark의 짝 가운데 ZERO에 효과가 있는 것 @type {Bond[]} */
+// Ark의 짝 가운데 ZERO에 효과가 있는 것. Ark의 짝 정보에 ZERO의 규칙을 펼쳐 합칩니다({ ...b, ...규칙 }).
+/** @type {Bond[]} */
 export const BONDS = /** @type {ArkBond[]} */ (arkBonds)
   .filter((b) => BOND_RULES[`${b.rider}:${b.partner}`])
   .map((b) => ({ ...b, ...BOND_RULES[`${b.rider}:${b.partner}`] }));
 
-/** 이 신의 탈것·동반자와, 이 존재를 타거나 곁에 둔 신 (Ark의 짝 그대로) @param {string} slug */
+// 이 신의 탈것·동반자와, 이 존재를 타거나 곁에 둔 신 (Ark의 짝 그대로. 카드 상세가 보여 줌)
+/** @param {string} slug */
 export const arkBondsOf = (slug) =>
   /** @type {ArkBond[]} */ (arkBonds).filter((b) => b.rider === slug || b.partner === slug);
 
+// slug로 바로 찾는 표
 const PARTNER_BY_SLUG = new Map(PARTNERS.map((p) => [p.slug, p]));
 
-/** 끼울 수 있는 탈것·동반자인지 @param {string | null | undefined} slug */
+// 끼울 수 있는 탈것·동반자인지(맞으면 그 정보, 아니면 undefined)
+/** @param {string | null | undefined} slug */
 export const partnerOf = (slug) => (slug ? PARTNER_BY_SLUG.get(slug) : undefined);
 
-/** 짝이면 고유 결속 @param {string | null | undefined} rider @param {string} partner */
+// 신화 속 짝이면 그 고유 결속
+/** @param {string | null | undefined} rider @param {string} partner */
 export const bondOf = (rider, partner) => BONDS.find((b) => b.rider === rider && b.partner === partner);
 
 /**
@@ -181,6 +192,7 @@ export const bondOf = (rider, partner) => BONDS.find((b) => b.rider === rider &&
  */
 export function bondEffects(rider, partner) {
   const bond = bondOf(rider, partner);
+  // 신화 속 짝이면 고유 효과
   if (bond) {
     return {
       title: bond.title,
@@ -190,6 +202,7 @@ export function bondEffects(rider, partner) {
       costDelta: bond.costDelta ?? 0,
     };
   }
+  // 짝이 아니면 탈것·동반자의 키워드 효과
   const p = /** @type {Partner} */ (partnerOf(partner));
   const k = KEYWORDS[p.keyword];
   return { title: k.label, text: k.text, effects: k.effects, innate: Boolean(k.innate), costDelta: 0 };

@@ -25,6 +25,7 @@ import { storage } from "#shared/lib/index.js";
  */
 
 /** 이 브라우저에 저장된 백오피스 패치 */
+// "초안(draft)" = 백오피스가 이 브라우저에 저장해 둔 밸런스 패치. 게임과 같은 열쇠(zero:balance)를 씁니다.
 export const loadDraft = () => readStoredBalance();
 
 /** @param {Balance} draft @returns {Balance} 저장한 값 */
@@ -49,6 +50,7 @@ export const effectiveBalance = (draft) => mergeBalance(FILE_BALANCE, draft);
  * @param {Balance} draft @param {K} section @param {string} id @param {Balance[K][string] | null} patch
  * @returns {Balance}
  */
+// 받은 초안을 고치지 않고 새 객체를 만들어 돌려줍니다(불변). 원래 값과 같아진 칸은 지워 패치를 작게 유지합니다.
 export function setPatch(draft, section, id, patch) {
   const next = { ...draft[section] };
   if (!patch || Object.keys(patch).length === 0) delete next[id];
@@ -93,6 +95,7 @@ export function exportText(draft) {
  * @param {string} text @param {KnownIds} known
  * @returns {{ ok: true, value: Balance } | { ok: false, errors: string[] }}
  */
+// 가져오기: JSON으로 읽고 → 모양 검사(parseBalance) → 지금 있는 id인지 검사. 하나라도 틀리면 가져오지 않습니다.
 export function readImport(text, known) {
   /** @type {unknown} */
   let json;

@@ -1,3 +1,5 @@
+// 사건 자료와 그 선택지의 효과. 사건 하나는 { 제목, 그림으로 보일 신, 이야기 글, 선택지들 } 모양입니다.
+// 선택지의 apply(run, tools)는 "이미 복사된 판"을 받아 직접 고칩니다(복사는 run.js의 chooseEvent가 미리 해 둠).
 import { ARMAMENT_SLOTS, ARMAMENTS, HIDDEN_ARMAMENTS } from "#entities/armament/index.js";
 import { getCard } from "#entities/card/index.js";
 import { withJosa } from "#shared/lib/index.js";
@@ -20,6 +22,7 @@ import { withJosa } from "#shared/lib/index.js";
  */
 
 /** @param {Run} run @param {number} amount */
+// 체력을 잃되 사건으로 쓰러지지는 않게 1 아래로 내리지 않습니다.
 const loseHp = (run, amount) => {
   run.hp = Math.max(1, run.hp - amount);
 };
@@ -32,14 +35,17 @@ const hasArmSlot = (run) =>
   run.armaments.filter((id) => !HIDDEN_ARMAMENTS.some((a) => a.id === id)).length < ARMAMENT_SLOTS;
 
 /** @param {Run} run @param {string} title @param {import("./run.js").Reward["cards"]} cards */
+// 사건의 결과로 카드 고르기 보상 화면을 엽니다(전투 보상 화면을 그대로 빌려 씀).
 const offerCards = (run, title, cards) => {
   run.phase = "reward";
   run.reward = { title, cards, relics: [], relicPick: false, cardTaken: false, relicTaken: false };
 };
 
+// 모든 사건이 함께 쓰는 "지나간다" 선택지. apply가 빈 함수라 아무 일도 일어나지 않습니다.
 const leave = { id: "leave", label: "지나간다", result: "", apply: () => {} };
 
 /** @type {EventDef[]} */
+// 선택지의 칸: label 단추 글, result 고른 뒤의 안내, available 고를 수 있는 조건(없으면 늘 가능), apply 효과
 export const EVENTS = [
   {
     id: "oracle",
@@ -55,6 +61,7 @@ export const EVENTS = [
         id: "listen",
         label: "신탁을 듣는다 · 체력 6을 잃고 무작위 카드 2장 강화",
         result: "신탁의 말이 카드에 새겨졌습니다.",
+        // 둘째 인수(도구 묶음)에서 필요한 것만 구조 분해로 꺼내 씁니다.
         apply(run, { roll }) {
           loseHp(run, 6);
           const candidates = run.deck.filter((c) => !c.up).map((c) => c.uid);
@@ -342,6 +349,7 @@ export const HIDDEN_EVENT = {
 /** 사건 칸에서 히든 사건이 열릴 확률 (덱에 유신이 없을 때) */
 export const HIDDEN_EVENT_CHANCE = 0.08;
 
+// id로 바로 찾는 표(히든 사건 포함)
 const BY_ID = new Map([...EVENTS, HIDDEN_EVENT].map((e) => [e.id, e]));
 
 /** 지금 있는 사건인지. 저장된 판이 가리키는 사건을 확인할 때 씁니다. @param {unknown} id */

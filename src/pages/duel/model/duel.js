@@ -22,11 +22,15 @@ import { createRng, rollWith, withJosa } from "#shared/lib/index.js";
  * }} DuelState
  */
 
+// 듀얼의 규칙 엔진. 한 판의 전투(features/run의 combat.js)와 같은 방식의 순수 함수들입니다:
+// 상태를 복사해 고친 새 상태를 돌려주고, 화면은 그 상태를 그리기만 합니다.
+// 차례마다 뽑는 카드 수와 받는 에너지
 const DUEL_HAND = 5;
 const DUEL_ENERGY = 3;
 /** 덱: 클래스 속성의 신·영웅 카드 10장 + 필봉 2장 + 서가 2장 */
 const FIGURE_COUNT = 10;
 
+// 상태를 깊은 복사 / 상태 안의 난수로 굴리기(다른 파일과 같은 도우미)
 const clone = (/** @type {DuelState} */ s) => structuredClone(s);
 
 const roll = rollWith;
@@ -44,12 +48,14 @@ const log = (state, text, side = null) => {
 export function buildDeck(classId, seed, prefix) {
   const cls = getClass(classId);
   const rng = createRng(seed);
+  // 클래스의 속성에 맞는 카드만 후보로 삼습니다.
   const pool = FIGURE_CARDS.filter(
     (c) => cls.aspects.includes(c.aspect) || (c.secondary && cls.aspects[0] === c.secondary),
   );
   const legends = rng.shuffle(pool.filter((c) => c.rarity === "legend")).slice(0, 2);
   const others = rng.shuffle(pool.filter((c) => c.rarity !== "legend")).slice(0, FIGURE_COUNT - legends.length);
   const ids = [...legends, ...others].map((c) => c.id);
+  // 기본 카드 넷을 더하고, 장마다 고유 번호를 붙여 섞습니다.
   const all = [...ids, "quill", "quill", "shelf", "shelf"];
   return all.map((id, i) => ({ uid: `${prefix}-${i}`, id, up: false }));
 }
@@ -75,12 +81,15 @@ function makeDuelist(name, classId, deck) {
 }
 
 /** @param {Duelist} p @param {string} kind */
+// 그 플레이어의 클래스가 이 종류의 능력을 가졌으면 그 값을, 아니면 0을 돌려줍니다.
+// (능력마다 if를 따로 쓰지 않고 "값이 0보다 큰가"로 한 번에 다루려는 것)
 const passive = (p, kind) => {
   const cls = getClass(p.classId);
   return cls.passive === kind ? cls.value : 0;
 };
 
 /** @param {DuelState} state @param {0 | 1} side @param {number} count */
+// 카드를 뽑습니다(손이 가득 차면 멈추고, 더미가 떨어지면 버린 카드를 섞어 다시 씀).
 function drawCards(state, side, count) {
   const p = state.players[side];
   for (let i = 0; i < count; i += 1) {
@@ -181,6 +190,7 @@ function applyRage(who) {
 }
 
 /** @param {DuelState} state */
+// 누가 쓰러졌는지 보고 승자를 정합니다.
 function checkOver(state) {
   for (const side of /** @type {const} */ ([0, 1])) {
     if (state.players[side].hp <= 0) {
@@ -203,6 +213,7 @@ export function reveal(prev) {
 }
 
 /** @param {DuelState} state @param {string} uid */
+// 카드를 낼 수 있는지와, 못 내면 그 까닭
 export function canPlayDuel(state, uid) {
   if (state.phase !== "play") return { ok: false, reason: "지금은 카드를 낼 수 없습니다." };
   const p = state.players[state.active];
@@ -351,6 +362,7 @@ export function isDuelUsable(saved) {
   // 차례·단계가 맞지 않으면 화면이 없는 플레이어나 승자를 그리려다 멈춥니다.
   if (![0, 1].includes(saved.active) || !["handoff", "play", "over"].includes(saved.phase)) return false;
   if (saved.phase === "over" && ![0, 1].includes(saved.winner)) return false;
+  // 카드 더미가 모두 지금 있는 카드인지
   const pile = (/** @type {unknown} */ list) =>
     Array.isArray(list) && list.every((c) => c && typeof c.id === "string" && hasCard(c.id));
   return saved.players.every(

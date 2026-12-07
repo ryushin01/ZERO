@@ -8,6 +8,9 @@ import { h } from "#shared/lib/index.js";
 
 import "./guide-page.css";
 
+// 도움말 화면: 게임 규칙 설명, 용어 풀이, 설정(움직임), 기록 내보내기·불러오기·지우기.
+// 대부분이 글이라 코드는 "절(section) 하나를 만드는 도우미"와 맨 아래의 동작들이 전부입니다.
+// 절 하나: id는 목차 링크가 가리킬 곳, title은 절 제목(h2)
 /** @param {string} id @param {string} title @param {...any} body */
 const section = (id, title, ...body) =>
   h(
@@ -373,6 +376,7 @@ function view(ctx) {
 }
 
 /** @type {import("#app/render/app.js").Page} */
+// 도움말 화면의 규약 객체. actions는 클릭, inputs는 입력(파일 고르기)을 받습니다.
 export const guidePage = {
   title: () => "도움말",
   surface: () => "light",
@@ -398,6 +402,8 @@ export const guidePage = {
       ctx.announce("기록을 지웠습니다.");
     },
     "export-records": (ctx) => {
+      // 기록 내보내기: 기록을 보기 좋은 JSON 글자로 만들고(들여쓰기 2칸), 그것을 담은 임시 파일 주소(Blob URL)를 만들어
+      // 보이지 않는 링크를 눌러 내려받게 합니다. 서버 없이 브라우저만으로 파일을 만드는 표준 방법입니다.
       const text = JSON.stringify(recordsFile(ctx.records, ctx.settings), null, 2);
       const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
       const link = document.createElement("a");
@@ -418,6 +424,7 @@ export const guidePage = {
     "records-file": (ctx, el, event) => {
       // 파일을 고르면 input과 change가 함께 오므로 change에서 한 번만 읽습니다.
       if (event.type !== "change") return;
+      // 기록 불러오기: 고른 파일을 글자로 읽어(file.text()는 Promise) 검사한 뒤, 바꿔도 되는지 물어보고 바꿉니다.
       const file = el.files?.[0];
       el.value = "";
       if (!file) return;

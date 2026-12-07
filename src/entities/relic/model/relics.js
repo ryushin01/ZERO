@@ -1,6 +1,7 @@
 /**
  * 신화 속 보물. 정예와 보스를 쓰러뜨리면 얻습니다. 휘두르는 무기는 무구(entities/armament)로 따로 둡니다.
- * 효과는 전투 엔진이 id로 확인합니다.
+ * 효과는 전투 엔진이 id로 확인합니다(예: hasRelic 식으로 "draupnir를 가졌는가").
+ * text는 화면에 보이는 효과 설명, lore는 그 보물의 신화 속 이야기입니다.
  *
  * @typedef {{ id: string, name: string, origin: string, text: string, lore: string }} RelicDef
  */
@@ -72,11 +73,14 @@ export const RELICS = [
   },
 ];
 
+// id로 바로 찾는 표
 const BY_ID = new Map(RELICS.map((r) => [r.id, r]));
 
+// 그런 유물이 있는지(저장된 판을 검사할 때 씀)
 /** @param {string} id */
 export const hasRelic = (id) => BY_ID.has(id);
 
+// 유물 꺼내기. 없는 id면 조용히 넘어가지 않고 오류를 던져 잘못을 바로 드러냅니다.
 /** @param {string} id */
 export function getRelic(id) {
   const relic = BY_ID.get(id);

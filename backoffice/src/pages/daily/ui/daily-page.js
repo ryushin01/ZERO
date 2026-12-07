@@ -4,6 +4,7 @@ import { addDays, dayLabel } from "#bo/shared/lib/index.js";
 import { button, field, pageTitle, statusNote } from "#bo/shared/ui/index.js";
 import { h, randomSeed } from "#shared/lib/index.js";
 
+// 미리 보여 줄 날 수와, 시드로 쓸 수 있는 가장 큰 값(31비트)
 const DAYS = 14;
 const MAX_SEED = 2 ** 31 - 1;
 
@@ -11,6 +12,7 @@ const MAX_SEED = 2 ** 31 - 1;
  * 오늘의 신화 일정: 오늘부터 2주 동안 날마다 길잡이 후보·전장·보스를 미리 보고, 날짜의 시드를 고정할 수 있습니다.
  * @type {import("#bo/shared/lib/page.js").Page}
  */
+// 일정 화면: 앞으로 2주의 길잡이 후보·전장·보스를 미리 보고, 날짜마다 시드를 고정할 수 있습니다.
 export const dailyPage = {
   title: () => "오늘의 신화 일정",
   view(ctx) {

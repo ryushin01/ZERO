@@ -7,9 +7,11 @@ import { h } from "#shared/lib/index.js";
 
 /** @typedef {import("#app/render/app.js").PageContext} Ctx */
 
+// 쉼터·성소·사건이 함께 쓰는 장면 틀: 왼쪽에 신의 그림, 오른쪽에 제목·글·선택지
 /** @param {{ en: string, title: string, lead: string, figure?: string, card?: string }} head @param {Node[]} body */
 function scene(head, body) {
   const figure = head.figure ? getFigure(head.figure) : null;
+
   // Ark에 없는 카드(히든)는 카드 그림만 보여 주고 Ark로 잇지 않습니다.
   const card = head.card ? getCard(head.card) : null;
   const shown = figure ? getCard(figure.slug) : card;
@@ -59,6 +61,7 @@ function scene(head, body) {
   );
 }
 
+// 선택지 단추 하나. 고를 수 없으면 aria-disabled와 함께 까닭(disabled)을 적어 둡니다.
 /** @param {{ action: string, label: string, detail: string, disabled?: string | null, id?: string }} option */
 function choice({ action, label, detail, disabled = null, id }) {
   return h(
@@ -80,9 +83,11 @@ function choice({ action, label, detail, disabled = null, id }) {
   );
 }
 
+// 쉼터: 쉬거나(회복) 카드 하나를 강화합니다.
 /** @param {Ctx} ctx */
 export function restView(ctx) {
   const run = /** @type {NonNullable<Ctx["run"]>} */ (ctx.run);
+  // 실제로 찰 체력(최대 체력을 넘지 않음). 0이면 쉴 필요가 없습니다.
   const heal = Math.min(restAmount(run), run.maxHp - run.hp);
   const canUpgrade = run.deck.some((c) => !c.up);
   return scene({ en: "Hearth", title: "쉼터", lead: `모닥불 곁에서 숨을 고릅니다. 체력 ${run.hp} / ${run.maxHp}.` }, [
@@ -105,6 +110,7 @@ export function restView(ctx) {
   ]);
 }
 
+// 성소: 카드를 덜어 내거나 강화합니다.
 /** @param {Ctx} ctx */
 export function shrineView(ctx) {
   const run = /** @type {NonNullable<Ctx["run"]>} */ (ctx.run);
@@ -132,6 +138,7 @@ export function shrineView(ctx) {
   );
 }
 
+// 사건: 신화 속 장소의 이야기와 선택지
 /** @param {Ctx} ctx */
 export function eventView(ctx) {
   const run = /** @type {NonNullable<Ctx["run"]>} */ (ctx.run);
@@ -143,6 +150,7 @@ export function eventView(ctx) {
       { class: "choices" },
       event.choices.map((c) => {
         const [label, detail = ""] = c.label.split(" · ");
+        // 조건이 맞지 않는 선택지는 고를 수 없다고 표시합니다.
         const disabled = c.available && !c.available(run) ? "지금은 고를 수 없습니다" : null;
         return choice({ action: "choose", id: c.id, label, detail, disabled });
       }),
@@ -151,9 +159,11 @@ export function eventView(ctx) {
   ]);
 }
 
+// 고를 수 없는 단추인지
 /** @param {HTMLElement} el */
 const blocked = (el) => el.getAttribute("aria-disabled") === "true";
 
+// 쉼터·성소·사건의 동작들. 고를 수 없는 단추를 누르면 까닭을 알리고 끝냅니다.
 /** @type {Record<string, (ctx: Ctx, el: HTMLElement) => void>} */
 export const campActions = {
   rest(ctx, el) {

@@ -9,10 +9,12 @@ import { h } from "#shared/lib/index.js";
  * @typedef {import("#shared/lib/balance/index.js").Balance} Balance
  */
 
+// 괴물 등급의 한글 이름, 장 번호, 영역 이름 목록
 const TIER_LABEL = { normal: "일반", elite: "정예", boss: "보스" };
 const ACTS = /** @type {const} */ ([1, 2, 3]);
 const REALM_KEYS = /** @type {const} */ (["sanctuary", "divine", "outer", "rift"]);
 
+// 글자를 0 이상의 정수로. 정수가 아니면 null(정규식 ^\d+$ 는 "숫자만으로 된 글자")
 const toInt = (/** @type {string} */ text) => (/^\d+$/.test(text.trim()) ? Number(text.trim()) : null);
 
 /**
@@ -41,6 +43,7 @@ const cellInput = ({ id, label, value, error, attrs = {} }) =>
 const draftValue = (ctx, key, fallback) => ctx.ui.values?.[key] ?? fallback;
 
 /** @type {import("#bo/shared/lib/page.js").Page} */
+// 세계 설정 화면: 전장의 효과 수치와 판에 나올지, 괴물의 체력, 장마다의 보스 후보를 고칩니다.
 export const worldPage = {
   title: () => "전장·괴물·보스",
   view(ctx) {
@@ -370,6 +373,7 @@ export const worldPage = {
  * @param {PageContext} ctx @param {Record<string, string>} errors @param {Balance} draft @param {string} message
  * @param {boolean} [focused] 이미 초점을 정했는지
  */
+// 저장 마무리: 오류가 있으면 오류를 보이고 첫 오류 칸으로 초점을, 없으면 패치를 반영하고 안내합니다.
 function finish(ctx, errors, draft, message, focused = false) {
   const keys = Object.keys(errors);
   if (keys.length) {

@@ -32,6 +32,7 @@ const stat = (number, lines) => h("div", { class: "stat" }, h("span", { class: "
  * 대시보드: 레퍼런스의 첫 화면(큰 이름)과 작품(Works) 구역을 그대로 옮겨, 운영 영역마다 작품 블록 하나를 둡니다.
  * @type {import("#bo/shared/lib/page.js").Page}
  */
+// 대시보드: 카드·무구 수, 고친 항목 수, 오늘의 신화 등 요약과 각 화면으로 가는 블록
 export const dashboardPage = {
   title: () => "대시보드",
   view(ctx) {

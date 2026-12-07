@@ -1,4 +1,6 @@
 /**
+ * features/run의 공개 API. "한 판"을 이루는 규칙(전투, 판 흐름, 사건, 오늘의 신화, 기록, 난이도)을 내보냅니다.
+ * 여기 함수들은 화면(DOM)을 전혀 모르는 순수 함수라, 브라우저 없이도 테스트할 수 있습니다.
  * @typedef {import("./model/run.js").Run} Run
  * @typedef {import("./model/combat.js").CombatState} CombatState
  * @typedef {import("./model/combat.js").CardInstance} CardInstance

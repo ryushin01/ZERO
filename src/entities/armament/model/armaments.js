@@ -1,5 +1,8 @@
+// 무구 목록. 손으로 수치를 맞춘 무구(TUNED)와 Ark 유물에서 계산해 만든 무구(FORGED)를 합쳐 내보냅니다.
+// `with { type: "json" }`: JSON 파일을 자바스크립트 객체로 가져오는 import 속성
 import relicData from "../data/relics.json" with { type: "json" };
 
+// 밸런스 패치(백오피스가 고친 수치). 공용 index.js를 거치지 않고 바로 가져와 첫 화면 묶음을 잘게 나눕니다.
 import { BALANCE } from "#shared/lib/balance/index.js";
 
 import { armamentIdOf } from "./ark.js";
@@ -28,6 +31,8 @@ import { forgeArmament } from "./forge.js";
  */
 
 /** ZERO가 먼저 수치를 정한 무구 @type {ArmamentDef[]} */
+// 무구 한 점의 칸: id, 이름, 주인 표기(owner)와 주인 slug 목록(owners), 계열(pantheon),
+// 에너지 비용(cost), 쉬는 턴(cooldown), 효과(effects), 주인과 함께일 때의 덤(bonus: power 50% 강화 / return 바로 돌아옴)
 const TUNED = [
   {
     id: "mjolnir",
@@ -516,6 +521,7 @@ const TUNED = [
   },
 ];
 
+// 손으로 만든 무구의 id 모음(같은 유물을 두 번 넣지 않으려고)
 const tunedIds = new Set(TUNED.map((arm) => arm.id));
 
 /**
@@ -523,6 +529,7 @@ const tunedIds = new Set(TUNED.map((arm) => arm.id));
  * @type {ArmamentDef[]}
  */
 const FORGED = /** @type {import("./ark.js").ArkRelic[]} */ (relicData)
+  // 무구로 쓸 수 있고(null이 아님) 손으로 만든 무구와 겹치지 않는 유물만 남겨, 하나씩 무구로 만듭니다.
   .filter((relic) => {
     const id = armamentIdOf(relic.slug);
     return id !== null && !tunedIds.has(id);
@@ -538,6 +545,7 @@ export const BASE_ARMAMENTS = [...TUNED, ...FORGED];
  * @returns {ArmamentDef}
  */
 export function patchArmament(arm, patch) {
+  // 패치가 없으면 그대로, 있으면 복사본에 바뀐 칸만 덮습니다(undefined가 아닌 칸만).
   if (!patch) return arm;
   const next = { ...arm };
   if (patch.cost !== undefined) next.cost = patch.cost;
@@ -549,6 +557,7 @@ export function patchArmament(arm, patch) {
 /** 출시된 무구인지: 숨긴 무구는 보상·길잡이 무구·도감에 나오지 않습니다. @param {string} id */
 export const isArmamentReleased = (id) => BALANCE.armaments[id]?.released !== false;
 
+// 밸런스 패치를 덮은 무구 전체
 const PATCHED = BASE_ARMAMENTS.map((arm) => patchArmament(arm, BALANCE.armaments[arm.id]));
 
 /** 보상과 길잡이 무구로 나오는 무구 전체(숨긴 무구 제외) @type {ArmamentDef[]} */
@@ -590,6 +599,7 @@ const BY_ID = new Map([...PATCHED, ...HIDDEN_ARMAMENTS].map((a) => [a.id, a]));
 export const hasArmament = (id) => BY_ID.has(id);
 
 /** @param {string} id */
+// 무구 꺼내기. 없는 id면 오류를 던져 잘못을 바로 드러냅니다.
 export function getArmament(id) {
   const arm = BY_ID.get(id);
   if (!arm) throw new Error(`알 수 없는 무구: ${id}`);

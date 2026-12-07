@@ -6,10 +6,12 @@ import { h, withJosa } from "#shared/lib/index.js";
 
 /** @typedef {import("#app/render/app.js").PageContext} Ctx */
 
+// 보상 화면: 카드 하나, (있으면) 무구 하나, 유물을 고르고 다음으로 넘어갑니다.
 /** @param {Ctx} ctx */
 export function rewardView(ctx) {
   const run = /** @type {NonNullable<Ctx["run"]>} */ (ctx.run);
   const reward = /** @type {NonNullable<typeof run.reward>} */ (run.reward);
+  // 보스를 이긴 뒤면 "다음 장으로"(3장이면 "마무리하기"), 아니면 "지도로"
   const atBoss = run.position?.row === run.map.rows.length - 1;
   const leaveLabel = atBoss ? (run.act === 3 ? "기록을 마무리하기" : `${run.act + 1}장으로`) : "지도로 돌아가기";
 
@@ -147,6 +149,7 @@ export function rewardView(ctx) {
   );
 }
 
+// 보상 화면의 동작들. 이미 받은 보상을 또 누르면 받지 않고 이유를 알립니다.
 /** @type {Record<string, (ctx: Ctx, el: HTMLElement) => void>} */
 export const rewardActions = {
   "take-card"(ctx, el) {
@@ -167,6 +170,7 @@ export const rewardActions = {
     }
     const arm = getArmament(/** @type {string} */ (el.dataset.id));
     const next = takeArmament(run, arm.id);
+    // 규칙 함수는 받을 수 없으면 받은 판을 그대로 돌려줍니다. 객체가 같으면 "아무 일도 없었다"는 뜻입니다.
     if (next === run) {
       ctx.announce(`무구는 ${ARMAMENT_SLOTS}점까지만 들 수 있어 ${withJosa(arm.name, "을/를")} 들지 못했습니다.`);
       return;
@@ -184,6 +188,7 @@ export const rewardActions = {
     ctx.setRun(takeRelic(run, id));
     ctx.announce(`${withJosa(getRelic(id).name, "을/를")} 얻었습니다. ${getRelic(id).text}`);
   },
+  // 카드를 눌러 상세 보기
   detail(ctx, el) {
     ctx.openCard(/** @type {string} */ (el.dataset.id));
   },
@@ -191,6 +196,7 @@ export const rewardActions = {
     const run = /** @type {NonNullable<Ctx["run"]>} */ (ctx.run);
     const next = leaveReward(run);
     ctx.setRun(next);
+    // 다음 장으로 넘어갔으면 회복한 체력을 알립니다.
     if (next.act !== run.act) ctx.announce(`${next.act}장에 들어섰습니다. 체력을 ${next.hp - run.hp} 회복했습니다.`);
   },
 };

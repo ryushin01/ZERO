@@ -17,9 +17,11 @@ import { getPantheon, PANTHEONS } from "#entities/figure/index.js";
  * @typedef {{ arm: ArmamentDef, base: ArmamentDef, released: boolean, edited: boolean }} ArmamentRow
  */
 
+// 게임의 엔티티를 "읽기만" 합니다. 원래 값(BASE_*)에 패치를 덮어, 표의 한 줄(원래 값·지금 값·고쳤는지)을 만듭니다.
 export const CARD_TOTAL = BASE_FIGURE_CARDS.length;
 export const ARMAMENT_TOTAL = BASE_ARMAMENTS.length;
 
+// id로 바로 찾는 표들
 const CARD_BY_ID = new Map(BASE_FIGURE_CARDS.map((c) => [c.id, c]));
 const ARM_BY_ID = new Map(BASE_ARMAMENTS.map((a) => [a.id, a]));
 const ENEMY_BY_ID = new Map(BASE_ENEMIES.map((e) => [e.id, e]));

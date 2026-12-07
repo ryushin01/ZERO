@@ -13,18 +13,23 @@ import "./map-view.css";
 
 /** @typedef {import("#app/render/app.js").PageContext} Ctx */
 
+// 지도 화면: 이 장의 갈림길 지도와 덱의 세력·무구·유물을 보여 주고, 다음에 갈 칸을 고르게 합니다.
+// 칸 종류마다의 표시 글자(한자 한 글자). 뜻은 글자 옆의 한글 이름이 전하므로 글자는 장식입니다.
 const MARK = { battle: "戰", elite: "勇", event: "?", rest: "休", shrine: "祠", rift: "裂", boss: "零" };
 
-/** 다음 층으로 이어지는 선 @param {import("#entities/map/index.js").ActMap} map @param {number} row @param {Set<string>} path */
+// 다음 층으로 이어지는 선(SVG). 지나온 길은 다르게 칠합니다.
+/** @param {import("#entities/map/index.js").ActMap} map @param {number} row @param {Set<string>} path */
 function links(map, row, path) {
   const nodes = map.rows[row];
   const next = map.rows[row + 1];
   if (!next) return null;
+  // 칸 번호를 가로 좌표로: 칸의 가운데((번호 + 0.5) / 칸 수)를 300 너비 안에 놓습니다.
   const x = (lane) => ((lane + 0.5) / LANES) * 300;
   const lines = [];
   for (const node of nodes) {
     for (const lane of node.next) {
       const target = next.find((n) => n.lane === lane);
+      // 이 선의 양 끝을 모두 지나왔으면 "지나온 길"
       const walked = target && path.has(node.id) && path.has(target.id);
       lines.push(
         `<line x1="${x(node.lane)}" y1="0" x2="${x(lane)}" y2="100" class="${walked ? "walked" : ""}" vector-effect="non-scaling-stroke"/>`,
@@ -38,7 +43,8 @@ function links(map, row, path) {
   });
 }
 
-/** 덱의 세력: 같은 계열 3장이면 1단계, 5장이면 2단계 @param {NonNullable<Ctx["run"]>} run */
+// 덱의 세력: 같은 계열 3장이면 1단계, 5장이면 2단계. 장수가 많은 넷까지만 보입니다.
+/** @param {NonNullable<Ctx["run"]>} run */
 function factionList(run) {
   const status = factionStatus(run.deck.map((c) => getCard(c.id).pantheonSlug)).slice(0, 4);
   if (!status.length)
@@ -63,14 +69,18 @@ function factionList(run) {
   );
 }
 
+// 지도 화면 그리기
 /** @param {Ctx} ctx */
 export function mapView(ctx) {
+  // 이 화면은 판이 있을 때만 그려지므로 "null이 아니다"라고 타입을 알려 줍니다(NonNullable).
   const run = /** @type {NonNullable<Ctx["run"]>} */ (ctx.run);
   const act = ACT_INFO[run.act];
+  // 지금 갈 수 있는 칸과 지나온 칸을 Set으로 만들어 두면, 칸마다 has로 빠르게 확인할 수 있습니다.
   const reachable = new Set(reachableNodes(run.map, run.position).map((n) => n.id));
   const path = new Set(run.path);
   const currentId = run.path.at(-1);
   const field = currentField(run);
+  // 이 장의 전장과 보스를 미리 보여 줍니다(시드로 정해져 있음).
   const boss = bossFor(run.seed, run.act)
     .map((id) => getEnemy(id).name)
     .join(", ");
@@ -179,6 +189,7 @@ export function mapView(ctx) {
               "ul",
               { class: "floor__nodes", style: { "--lanes": LANES } },
               nodes.map((node) => {
+                // 칸 하나: 갈 수 있으면 단추, 아니면 글자만. 상태(지금 위치·지나옴·갈 수 있음)를 낭독기용 글로도 적습니다.
                 const info = NODE_INFO[node.type];
                 const state =
                   node.id === currentId
@@ -230,6 +241,7 @@ export function mapView(ctx) {
   );
 }
 
+// 지도 화면의 동작들: 장착 화면 열기, 칸에 들어가기
 /** @type {Record<string, (ctx: Ctx, el: HTMLElement) => void>} */
 export const mapActions = {
   "open-gear"(ctx) {

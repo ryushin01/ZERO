@@ -8,6 +8,7 @@ import { h } from "#shared/lib/index.js";
 const PAGE_SIZE = 30;
 
 /** @type {Record<string, [string, (a: any, b: any) => number]>} */
+// 정렬 기준 표: 이름 → [보이는 이름, 비교 함수]. 비교 함수는 a가 앞이면 음수, 뒤면 양수를 돌려줍니다.
 const SORTS = {
   win: ["승률 높은 순", (a, b) => b.metric.winRate - a.metric.winRate],
   low: ["승률 낮은 순", (a, b) => a.metric.winRate - b.metric.winRate],
@@ -19,6 +20,7 @@ const SORTS = {
  * 덱 밸런스 지표: 카드별 선택률·승률. 실제 기록이 없어 데모 시드로 만든 값이라는 것을 화면 첫머리에 밝힙니다.
  * @type {import("#bo/shared/lib/page.js").Page}
  */
+// 지표 화면: 카드별 선택률·승률(데모 시드)과 강함·약함 표시
 export const metricsPage = {
   title: () => "밸런스 지표",
   view(ctx) {

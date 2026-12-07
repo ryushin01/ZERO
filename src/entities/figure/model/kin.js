@@ -25,12 +25,15 @@ export const loadKin = () => Promise.all([genealogyData.load(), workData.load()]
 /** 계보와 작품을 이미 받았는지 */
 export const isKinLoaded = () => genealogyData.get() !== null && workData.get() !== null;
 
-/** 받은 계보 전체 (아직이면 빈 목록) @returns {Genealogy[]} */
+// 받은 계보 전체 (아직이면 빈 목록)
+/** @returns {Genealogy[]} */
 export const genealogies = () => /** @type {Genealogy[] | null} */ (genealogyData.get()) ?? [];
 
-/** 작품 갈래의 이름 (Ark와 같음) @type {Record<string, string>} */
+// 작품 갈래의 이름 (Ark와 같음)
+/** @type {Record<string, string>} */
 export const WORK_MEDIUM_LABEL = { game: "게임", anime: "애니메이션", novel: "소설", "visual-novel": "비주얼 노벨" };
 
+// 사람을 가르는 열쇠. slug가 있으면 slug, 없으면(게임에 없는 인물) 이름을 씁니다.
 /** @param {Person} person */
 const keyOf = (person) => person.slug ?? person.name;
 
@@ -40,8 +43,10 @@ const keyOf = (person) => person.slug ?? person.name;
  * @returns {Kin}
  */
 export function kinOf(slug) {
+  // 관계마다 찾은 사람을 담는 표. Map에 열쇠로 넣으므로 같은 사람이 여러 번 나와도 한 번만 남습니다.
   /** @type {Record<"parents" | "siblings" | "partners" | "children", Map<string, Relative>>} */
   const found = { parents: new Map(), siblings: new Map(), partners: new Map(), children: new Map() };
+  // 찾은 사람을 한 관계에 더합니다. 자기 자신은 넣지 않습니다.
   /** @param {keyof typeof found} group @param {Person | null | undefined} person */
   const add = (group, person) => {
     if (!person || keyOf(person) === slug) return;
@@ -49,10 +54,13 @@ export function kinOf(slug) {
     found[group].set(keyOf(person), person.slug ? { name, nameEn, slug: person.slug } : { name, nameEn });
   };
   let source = "";
+  // 모든 계열의 계보를 돌며 이 인물이 나오는 곳을 찾습니다.
   for (const genealogy of genealogies()) {
     let here = false;
+    // 나무를 따라 내려가는 재귀 함수. node: 지금 보는 사람, from: 이 사람이 태어난 결합, parent: 그 결합의 한쪽 부모
     /** @param {KinNode} node @param {Union | null} from @param {KinNode | null} parent */
     const walk = (node, from, parent) => {
+      // 1) 지금 보는 사람이 찾는 인물일 때: 부모·형제(위쪽)와 배우자·자녀(아래쪽)를 모읍니다.
       if (node.slug === slug) {
         here = true;
         if (parent && from) {
@@ -66,18 +74,22 @@ export function kinOf(slug) {
         }
       }
       for (const union of node.unions ?? []) {
+        // 2) 찾는 인물이 누군가의 "배우자"로만 적혀 있을 때: 그 상대와 자녀를 모읍니다.
         if (union.partner?.slug === slug) {
           here = true;
           add("partners", node);
           for (const child of union.children ?? []) add("children", child);
         }
+        // 자녀들로 내려갑니다.
         for (const child of union.children ?? []) walk(child, union, node);
       }
     };
     for (const root of genealogy.roots) walk(root, null, null);
+    // 처음 찾은 계보의 출전을 적어 둡니다.
     if (here && !source) source = genealogy.source;
   }
   return {
+    // Map의 값들만 꺼내 배열로 바꿉니다.
     parents: [...found.parents.values()],
     siblings: [...found.siblings.values()],
     partners: [...found.partners.values()],
@@ -87,8 +99,8 @@ export function kinOf(slug) {
 }
 
 /**
- * 그 인물이 나오는 현대 작품 (Ark가 공개한 것). 받기 전에는 빈 목록입니다.
  * @param {string} slug
+ * 그 인물이 나오는 현대 작품 (Ark가 공개한 것). 받기 전에는 빈 목록입니다.
  * @returns {Work[]}
  */
 export const worksOf = (slug) =>

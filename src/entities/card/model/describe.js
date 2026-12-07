@@ -4,10 +4,12 @@
  * @typedef {import("./build.js").CardDef} CardDef
  */
 
+// 효과 하나를 문장으로. op가 효과의 종류, value가 수치, times가 횟수, all이 "모든 적에게"입니다.
 /** @param {Effect} e @returns {string} */
 export function describeEffect(e) {
   switch (e.op) {
     case "damage":
+      // (e.times ?? 1): 횟수를 적지 않았으면 한 번으로 봅니다.
       if (e.all)
         return (e.times ?? 1) > 1 ? `모든 적에게 피해 ${e.value}씩 ${e.times}번` : `모든 적에게 피해 ${e.value}`;
       if ((e.times ?? 1) > 1) return `피해 ${e.value}씩 ${e.times}번`;
@@ -35,7 +37,8 @@ export function describeEffect(e) {
   }
 }
 
-/** 카드 앞면의 효과 문장들 @param {CardDef} card @returns {string[]} */
+// 카드 앞면의 효과 문장들. 효과 뒤에 보존·소멸·권능 같은 꼬리표를 붙입니다.
+/** @param {CardDef} card @returns {string[]} */
 export function describeCard(card) {
   const lines = card.effects.map(describeEffect);
   if (card.retain) lines.push("보존");
@@ -44,10 +47,11 @@ export function describeCard(card) {
   return lines;
 }
 
+// 카드 종류와 희귀도의 한글 이름
 export const TYPE_LABEL = { attack: "공격", skill: "기술", power: "권능" };
 export const RARITY_LABEL = { basic: "기본", common: "일반", rare: "희귀", legend: "전설", hidden: "히든" };
 
-/** 용어 풀이. 도움말과 카드 상세가 함께 씁니다. */
+/** 용어 풀이. 도움말과 카드 상세가 함께 씁니다(같은 설명을 두 곳에 따로 적지 않게). */
 export const KEYWORDS = [
   { term: "방어", text: "받는 피해를 먼저 막습니다. 내 턴이 시작되면 사라집니다." },
   { term: "힘", text: "공격 카드의 피해가 힘만큼 늘어납니다. 전투가 끝날 때까지 남습니다." },

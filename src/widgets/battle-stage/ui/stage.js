@@ -6,7 +6,6 @@
  * - 탭이 숨으면 그리기를 멈추고, WebGL 맥락을 잃으면 멈췄다가 되살아나면 다시 그립니다. (되살리기는 Babylon이 맡음)
  * - `<canvas>`의 data-stage-* 속성은 상태 확인(E2E)용입니다.
  */
-
 import { prefersReducedMotion } from "#shared/lib/index.js";
 
 import { canUseStage, hasWebGL } from "../lib/support.js";
@@ -22,20 +21,25 @@ import "./battle-stage.css";
  * @typedef {"loading" | "running" | "paused" | "lost" | "off"} StageState
  */
 
+// 아래는 이 모듈이 기억하는 상태입니다(모듈 변수: 앱 전체에 하나뿐).
+// 그리는 canvas / 만들어진 장면 / 장면 묶음을 받는 중인 약속
 /** @type {HTMLCanvasElement | null} */
 let canvas = null;
 /** @type {BattleScene | null} */
 let scene = null;
 /** @type {Promise<BattleScene | null> | null} */
 let loading = null;
+
 /** 묶음을 받지 못했거나 장면을 만들지 못하면 이번 탭에서는 다시 시도하지 않습니다. */
 let broken = false;
+// active: 전장 화면에 있는지 / lost: WebGL 맥락을 잃었는지 / played: 지금까지 띄운 연출 수 / realm: 지금 영역
 let active = false;
 let lost = false;
 let played = 0;
 /** @type {StageRealm} */
 let realm = "sanctuary";
 
+// 지금 상태를 canvas와 <body>에 적습니다. <body data-stage="3d">일 때 CSS가 본문 배경을 비쳐 보이게 합니다.
 /** @param {StageState} state */
 function mark(state) {
   if (!canvas) return;
@@ -44,6 +48,7 @@ function mark(state) {
   else delete document.body.dataset.stage;
 }
 
+// canvas가 없으면 만들어 body 끝에 붙입니다.
 function ensureCanvas() {
   if (canvas?.isConnected) return canvas;
   canvas = document.createElement("canvas");
@@ -57,6 +62,7 @@ function ensureCanvas() {
 /** 지금 그려도 되면 그리고, 아니면 멈춥니다. */
 function sync() {
   if (!scene) return;
+  // 전장에 있고, 맥락이 살아 있고, 탭이 보일 때만 그립니다(안 보이는 탭에서 그리면 배터리만 씀).
   if (active && !lost && document.visibilityState !== "hidden") {
     scene.resize();
     scene.resume();
@@ -67,11 +73,13 @@ function sync() {
   }
 }
 
+// 장면 묶음(Babylon 포함)을 받아 장면을 만듭니다. 여러 번 불러도 한 번만 받습니다(??=).
 /** @returns {Promise<BattleScene | null>} */
 function load() {
   loading ??= import("./scene.js")
     .then(({ createBattleScene }) => {
       const el = ensureCanvas();
+      // 기기 정보로 처음 품질을 정합니다. (pointer: coarse)는 손가락처럼 굵은 포인터, 곧 터치 기기입니다.
       const device = { width: window.innerWidth, coarse: Boolean(window.matchMedia?.("(pointer: coarse)").matches) };
       const created = createBattleScene(el, {
         realm,
@@ -81,6 +89,7 @@ function load() {
         },
       });
       el.dataset.stageQuality = String(created.quality.level);
+      // 그래픽 맥락을 잃었을 때(다른 탭이 GPU를 많이 쓸 때 등)와 되찾았을 때를 듣습니다.
       created.engine.onContextLostObservable.add(() => {
         lost = true;
         sync();
@@ -92,6 +101,7 @@ function load() {
       scene = created;
       return created;
     })
+    // 받지 못하면 canvas를 치우고, 이 탭에서는 다시 시도하지 않습니다(2D로 계속 플레이).
     .catch(() => {
       broken = true;
       canvas?.remove();
@@ -101,12 +111,15 @@ function load() {
   return loading;
 }
 
+// 전역 리스너는 한 번만 답니다.
 let listening = false;
 function listen() {
   if (listening) return;
   listening = true;
+  // 탭이 숨거나 다시 보일 때, 창 크기가 바뀔 때
   document.addEventListener("visibilitychange", sync);
   window.addEventListener("resize", () => scene?.resize());
+
   // 보는 중에 동작 줄이기를 켜면 바로 멈춥니다.
   window.matchMedia?.("(prefers-reduced-motion: reduce)").addEventListener?.("change", (event) => {
     if (event.matches) hideStage();
@@ -118,6 +131,7 @@ function listen() {
  * @param {{ realm: StageRealm, motion: string }} options
  * @returns {boolean}
  */
+// `realm: next`: 받은 realm을 next라는 이름으로 씁니다(모듈 변수 realm과 이름이 겹치지 않게).
 export function showStage({ realm: next, motion }) {
   if (broken || !canUseStage({ motion, reduced: prefersReducedMotion(), webgl: hasWebGL })) {
     hideStage();
@@ -128,6 +142,7 @@ export function showStage({ realm: next, motion }) {
   listen();
   const el = ensureCanvas();
   el.dataset.stageRealm = realm;
+  // 이미 장면이 있으면 영역만 바꾸고, 없으면 받기 시작합니다.
   if (scene) {
     scene.setRealm(realm);
     sync();
@@ -142,7 +157,8 @@ export function showStage({ realm: next, motion }) {
   return true;
 }
 
-/** 게임 이벤트에 맞춘 연출을 띄웁니다. 켜져 있지 않으면 버립니다. @param {StageEvent[]} events */
+// 게임 이벤트에 맞춘 연출을 띄웁니다. 켜져 있지 않으면 버립니다.
+/** @param {StageEvent[]} events */
 export function playStage(events) {
   if (!events.length || !active || !scene || !canvas) return;
   scene.play(events);

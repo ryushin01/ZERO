@@ -10,8 +10,10 @@
  *   #/duels       2인 듀얼 현황
  *   #/data        내보내기·가져오기·초기화
  */
+// 아는 화면 이름. 게임의 라우터와 같은 방식(해시 주소)입니다.
 const ROUTES = ["dashboard", "cards", "armaments", "metrics", "daily", "world", "duels", "data"];
 
+// 해시 주소를 { name, params }로 나눕니다. 예: "#/cards/zeus" → { name: "cards", params: ["zeus"] }
 export function parseRoute(hash = window.location.hash) {
   const path = hash.replace(/^#\/?/, "").split("?")[0];
   const [name = "", ...params] = path.split("/").filter(Boolean).map(decodeURIComponent);

@@ -7,9 +7,11 @@ import { h } from "#shared/lib/index.js";
 
 /** @typedef {import("#app/render/app.js").PageContext} Ctx */
 
+// 결과를 나눌 글에 붙일 게임 주소
 const SITE_URL = "https://zero-ryushin01.pages.dev/";
 
-/** 지난 판 한 줄 @param {import("#features/run/index.js").Records["history"][number]} past */
+// 지난 판 한 줄
+/** @param {import("#features/run/index.js").Records["history"][number]} past */
 const pastLine = (past) =>
   [
     dailyLabel(past.at),
@@ -22,9 +24,11 @@ const pastLine = (past) =>
     .filter(Boolean)
     .join(" · ");
 
-/** 판마다 다른 값. 복사 표시가 다음 판으로 넘어가지 않게 씁니다. @param {NonNullable<Ctx["run"]>} run */
+// 판마다 다른 값. 복사 표시가 다음 판으로 넘어가지 않게 씁니다.
+/** @param {NonNullable<Ctx["run"]>} run */
 const runKey = (run) => `${run.seed}:${run.path.length}:${run.daily ?? ""}`;
 
+// 판이 끝난 화면(승리·패배 공용)
 /** @param {Ctx} ctx */
 export function endView(ctx) {
   const run = /** @type {NonNullable<Ctx["run"]>} */ (ctx.run);
@@ -32,6 +36,7 @@ export function endView(ctx) {
   const foes = run.stats.defeatedBy?.split(",").map((id) => getEnemy(id).name);
   const discovered = run.discovered ?? [];
   const level = run.oblivion ?? 0;
+
   // 이 판의 승리로 새로 열린 망각 단계 (이미 열려 있던 단계면 없음)
   const opened = run.unlocked ?? 0;
 
@@ -63,6 +68,7 @@ export function endView(ctx) {
         ["지나온 칸", `${run.stats.floors}칸`],
         ["물리친 괴물", `전투 ${run.stats.battles} · 정예 ${run.stats.elites} · 보스 ${run.stats.bosses}`],
         ["서가 복원", `${ctx.records.seen.length} / ${FIGURES.length}`],
+        // 조건에 따라 항목을 끼워 넣는 요령: 조건이 참이면 [항목], 거짓이면 빈 배열을 펼칩니다.
         ...(level > 0 ? [["망각 단계", `${level}단계`]] : []),
         ["유물", run.relics.map((id) => getRelic(id).name).join(", ") || "없음"],
       ].map(([term, value]) => h("div", null, h("dt", { class: "label muted" }, term), h("dd", null, value))),
@@ -76,6 +82,7 @@ export function endView(ctx) {
           type: "button",
           class: "button button--solid",
           "data-action": "new-run",
+          // 오늘의 신화였는지를 단추에 적어 두어, 누르면 같은 종류의 새 판 화면으로 갑니다.
           "data-daily": run.daily ? "" : null,
         },
         run.daily ? "오늘의 신화 다시 도전" : "새 기록 시작",
@@ -86,6 +93,7 @@ export function endView(ctx) {
     ),
     h(
       "p",
+      // 복사 결과 안내(바뀌면 낭독기가 읽음)
       { class: "end__copied label", role: "status" },
       ctx.ui.copiedRun === runKey(run) ? "결과를 복사했습니다." : "",
     ),
@@ -118,6 +126,7 @@ export function endView(ctx) {
   );
 }
 
+// 이 화면의 동작들
 /** @type {Record<string, (ctx: Ctx, el: HTMLElement) => void>} */
 export const endActions = {
   "new-run"(ctx, el) {
@@ -125,6 +134,7 @@ export const endActions = {
     ctx.setRun(null);
     ctx.navigate(daily ? "#/new/daily" : "#/new");
   },
+  // 결과를 클립보드에 복사합니다. 클립보드 쓰기는 Promise라 await로 기다리고, 막힌 환경이면 알립니다.
   async share(ctx) {
     const run = /** @type {NonNullable<Ctx["run"]>} */ (ctx.run);
     try {

@@ -14,6 +14,7 @@ export const today = () => dailyKey();
  * @param {Balance} balance @param {string} key
  * @returns {DayPlan}
  */
+// 게임의 규칙 함수(시드 → 길잡이 후보·전장·보스)를 그대로 불러, 게임이 그날 보여 줄 것과 같은 결과를 냅니다.
 export function dayPlan(balance, key) {
   const pinned = balance.daily[key]?.seed;
   const seed = pinned ?? baseDailySeed(key);

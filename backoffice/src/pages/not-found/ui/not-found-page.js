@@ -2,6 +2,7 @@ import { pageTitle } from "#bo/shared/ui/index.js";
 import { h } from "#shared/lib/index.js";
 
 /** @type {import("#bo/shared/lib/page.js").Page} */
+// 없는 주소로 들어왔을 때의 화면
 export const notFoundPage = {
   title: () => "찾을 수 없는 화면",
   view: () => [
