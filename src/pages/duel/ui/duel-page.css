@@ -1,3 +1,9 @@
+/*
+ * 2인 듀얼 화면(pages/duel): 클래스 고르기(.duel__setup) → 넘기기·내 차례(.duel__board, .duel__bar, .duel__arms, .duel__hand) → 결과.
+ * 한 기기에서 두 사람이 번갈아 두므로, 두 사람의 상태를 나란히 보이는 판(.duel__board)이 가운데에 있습니다.
+ */
+
+/* 화면 전체 묶음 */
 .duel {
   display: grid;
   gap: 24px;
@@ -5,12 +11,14 @@
   margin: 0 auto;
 }
 
+/* 클래스 고르기: 두 사람의 자리를 나란히(좁으면 위아래로) */
 .duel__setup {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 24px;
 }
 
+/* 한 사람의 자리(<fieldset>) */
 .duel__seat {
   display: grid;
   gap: 10px;
@@ -20,17 +28,19 @@
   border-radius: 6px;
 }
 
+/* 자리 이름("플레이어 1") */
 .duel__seat legend {
   padding: 0 6px;
   font-size: 1.25rem;
 }
 
+/* 고르기 칸을 감싼 상자: 직접 그린 화살표를 그 위에 겹치기 위한 기준 */
 .duel__select {
   position: relative;
   display: grid;
 }
 
-/* 브라우저 기본 화살표 대신 직접 그린 화살표를 씁니다. 오른쪽 여백은 화살표(12px)와 사이(8px)만큼 넓힙니다. */
+/* 고르기 칸: 브라우저의 기본 화살표를 지우고(appearance: none) 오른쪽에 화살표 자리를 남깁니다. */
 .duel__seat select {
   min-height: 44px;
   padding: 8px calc(12px + 8px + 12px) 8px 12px;
@@ -42,7 +52,7 @@
   appearance: none;
 }
 
-/* 화살표와 칸 오른쪽 끝 사이 = 글자와 칸 왼쪽 끝 사이(테두리 1px + 안쪽 여백 12px) */
+/* 직접 그린 화살표(SVG). 누르기는 받지 않아 그 자리를 눌러도 고르기 칸이 열립니다. */
 .duel__select-icon {
   position: absolute;
   top: 50%;
@@ -53,21 +63,25 @@
   pointer-events: none;
 }
 
+/* 고른 클래스의 소개 */
 .duel__class {
   display: grid;
   gap: 4px;
 }
 
+/* 클래스 이름 */
 .duel__class-name {
   font-size: 1.5rem;
 }
 
+/* 두 사람의 상태와 기록을 나란히. 칸이 240px 이상이 되는 만큼 한 줄에 놓습니다. */
 .duel__board {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 16px;
 }
 
+/* 한 사람의 상태 상자 */
 .duel__player {
   display: grid;
   gap: 4px;
@@ -76,18 +90,22 @@
   border-radius: 6px;
 }
 
+/* 이름 */
 .duel__name {
   font-size: 1.375rem;
 }
 
+/* 체력 */
 .duel__hp {
   font-size: 1.5rem;
 }
 
+/* 상태·세력·무구를 적는 줄 */
 .duel__tags {
   font-size: var(--fs-s);
 }
 
+/* 기록 목록 */
 .duel__log ol {
   display: grid;
   gap: 4px;
@@ -96,6 +114,7 @@
   padding: 0;
 }
 
+/* 에너지, 안내, 차례 끝내기 버튼 */
 .duel__bar {
   display: flex;
   flex-wrap: wrap;
@@ -104,10 +123,12 @@
   gap: 12px;
 }
 
+/* 에너지 숫자 */
 .duel__energy {
   font-size: 2rem;
 }
 
+/* 내 무구 버튼 줄(한 판의 전투 화면과 같은 모양) */
 .duel__arms {
   display: flex;
   flex-wrap: wrap;
@@ -116,6 +137,7 @@
   padding: 0;
 }
 
+/* 무구 버튼: 왼쪽 작은 그림, 오른쪽 이름·비용·효과 */
 .duel__arm {
   display: grid;
   grid-template-columns: 40px 1fr;
@@ -129,19 +151,23 @@
   text-align: left;
 }
 
+/* 마우스를 올리면 테두리를 진하게 */
 .duel__arm:hover {
   border-color: var(--fg);
 }
 
+/* 쓸 수 없는 무구(대기 중·에너지 부족) */
 .duel__arm[aria-disabled="true"] {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
+/* 주인 카드를 낸 뒤의 무구는 신호색 테두리 */
 .duel__arm--owner {
   border-color: var(--signal);
 }
 
+/* 무구 그림 */
 .duel__arm-art {
   width: 40px;
   height: 52px;
@@ -149,26 +175,31 @@
   border-radius: 3px;
 }
 
+/* 글 묶음 */
 .duel__arm-text {
   display: grid;
   gap: 1px;
   font-size: var(--fs-xs);
 }
 
+/* 이름 */
 .duel__arm-name {
   font-family: var(--font-name);
   font-size: var(--fs-s);
   font-weight: 600;
 }
 
+/* 효과 */
 .duel__arm-effect {
   font-weight: 600;
 }
 
+/* "○○와 함께" 표시 */
 .duel__arm-owner {
   color: var(--signal);
 }
 
+/* 손에 든 카드의 격자 */
 .duel__hand {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));

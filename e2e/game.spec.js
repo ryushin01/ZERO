@@ -1,3 +1,7 @@
+// 게임의 주요 흐름 E2E: 처음 화면, 한 판(전투·보상·덱 보기), 무구와 세력, 전장, 장착, 2인 듀얼, 망각 단계, 히든,
+// 오늘의 신화와 서가 복원, 도감, 낭독기 알림, 기록 파일, 설치(매니페스트), 휴대폰 가로 스크롤, Storybook.
+// 원칙: 사용자가 하는 대로 누르고(역할·이름으로 찾기), 사용자가 보게 되는 것(글·초점·알림)을 확인합니다.
+// 특정 상황이 필요하면 저장된 판(localStorage의 zero:run)을 고쳐 새로 고칩니다(그 상황까지 플레이하지 않아도 되게).
 import { expect, test } from "@playwright/test";
 
 import { readFileSync } from "node:fs";
@@ -7,11 +11,14 @@ import { TUNED_LORE } from "../src/entities/armament/model/tuned-lore.js";
 import { expectAccessible, fightToEnd, phaseOf, startRun } from "./helpers.js";
 
 /** 도감의 무구 수: ZERO가 만든 무구 + Ark 유물에서 온 무구(보물과 같은 유물은 뺌) + 히든 무구 하나. Ark 동기화로 늘어납니다. */
+// 테스트 파일은 Node.js에서 도므로 저장소의 데이터 파일과 게임 모듈을 직접 읽어 기대값을 계산할 수 있습니다.
 const relics = JSON.parse(readFileSync(new URL("../src/entities/armament/data/relics.json", import.meta.url), "utf8"));
 const ARMAMENT_COUNT =
   new Set([...Object.keys(TUNED_LORE), ...relics.map((relic) => armamentIdOf(relic.slug)).filter(Boolean)]).size + 1;
 
+// 처음 화면
 test.describe("처음 화면", () => {
+  // 문서 제목, 큰 제목, 시작 링크, axe
   test("제목과 시작 버튼이 있고 접근성 검사를 통과합니다 @mobile", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveTitle(/ZERO/);
@@ -20,6 +27,7 @@ test.describe("처음 화면", () => {
     await expectAccessible(page);
   });
 
+  // 움직임 켜기·끄기 버튼은 눌림 상태(aria-pressed)가 뒤바뀝니다.
   test("고리 움직임을 멈출 수 있습니다", async ({ page }) => {
     await page.goto("/");
     const toggle = page.getByRole("button", { name: /고리 움직임/ });
@@ -28,6 +36,7 @@ test.describe("처음 화면", () => {
     await expect(toggle).toHaveAttribute("aria-pressed", before === "true" ? "false" : "true");
   });
 
+  // 그림이 깨지지 않고 받아졌는지
   test("고리의 신 그림이 모두 받아져 보입니다", async ({ page }) => {
     await page.goto("/");
     const images = page.locator(".title__tile img");
@@ -39,6 +48,7 @@ test.describe("처음 화면", () => {
     expect(await images.first().getAttribute("src")).toMatch(/^\/illust\/l\/figure-.+\.webp$/);
   });
 
+  // 화면 전환 효과(View Transitions API)는 움직임을 허용한 방문자에게만 씁니다.
   test("움직임이 켜져 있을 때만 화면을 옮기며 겹쳐 바꾸기(View Transition)를 씁니다", async ({ page }) => {
     // 다른 검사는 동작 줄이기 환경에서 돌지만, 이 검사는 움직임을 허용한 방문자로 봅니다.
     await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -72,6 +82,7 @@ test.describe("처음 화면", () => {
     expect(await count()).toBe(2);
   });
 
+  // 첫 Tab에 본문 바로가기 링크로 초점이 갑니다(키보드 사용자가 머리말을 건너뛸 수 있게).
   test("본문 바로가기로 본문에 갈 수 있습니다", async ({ page }) => {
     await page.goto("/");
     await page.keyboard.press("Tab");
@@ -80,13 +91,16 @@ test.describe("처음 화면", () => {
   });
 });
 
+// 한 판의 기본 흐름
 test.describe("한 판", () => {
+  // 기본 11장 + 히든 카드 유신 = 12장
   test("길잡이를 고르면 유신을 더해 12장으로 시작하고 지도가 접근성 검사를 통과합니다 @mobile", async ({ page }) => {
     await startRun(page);
     await expect(page.getByRole("button", { name: "덱 12장" })).toBeVisible();
     await expectAccessible(page);
   });
 
+  // 마우스 없이 한 턴: 칸에 초점 → Enter → 카드에 초점 → Enter → (대상에 초점 → Enter) → 턴 넘기기
   test("키보드만으로 카드를 내고 턴을 넘깁니다", async ({ page }) => {
     // 유신이 첫 카드로 나와 괴물을 한 장에 쓰러뜨리면 턴을 넘길 수 없으므로 유신 없이 시작합니다.
     await startRun(page, { hidden: false });
@@ -115,6 +129,7 @@ test.describe("한 판", () => {
     await expect(page.getByText(/턴 2/)).toBeVisible();
   });
 
+  // 판은 바뀔 때마다 저장되므로 새로 고쳐도 같은 턴이고, 처음 화면에는 "이어 하기"가 생깁니다.
   test("새로 고쳐도 전투가 이어집니다", async ({ page }) => {
     await startRun(page);
     await page.locator("[data-action='enter']").first().click();
@@ -125,6 +140,7 @@ test.describe("한 판", () => {
     await expect(page.getByRole("link", { name: /이어 하기/ })).toBeVisible();
   });
 
+  // 이길 때까지 자동으로 두고(fightToEnd), 보상에서 카드를 받으면 덱이 한 장 늘어납니다.
   test("전투에서 이기면 카드를 골라 덱에 넣습니다", async ({ page }) => {
     await startRun(page);
     await page.locator("[data-action='enter']").first().click();
@@ -137,6 +153,7 @@ test.describe("한 판", () => {
     await expect(page.getByRole("button", { name: "덱 13장" })).toBeVisible();
   });
 
+  // 대화상자의 접근성: Escape로 닫히고, 닫히면 열었던 버튼으로 초점이 돌아옵니다.
   test("덱 보기 대화상자는 닫으면 초점을 돌려줍니다", async ({ page }) => {
     await startRun(page);
     const deck = page.getByRole("button", { name: "덱 12장" });
@@ -150,7 +167,9 @@ test.describe("한 판", () => {
   });
 });
 
+// 무구와 세력
 test.describe("무구와 세력", () => {
+  // 히든 무구(영혼의 검)까지 무구 2점. 키보드로 휘두르면 낭독기에 알리고, 대기시간이 걸려 누를 수 없게 됩니다.
   test("길잡이 신화의 무구를 들고 시작하고, 키보드로 휘두릅니다", async ({ page }) => {
     await startRun(page);
     await expect(page.getByRole("heading", { name: "무구 2" })).toBeVisible();
@@ -178,6 +197,7 @@ test.describe("무구와 세력", () => {
     await expectAccessible(page);
   });
 
+  // 도감의 무구 수가 데이터에서 계산한 수와 같은지, 세력 표가 있는지
   test("도감에서 무구와 모든 계열의 세력을 봅니다 @mobile", async ({ page }) => {
     await page.goto("/#/codex");
     await page.getByRole("tab", { name: "무구", exact: true }).click();
@@ -193,7 +213,9 @@ test.describe("무구와 세력", () => {
   });
 });
 
+// 전장
 test.describe("전장", () => {
+  // 지도와 전투 화면에 전장이 보이는지
   test("지도에 이 장의 전장과 효과가 보이고, 전투 머리에도 전장이 나옵니다 @mobile", async ({ page }) => {
     await startRun(page);
     const field = page.getByRole("region", { name: "이 장의 전장" });
@@ -204,6 +226,7 @@ test.describe("전장", () => {
     await expect(page.locator(".battle__field")).toContainText("전장 · ");
   });
 
+  // 영역마다 제목(h2)이 있고 그 아래 전장 이름(h3)이 있는지(제목의 단계가 건너뛰지 않음)
   test("도감의 전장 탭에서 성역·신역·아우터 유니버스와 이차원을 봅니다", async ({ page }) => {
     await page.goto("/#/codex");
     await page.getByRole("tab", { name: "전장", exact: true }).click();
@@ -215,7 +238,9 @@ test.describe("전장", () => {
   });
 });
 
+// 장착
 test.describe("장착", () => {
+  // 덱에 오딘과 슬레이프니르를 넣어 두고, 끼우면 결속 이름이 보이고 무구 버튼이 눌림 상태가 됩니다.
   test("지도에서 장착 화면을 열어 카드에 무구와 탈것을 끼웁니다 @mobile", async ({ page }) => {
     await startRun(page);
     // 오딘과 슬레이프니르를 덱에 넣고 시작합니다.
@@ -240,7 +265,9 @@ test.describe("장착", () => {
   });
 });
 
+// 2인 듀얼
 test.describe("2인 듀얼", () => {
+  // 클래스 고르기 → 넘기기 화면 → 패 펼치기 → 카드 내기 → 차례 넘기기 → 새로 고침 → 무구 → 다시 하기
   test("클래스를 고르고, 차례마다 넘기기 화면으로 상대의 패를 가리며 번갈아 둡니다 @mobile", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "2인 듀얼" }).click();
@@ -312,7 +339,9 @@ test.describe("2인 듀얼", () => {
   });
 });
 
+// 망각 단계(난이도)
 test.describe("망각 단계", () => {
+  // 열린 단계가 없으면 여는 방법만 알리고, 기록을 고쳐 2단계까지 열면 단계를 고를 수 있습니다.
   test("이기기 전에는 열리는 방법만 알리고, 열린 단계를 골라 시작하면 괴물이 힘을 지닙니다", async ({ page }) => {
     await page.goto("/#/new");
     await expect(page.getByText("자유 도전에서 이기면 규칙이 하나씩 쌓이는 망각 단계가 열립니다.")).toBeVisible();
@@ -348,7 +377,9 @@ test.describe("망각 단계", () => {
   });
 });
 
+// 히든 카드와 히든 사건
 test.describe("히든", () => {
+  // 판을 히든 사건 단계로 고쳐 들어가, 선택하면 유신과 영혼의 검을 얻고 도감에 남는지
   test("붉은 방에서 유신과 영혼의 검을 얻고, 도감에 히든으로 남습니다", async ({ page }) => {
     await startRun(page);
     await page.evaluate(() => {
@@ -371,6 +402,7 @@ test.describe("히든", () => {
     await expectAccessible(page, "dialog");
   });
 
+  // 찾기로 히든 카드가 나오는지
   test("도감에서 유신을 찾으면 히든 카드로 보여 줍니다", async ({ page }) => {
     await page.goto("/#/codex");
     await page.getByLabel("이름·영역으로 찾기").fill("유신");
@@ -379,6 +411,7 @@ test.describe("히든", () => {
     await expect(page.getByRole("button", { name: /^유신 / })).toBeVisible();
   });
 
+  // 히든으로 시작하기를 끌 수 있고, 오늘의 신화에는 그 선택이 없습니다.
   test("유신 없이 시작할 수도 있고, 오늘의 신화에서는 고를 수 없습니다", async ({ page }) => {
     await page.goto("/#/new");
     const toggle = page.getByRole("button", { name: "히든 캐릭터 유신과 함께 시작" });
@@ -395,7 +428,9 @@ test.describe("히든", () => {
   });
 });
 
+// 오늘의 신화와 서가 복원
 test.describe("오늘의 신화와 서가 복원", () => {
+  // 시작만 해도 길잡이 신 둘이 서가에 기록됩니다.
   test("오늘의 신화로 시작하면 길잡이 신화의 신 둘이 서가에 복원됩니다", async ({ page }) => {
     await page.goto("/#/new/daily");
     await expect(page.getByRole("heading", { level: 1, name: /오늘의 신화 · \d+월 \d+일/ })).toBeVisible();
@@ -414,6 +449,7 @@ test.describe("오늘의 신화와 서가 복원", () => {
     await expect(page.locator(".card__badge")).toHaveCount(2);
   });
 
+  // 결과 화면: 새로 복원한 신과 결과 복사하기. 클립보드를 쓰려면 권한을 허용해야 합니다(context.grantPermissions).
   test("판이 끝나면 새로 복원한 신을 보여 주고 결과를 복사합니다", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/#/new/daily");
@@ -440,7 +476,9 @@ test.describe("오늘의 신화와 서가 복원", () => {
   });
 });
 
+// 도감
 test.describe("도감", () => {
+  // 관장 영역으로 찾고, 카드 상세에서 Ark로 가는 링크와 계보를 봅니다.
   test("영역으로 찾고 카드 상세에서 Ark로 이어집니다 @mobile", async ({ page }) => {
     await page.goto("/#/codex");
     await expect(page.getByRole("status").filter({ hasText: /(\d+)장 가운데 \1장/ })).toBeVisible();
@@ -460,6 +498,7 @@ test.describe("도감", () => {
     await expectAccessible(page, "dialog");
   });
 
+  // 계보는 <details>로 접혀 있다가 펼쳐지고, 이름을 누르면 그 인물의 카드 상세가 열립니다.
   test("계보 탭에서 계열을 펼쳐 보고, 이름을 눌러 그 인물의 카드를 봅니다 @mobile", async ({ page }) => {
     await page.goto("/#/codex");
     await page.getByRole("tab", { name: "계보", exact: true }).click();
@@ -473,6 +512,7 @@ test.describe("도감", () => {
     await expectAccessible(page, "dialog");
   });
 
+  // 탭의 키보드 규칙(WAI-ARIA): 화살표·Home·End로 탭을 옮기고, Tab 키는 고른 탭 하나에만 들릅니다.
   test("도감 구분은 탭이라 화살표·Home·End로 옮기고, 고른 탭만 Tab 키로 들어갑니다", async ({ page }) => {
     await page.goto("/#/codex");
     const tablist = page.getByRole("tablist", { name: "도감 구분" });
@@ -499,6 +539,7 @@ test.describe("도감", () => {
     await expectAccessible(page);
   });
 
+  // 나머지 탭
   test("괴물과 유물 목록을 봅니다", async ({ page }) => {
     await page.goto("/#/codex");
     await page.getByRole("tab", { name: "괴물" }).click();
@@ -509,6 +550,7 @@ test.describe("도감", () => {
   });
 });
 
+// 알림 영역은 내용이 바뀌기 전에 이미 문서에 있어야 낭독기가 읽습니다. role="status"에는 aria-live가 이미 들어 있어 겹쳐 쓰지 않습니다.
 test("화면 낭독기 알림 영역은 처음부터 있고, role=status와 겹치는 aria-live를 쓰지 않습니다", async ({ page }) => {
   await page.goto("/");
   const region = page.locator("[data-announcer]");
@@ -517,6 +559,7 @@ test("화면 낭독기 알림 영역은 처음부터 있고, role=status와 겹�
   expect(await region.getAttribute("aria-live")).toBeNull();
 });
 
+// 기록 내보내기 → 새 브라우저(빈 저장소)에서 가져오기
 test("기록을 파일로 저장하고, 새 브라우저에서 불러옵니다", async ({ page, browser }) => {
   await page.goto("/#/guide");
   await page.evaluate(() =>
@@ -546,6 +589,7 @@ test("기록을 파일로 저장하고, 새 브라우저에서 불러옵니다",
   await fresh.close();
 });
 
+// 웹 앱 매니페스트와 아이콘이 200으로 받아지는지(request: 페이지 없이 주소만 요청하는 도구)
 test("홈 화면에 설치할 수 있는 매니페스트와 아이콘이 있습니다", async ({ page, request }) => {
   await page.goto("/");
   const href = await page.locator("link[rel='manifest']").getAttribute("href");
@@ -555,6 +599,7 @@ test("홈 화면에 설치할 수 있는 매니페스트와 아이콘이 있습�
   expect(manifest.icons.map((icon) => icon.sizes)).toEqual(expect.arrayContaining(["192x192", "512x512"]));
 });
 
+// 도움말 화면의 axe
 test("도움말이 접근성 검사를 통과합니다 @mobile", async ({ page }) => {
   await page.goto("/#/guide");
   await expect(page.getByRole("heading", { level: 1, name: "도움말" })).toBeVisible();
@@ -562,6 +607,7 @@ test("도움말이 접근성 검사를 통과합니다 @mobile", async ({ page }
   await expectAccessible(page);
 });
 
+// 휴대폰에서 가로 스크롤이 생기지 않는지: 문서의 폭(scrollWidth)이 화면 폭보다 넓으면 무언가 넘친 것입니다.
 test.describe("모바일 @mobile", () => {
   for (const path of ["/", "/#/new", "/#/codex", "/#/guide"]) {
     test(`${path}에서 가로 스크롤이 없습니다 @mobile`, async ({ page }) => {
@@ -582,6 +628,7 @@ test.describe("모바일 @mobile", () => {
   });
 });
 
+// 같은 배포의 /storybook/이 열리는지
 test("빌드에 함께 들어간 Storybook이 열립니다", async ({ page }) => {
   const response = await page.goto("/storybook/index.html");
   expect(response?.status()).toBe(200);
