@@ -32,8 +32,10 @@ import { cellName, keyOf } from "../model/hex.js";
 import { boardLook, hueOf } from "../model/look.js";
 import { activePower, canPower, POWERS, powerTargets, usePower } from "../model/powers.js";
 import {
+  attackPreview,
   attackUnit,
   canCommand,
+  canUndoMove,
   canRally,
   createSkirmish,
   endSkirmishTurn,
@@ -55,6 +57,7 @@ import {
   shrinesOf,
   targetsOf,
   unitAt,
+  undoMove,
   unitOf,
 } from "../model/skirmish.js";
 import { gearPoints, gearText, KIND_LABEL, pointsOf } from "../model/units.js";
@@ -564,6 +567,8 @@ function boardView(ctx, state, marks) {
   const board = getBoard(state.boardId);
   const { cols, rows } = sizeOf(board);
   const cursor = ctx.ui.cursor ?? keyOf(living(state, state.active)[0]?.pos ?? { c: 0, r: 0 });
+  // 공격 미리보기는 고른 유닛으로 칠 때만(권능의 대상을 고르는 중에는 주사위를 굴리지 않음)
+  const attacker = aimOf(ctx, state).length ? null : selectedOf(ctx, state);
   return h(
     "div",
     { class: "sk-board", role: "group", "aria-label": `${board.name} 판`, style: { "--cols": String(cols) } },
@@ -584,6 +589,7 @@ function boardView(ctx, state, marks) {
             unit ? `${sideName(state, unit.side)} ${unit.name}(체력 ${unit.hp})` : "",
             state.shrines[key] === undefined ? "" : `${sideName(state, state.shrines[key])}이 차지함`,
             mark === "reach" ? "이동 가능" : mark === "target" ? "공격 가능" : mark === "selected" ? "고름" : "",
+            mark === "target" && attacker && unit ? previewText(state, attacker, unit) : "",
           ]
             .filter(Boolean)
             .join(" · ");
@@ -619,6 +625,18 @@ function boardView(ctx, state, marks) {
       ),
     ),
   );
+}
+
+/**
+ * 공격 미리보기 한 줄: 굴릴 주사위, 기대 피해, 쓰러뜨릴 확률, 붙는 효과
+ * @param {State} state @param {Unit} attacker @param {Unit} foe
+ */
+function previewText(state, attacker, foe) {
+  const odds = attackPreview(state, attacker, foe);
+  const kill = Math.round(odds.kill * 100);
+  return `공격 주사위 ${odds.attack} · 방어 주사위 ${odds.defense} · 기대 피해 ${odds.expected.toFixed(1)} · 쓰러뜨릴 확률 ${kill}%${
+    odds.tags.length ? ` (${odds.tags.join(", ")})` : ""
+  }`;
 }
 
 /** 고른 유닛의 능력치와 할 수 있는 일(공격·회복 버튼) @param {State} state @param {Unit | null} unit @param {ReturnType<typeof optionsOf>} options */
@@ -673,6 +691,8 @@ function unitPanel(state, unit, options) {
             "data-uid": foe.uid,
           },
           `공격: ${foe.name}(체력 ${foe.hp}) · ${cellName(foe.pos)}`,
+          // 미리보기: 굴리기 전에 이길 만한 공격인지 봅니다(버튼 이름에도 함께 읽힘).
+          h("span", { class: "label sk-panel__odds" }, previewText(state, unit, foe)),
         ),
       ),
       options.heals.map((ally) =>
@@ -761,6 +781,10 @@ function playView(ctx, state) {
       h(
         "div",
         { class: "sk-bar__acts" },
+        // 이동 되돌리기: 바로 앞에 움직인 뒤 다른 일이 없을 때만 보입니다(주사위를 굴린 뒤에는 되돌릴 수 없음).
+        canUndoMove(state)
+          ? h("button", { type: "button", class: "button button--quiet", "data-action": "sk-undo" }, "이동 되돌리기")
+          : null,
         // 신앙을 쓰는 두 가지. 못 쓸 때도 초점은 받게 aria-disabled로 두고, 누르면 이유를 읽어 줍니다.
         h(
           "button",
@@ -1207,6 +1231,19 @@ export const skirmishPage = {
       const state = /** @type {State} */ (stateOf(ctx));
       const selected = selectedOf(ctx, state);
       if (selected) commit(ctx, state, healUnit(state, selected.uid, /** @type {string} */ (el.dataset.uid)));
+    },
+    "sk-undo"(ctx) {
+      const state = /** @type {State} */ (stateOf(ctx));
+      const uid = state.undo?.uid;
+      const next = undoMove(state);
+      if (next === state) return;
+      // 되돌린 유닛을 다시 고른 채로 두어, 곧바로 다른 칸으로 옮길 수 있게 합니다.
+      const unit = unitOf(next, /** @type {string} */ (uid));
+      const key = unit ? keyOf(unit.pos) : undefined;
+      setSkirmish(ctx, next, { selected: uid, aiming: false, cursor: key ?? ctx.ui.cursor });
+      // 누른 버튼이 사라지므로 초점을 되돌린 유닛의 칸으로 옮깁니다.
+      if (key) /** @type {HTMLElement | null} */ (document.querySelector(`[data-cell="${key}"]`))?.focus();
+      ctx.announce(unit ? `${unit.name}: ${cellName(unit.pos)}로 되돌림` : "이동을 되돌렸습니다.");
     },
     "sk-rally"(ctx) {
       const state = /** @type {State} */ (stateOf(ctx));
