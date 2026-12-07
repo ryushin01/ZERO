@@ -24,7 +24,8 @@ const FILE_KIND = "zero-records";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** 저장된 지난 판 하나가 쓸 수 있는 모양인지 @param {any} past */
+// 저장된 지난 판 하나가 쓸 수 있는 모양인지. 칸마다 타입과 범위를 확인합니다.
+/** @param {any} past */
 const isPastRun = (past) =>
   Boolean(past) &&
   typeof past.at === "string" &&
@@ -35,6 +36,7 @@ const isPastRun = (past) =>
   Number.isFinite(past.floors) &&
   (past.daily === null || (typeof past.daily === "string" && DATE.test(past.daily)));
 
+// 빈 기록
 /** @returns {Records} */
 export const emptyRecords = () => ({
   runs: 0,
@@ -47,7 +49,8 @@ export const emptyRecords = () => ({
   history: [],
 });
 
-/** 저장된 값을 지금 모양으로 맞춥니다 @param {any} saved @returns {Records} */
+// 저장된 값을 지금 모양으로 맞춥니다. 칸마다 "맞는 모양이면 그 값, 아니면 기본값"으로 읽어 망가진 저장에도 버팁니다.
+/** @param {any} saved @returns {Records} */
 export function normalizeRecords(saved) {
   const base = emptyRecords();
   if (!saved || typeof saved !== "object") return base;
@@ -68,6 +71,7 @@ export function normalizeRecords(saved) {
   };
 }
 
+// 같은 날 여러 번 했을 때 남길 결과: 이긴 쪽, 둘 다 같으면 더 멀리 간 쪽
 /** @param {DailyResult | undefined} a @param {DailyResult} b 더 나은 결과 */
 function better(a, b) {
   if (!a) return b;
@@ -77,6 +81,7 @@ function better(a, b) {
 
 /**
  * run의 변화를 기록에 반영합니다. 바뀐 것이 없으면 같은 객체를 돌려줍니다.
+ * (받은 객체를 고치지 않고 새 객체를 만들어 돌려주는 "불변" 방식. 부른 쪽은 객체가 같은지만 보면 바뀌었는지 압니다)
  * @param {Records} records
  * @param {import("./run.js").Run} run
  * @param {Date} [now] 판이 끝난 때 (지난 판 기록의 날짜)
@@ -86,10 +91,13 @@ export function recordRun(records, run, now = new Date()) {
   let nextRecords = records;
   let nextRun = run;
 
+  // 덱에 든 카드 id(겹친 것 제거)
   const ids = [...new Set(run.deck.map((c) => c.id))];
+  // 처음 덱에 들어온 신(히든 제외): 서가에 복원
   const fresh = ids.filter(
     (id) => getCard(id).figureSlug && getCard(id).source !== "hidden" && !records.seen.includes(id),
   );
+  // 처음 찾은 히든 카드
   const found = ids.filter((id) => getCard(id).source === "hidden" && !records.found.includes(id));
   if (found.length) nextRecords = { ...nextRecords, found: [...nextRecords.found, ...found] };
   if (fresh.length) {
@@ -97,6 +105,7 @@ export function recordRun(records, run, now = new Date()) {
     nextRun = { ...nextRun, discovered: [...(nextRun.discovered ?? []), ...fresh] };
   }
 
+  // 판이 끝났고 아직 기록하지 않았을 때만 판 수·승리 수를 올립니다(같은 판을 두 번 세지 않게 recorded 표시).
   const finished = (run.phase === "victory" || run.phase === "defeat") && !run.recorded;
   if (finished) {
     const won = run.phase === "victory";
@@ -116,8 +125,10 @@ export function recordRun(records, run, now = new Date()) {
           daily: run.daily ?? null,
         },
         ...(nextRecords.history ?? []),
+        // 새 판을 맨 앞에 넣고 정해 둔 수만큼만 남깁니다.
       ].slice(0, HISTORY_LIMIT),
     };
+
     // 자유 도전에서 이기면 다음 망각 단계가 열립니다. (오늘의 신화는 늘 0단계라 열지 않음)
     // 이 승리로 새로 열린 단계는 판에도 남겨, 결과 화면이 이미 열려 있던 단계를 또 알리지 않게 합니다.
     if (won && !run.daily) {
@@ -127,6 +138,7 @@ export function recordRun(records, run, now = new Date()) {
         nextRun = { ...nextRun, unlocked };
       }
     }
+    // 오늘의 신화면 그날의 가장 좋은 결과를 남깁니다. `[run.daily]: 값`은 변수의 값을 열쇠로 쓰는 문법입니다.
     if (run.daily) {
       const result = { floors: run.stats.floors, act: run.act, won, guide: run.guide };
       nextRecords = {
@@ -161,12 +173,14 @@ export function readRecordsFile(text) {
   try {
     const data = JSON.parse(text);
     if (!data || data.kind !== FILE_KIND || !data.records || typeof data.records !== "object") return null;
+    // 설정은 아는 값("on"·"off")일 때만 받아들입니다.
     const motion = data.settings?.motion;
     return {
       records: normalizeRecords(data.records),
       settings: motion === "on" || motion === "off" ? { motion } : null,
     };
   } catch {
+    // JSON이 아닌 파일
     return null;
   }
 }

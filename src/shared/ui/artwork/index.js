@@ -8,6 +8,7 @@ import artworks from "./artworks.json" with { type: "json" };
  * 대상 키: `figure:<slug>`, `enemy:<id>`, `field:<id>`, `arm:<id>`, `card:<id>`
  * 그림마다 [너비, 높이, 초점, 출처 표시?]를 적어 둡니다. 초점은 카드처럼 잘라 보여 줄 때의 object-position이고,
  * 네 번째 값 "ark"는 Ark 소장 그림과 같은 파일이라는 뜻입니다.
+ * (JSON의 배열은 "길이가 정해진 튜플"로 추론되지 않아, unknown을 거쳐 원하는 타입으로 알려 줍니다)
  */
 const DATA = /** @type {Record<string, [number, number, string, "ark"?]>} */ (/** @type {unknown} */ (artworks));
 
@@ -15,16 +16,20 @@ const DATA = /** @type {Record<string, [number, number, string, "ark"?]>} */ (/*
 export const SMALL_WIDTH = 480;
 
 /**
+ * <img>에 그대로 펼쳐 넣을 속성 묶음.
+ * width·height를 적어 두면 그림을 받기 전에도 자리를 잡아 화면이 밀리지 않습니다(CLS 방지).
  * @typedef {{
  *   src: string, srcset?: string, sizes?: string, width: number, height: number,
  *   style: Record<string, string>, loading: "lazy" | "eager", decoding: "async",
  * }} ArtworkAttrs
  */
 
+// 그림이 있는 대상인지
 /** @param {string} key */
 export const hasArtwork = (key) => Object.hasOwn(DATA, key);
 
-/** 이 그림이 Ark 소장 그림과 같은 파일인지 (카드 상세에서 같은 그림을 두 번 보이지 않으려고) @param {string} key */
+/** @param {string} key */
+// 이 그림이 Ark 소장 그림과 같은 파일인지 (카드 상세에서 같은 그림을 두 번 보이지 않으려고)
 export const isArkArtwork = (key) => DATA[key]?.[3] === "ark";
 
 /**
@@ -36,17 +41,21 @@ export const isArkArtwork = (key) => DATA[key]?.[3] === "ark";
 export function artworkAttrs(key, { sizes = "240px", eager = false } = {}) {
   if (!hasArtwork(key)) return null;
   const [width, height, position] = DATA[key];
+  // 파일 이름은 키의 ":"를 "-"로 바꾼 것입니다(figure:zeus → figure-zeus.webp).
   const file = key.replace(":", "-");
   const large = `/illust/l/${file}.webp`;
+
   // 원본이 좁아 큰 그림이 작은 그림 너비 이하이면 두 벌이 같으므로 srcset을 쓰지 않습니다.
   const pair = width > SMALL_WIDTH;
   return {
     src: large,
+    // srcset: "작은 그림 480w, 큰 그림 800w"처럼 후보를 알려 주면 브라우저가 sizes(보여 줄 너비)에 맞는 쪽만 받습니다.
     srcset: pair ? `/illust/s/${file}.webp ${SMALL_WIDTH}w, ${large} ${width}w` : undefined,
     sizes: pair ? sizes : undefined,
     width,
     height,
     style: { "object-position": position },
+    // lazy: 화면 가까이 올 때 받습니다. 첫 화면에 바로 보이는 그림만 eager로 둡니다. decoding async는 그림 풀기가 화면을 막지 않게 합니다.
     loading: eager ? "eager" : "lazy",
     decoding: "async",
   };
