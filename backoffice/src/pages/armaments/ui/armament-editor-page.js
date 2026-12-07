@@ -66,15 +66,20 @@ export const armamentEditorPage = {
         h(
           "div",
           { class: "editor__media" },
+          // 그림과 이름표를 한 상자로 묶어, 이름표가 (아래 자료 목록이 아니라) 그림의 왼쪽 아래에 겹치게 합니다.
           h(
             "div",
-            { class: "reveal reveal--soft" },
-            picture(
-              armamentArt(arm, { sizes: "(max-width: 992px) 90vw, 420px", eager: true }),
-              `${arm.name}과(와) 관련된 옛 그림`,
+            { class: "editor__figure" },
+            h(
+              "div",
+              { class: "reveal reveal--soft" },
+              picture(
+                armamentArt(arm, { sizes: "(max-width: 992px) 90vw, 420px", eager: true }),
+                `${arm.name}과(와) 관련된 옛 그림`,
+              ),
             ),
+            tag(arm.name, arm.owner),
           ),
-          tag(arm.name, arm.owner),
           h(
             "dl",
             { class: "editor__facts" },
