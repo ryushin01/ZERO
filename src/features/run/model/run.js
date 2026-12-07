@@ -22,6 +22,12 @@ import { clampOblivion, OBLIVION_MAX, oblivionEffects } from "./oblivion.js";
 /**
  * 한 판의 흐름. 모든 함수는 run을 복사해 새 run을 돌려줍니다.
  *
+ * 한 판(run) = 3개의 장(act), 장마다 지도(7층 + 보스). 칸에 들어가면 판의 "단계(phase)"가 바뀌고,
+ * 화면은 단계에 맞는 화면을 그립니다: map 지도 → battle 전투 → reward 보상 → map … → victory·defeat
+ * 그 밖에 rest 쉼터, shrine 성소, event 사건, pick 카드 고르기, gear 장착이 있습니다.
+ *
+ * 타입: Phase 단계 / PickRequest 카드 고르기 요청(덜어 내기·강화, 몇 장, 끝나고 갈 단계)
+ *       Reward 전투 보상 / Run 판 전체(시드·난수 상태·체력·덱·유물·무구·지도·지금 단계와 그 단계의 상태·통계)
  * @typedef {import("./combat.js").CardInstance} CardInstance
  * @typedef {import("./combat.js").CombatState} CombatState
  * @typedef {"map" | "battle" | "reward" | "rest" | "shrine" | "event" | "pick" | "gear" | "victory" | "defeat"} Phase
@@ -42,14 +48,19 @@ import { clampOblivion, OBLIVION_MAX, oblivionEffects } from "./oblivion.js";
  * }} Run
  */
 
+// 저장 형식의 버전. 판의 모양을 바꾸면 이 숫자를 올리고 migrateRun에 옮기는 규칙을 더합니다.
 const RUN_VERSION = 2;
+// 시작 체력
 export const START_HP = 72;
 
+// 판을 통째로 깊은 복사합니다(combat.js의 clone과 같은 까닭).
 /** @param {Run} run */
 const clone = (run) => structuredClone(run);
 
+// 판의 난수 상태로 한 번 굴립니다(짧은 이름으로 쓰려고 다시 이름 붙임).
 const roll = rollWith;
 
+// 덱에 넣을 카드 한 장을 만듭니다. 같은 카드가 여러 장이어도 구별되게 장마다 고유 번호(uid)를 줍니다.
 /** @param {Run} run @param {string} id @param {boolean} [up] @returns {CardInstance} */
 function makeCard(run, id, up = false) {
   run.nextUid += 1;
@@ -59,12 +70,14 @@ function makeCard(run, id, up = false) {
 /** 길잡이로 고를 수 있는 신화 계열 (신이 셋 이상) */
 export const GUIDE_PANTHEONS = PANTHEONS.filter((p) => figuresOf(p.slug).length >= 3);
 
-/** 새 판에서 고를 길잡이 계열 셋 @param {number} seed */
+// 새 판에서 고를 길잡이 계열 셋. 같은 시드면 같은 셋이 나옵니다.
+/** @param {number} seed */
 export function guideOptions(seed) {
   return createRng(seed).sample(GUIDE_PANTHEONS, 3);
 }
 
-/** 길잡이 계열이 시작 덱에 넣어 주는 카드 둘 @param {string} pantheonSlug */
+// 길잡이 계열이 시작 덱에 넣어 주는 카드 둘: 희귀 하나(계열의 둘째 인물)와 일반 하나
+/** @param {string} pantheonSlug */
 export function guideCards(pantheonSlug) {
   const figures = figuresOf(pantheonSlug);
   const rare = figures.find((f) => f.order === 2) ?? figures[0];
@@ -73,17 +86,20 @@ export function guideCards(pantheonSlug) {
 }
 
 /**
+ * 새 판을 만듭니다.
  * @param {{ seed: number, guide: string, daily?: string | null, hidden?: boolean, oblivion?: number }} options
  * oblivion: 망각 단계(난이도). 오늘의 신화는 모두 같은 조건으로 겨루므로 늘 0단계입니다.
  * @returns {Run}
  */
 export function createRun({ seed, guide, daily = null, hidden = false, oblivion = 0 }) {
+  // 오늘의 신화는 난이도를 늘 0으로 둡니다.
   const level = daily ? 0 : clampOblivion(oblivion);
   const startHp = START_HP - oblivionEffects(level).startHpCut;
   /** @type {Run} */
   const run = {
     version: RUN_VERSION,
     seed,
+    // 판의 난수 상태. 지도·전장도 같은 시드에서 나오므로, 서로 다른 수를 섞어(^) 같은 난수 줄을 쓰지 않게 합니다.
     rng: seed ^ 0x5bd1e995,
     guide,
     hp: startHp,
@@ -111,15 +127,18 @@ export function createRun({ seed, guide, daily = null, hidden = false, oblivion 
     oblivion: level,
     stats: { floors: 0, battles: 0, elites: 0, bosses: 0, defeatedBy: null },
   };
+  // 시작 덱: 필봉 5장 + 서가 4장 + 길잡이 카드 2장. Array.from({ length: 5 }, 함수)는 길이 5인 배열을 만들어 채웁니다.
   const ids = [
     ...Array.from({ length: 5 }, () => "quill"),
     ...Array.from({ length: 4 }, () => "shelf"),
     ...guideCards(guide),
   ];
   run.deck = ids.map((id) => makeCard(run, id));
+
   // 길잡이 신화에 전해지는 무구가 있으면 그것을, 없으면 아무 무구나 하나 들고 떠납니다.
   const native = ARMAMENTS.filter((a) => a.pantheon === guide);
   run.armaments = [roll(run, (rng) => rng.pick(native.length ? native : ARMAMENTS)).id];
+
   // 히든 캐릭터와 함께 시작하면 유신과 영혼의 검을 처음부터 듭니다. (무구 자리와 따로)
   if (hidden) {
     run.deck.push(makeCard(run, "yushin"));
@@ -142,16 +161,20 @@ export function fieldsFor(seed, pick = battlefieldsOf) {
   };
 }
 
-/** 카드에 끼운 무구들 @param {Run} run */
+// 카드에 끼운 무구들의 id
+/** @param {Run} run */
 export const equippedArms = (run) => run.deck.map((c) => c.gear?.arm).filter((id) => typeof id === "string");
 
-/** 다른 카드에 끼울 수 있는 탈것·동반자 카드인지 @param {CardInstance} instance */
+// 다른 카드에 끼울 수 있는 탈것·동반자 카드인지
+/** @param {CardInstance} instance */
 export const isPartnerCard = (instance) => Boolean(partnerOf(getCard(instance.id).figureSlug));
 
-/** 장착할 수 있는 카드: 신·영웅의 카드 (기본 카드 제외) @param {CardInstance} instance */
+// 장착할 수 있는 카드: 신·영웅의 카드 (기본 카드 제외)
+/** @param {CardInstance} instance */
 export const canWearGear = (instance) => Boolean(getCard(instance.id).figureSlug);
 
-/** 지도에서 장착 화면을 엽니다 @param {Run} prev */
+// 지도에서 장착 화면을 엽니다. 조건이 맞지 않으면 받은 판을 그대로 돌려줍니다(아무 일도 일어나지 않음).
+/** @param {Run} prev */
 export function openGear(prev) {
   if (prev.phase !== "map") return prev;
   const run = clone(prev);
@@ -159,7 +182,8 @@ export function openGear(prev) {
   return run;
 }
 
-/** 장착 화면을 닫고 지도로 돌아갑니다 @param {Run} prev */
+// 장착 화면을 닫고 지도로 돌아갑니다
+/** @param {Run} prev */
 export function closeGear(prev) {
   if (prev.phase !== "gear") return prev;
   const run = clone(prev);
@@ -176,6 +200,7 @@ export function equipArm(prev, uid, armId) {
   if (prev.phase !== "gear" || !target || !canWearGear(target)) return prev;
   if (armId !== null && !prev.armaments.includes(armId)) return prev;
   const run = clone(prev);
+  // 덱의 모든 카드를 돌며: 다른 카드가 끼고 있던 같은 무구는 빼고, 고른 카드에는 끼우거나 뺍니다.
   run.deck = run.deck.map((c) => {
     const gear = { ...c.gear };
     if (armId !== null && gear.arm === armId) delete gear.arm;
@@ -183,6 +208,7 @@ export function equipArm(prev, uid, armId) {
       if (armId === null) delete gear.arm;
       else gear.arm = armId;
     }
+    // 장착이 하나도 남지 않으면 gear 칸 자체를 없앱니다(빈 객체를 저장하지 않게).
     return Object.keys(gear).length ? { ...c, gear } : { uid: c.uid, id: c.id, up: c.up };
   });
   return run;
@@ -197,6 +223,7 @@ export function equipPartner(prev, uid, partnerUid) {
   if (prev.phase !== "gear" || !target || !canWearGear(target)) return prev;
   const run = clone(prev);
   const host = /** @type {CardInstance} */ (run.deck.find((c) => c.uid === uid));
+
   // 먼저 지금 끼운 것을 덱으로 돌려놓습니다.
   const current = host.gear?.partner;
   if (current) {
@@ -207,13 +234,16 @@ export function equipPartner(prev, uid, partnerUid) {
   }
   if (partnerUid === null) return run;
   const partner = run.deck.find((c) => c.uid === partnerUid);
+  // 끼울 수 없는 경우(없는 카드, 자기 자신, 탈것·동반자가 아님, 이미 장착을 한 카드)에는 아무것도 바꾸지 않습니다.
   if (!partner || partner.uid === uid || !isPartnerCard(partner) || partner.gear) return prev;
+  // 끼운 카드는 덱에서 빼고, 주인 카드의 gear에 담아 둡니다.
   run.deck = run.deck.filter((c) => c.uid !== partnerUid);
   host.gear = { ...host.gear, partner: { uid: partner.uid, id: partner.id, up: partner.up } };
   return run;
 }
 
-/** 지금 장의 전장 @param {Run} run */
+// 지금 장의 전장. 전장이 생기기 전에 저장된 판이면 시드로 다시 구합니다.
+/** @param {Run} run */
 export const currentField = (run) => getBattlefield((run.fields ?? fieldsFor(run.seed))[run.act]);
 
 /**
@@ -227,7 +257,7 @@ export function bossFor(seed, act, candidates = ENCOUNTERS[act].boss) {
 }
 
 /**
- * 전투에 넘길 전장 정보
+ * 전투에 넘길 전장 정보(전투 엔진은 엔티티의 전장 전체가 아니라 필요한 칸만 받음)
  * @param {import("#entities/battlefield/index.js").Battlefield} field @param {string} [name]
  * @returns {import("./combat.js").Field}
  */
@@ -239,12 +269,15 @@ const fieldInfo = (field, name = field.name) => ({
   pantheons: field.pantheons,
 });
 
-/** 무구 자리(3점)를 차지하는 보통 무구의 수. 히든 무구는 자리와 따로 듭니다. @param {Run} run */
+// 무구 자리(3점)를 차지하는 보통 무구의 수. 히든 무구는 자리와 따로 듭니다.
+/** @param {Run} run */
 const normalArmaments = (run) => run.armaments.filter((id) => !HIDDEN_ARMAMENTS.some((a) => a.id === id)).length;
 
-/** 적 무리를 고릅니다. 같은 무리가 연달아 나오지 않게 합니다. @param {Run} run @param {"easy" | "normal" | "elite"} pool */
+// 적 무리를 고릅니다. 같은 무리가 연달아 나오지 않게 합니다.
+/** @param {Run} run @param {"easy" | "normal" | "elite"} pool */
 function chooseEncounter(run, pool) {
   const options = ENCOUNTERS[run.act][pool];
+  // 무리를 "a,b" 글자로 이어 직전 무리와 비교합니다.
   const fresh = options.filter((group) => group.join() !== run.lastEncounter);
   const group = roll(run, (rng) => rng.pick(fresh.length ? fresh : options));
   run.lastEncounter = group.join();
@@ -252,6 +285,7 @@ function chooseEncounter(run, pool) {
 }
 
 /**
+ * 전투를 시작합니다. 판의 덱·체력·유물·무구·세력 효과·전장을 전투 엔진에 넘깁니다.
  * @param {Run} run @param {string[]} enemyIds @param {CombatState["tier"]} tier
  * @param {import("./combat.js").Field} [field] 정하지 않으면 지금 장의 전장
  */
@@ -266,8 +300,10 @@ function beginBattle(run, enemyIds, tier, field = fieldInfo(currentField(run))) 
     seed: roll(run, (rng) => rng.int(1, 2 ** 30)),
     tier,
     ankhUsed: run.ankhUsed,
+
     // 카드에 끼운 무구는 그 카드와 함께 터지므로 사서가 따로 휘두르지 않습니다.
     armaments: run.armaments.filter((id) => !equippedArms(run).includes(id)),
+    // 덱의 카드 계열을 세어 켜진 세력 효과를 구합니다.
     perks: perksOf(factionStatus(run.deck.map((c) => getCard(c.id).pantheonSlug))),
     field,
     oblivion: run.oblivion ?? 0,
@@ -275,7 +311,7 @@ function beginBattle(run, enemyIds, tier, field = fieldInfo(currentField(run))) 
 }
 
 /**
- * 지도에서 칸을 고릅니다.
+ * 지도에서 칸을 고릅니다. 갈 수 없는 칸이면 아무 일도 일어나지 않습니다.
  * @param {Run} prev @param {string} nodeId
  * @returns {Run}
  */
@@ -284,6 +320,7 @@ export function enterNode(prev, nodeId) {
   const node = reachableNodes(prev.map, prev.position).find((n) => n.id === nodeId);
   if (!node) return prev;
   const run = clone(prev);
+  // 위치·지나온 길·층 수를 갱신하고, 칸의 종류에 따라 다음 단계를 정합니다.
   run.position = { row: node.row, lane: node.lane };
   run.path.push(node.id);
   run.stats.floors += 1;
@@ -291,13 +328,14 @@ export function enterNode(prev, nodeId) {
 
   switch (node.type) {
     case "battle":
+      // 첫 두 층은 쉬운 무리만 나옵니다.
       beginBattle(run, chooseEncounter(run, node.row <= 1 ? "easy" : "normal"), "normal");
       break;
     case "elite":
       beginBattle(run, chooseEncounter(run, "elite"), "elite");
       break;
+    // 이차원의 균열: 다른 영역의 전장 하나가 그림자처럼 겹치고, 정예와 싸웁니다.
     case "rift": {
-      // 이차원의 균열: 다른 영역의 전장 하나가 그림자처럼 겹치고, 정예와 싸웁니다.
       const here = currentField(run);
       const elsewhere = BATTLEFIELDS.filter((b) => b.realm !== here.realm);
       const usable = elsewhere.filter((b) => isFieldEnabled(b.id));
@@ -317,8 +355,9 @@ export function enterNode(prev, nodeId) {
       break;
     case "event":
       run.phase = "event";
+      // 사건을 하나 고릅니다. 낮은 확률로 히든 사건이 열립니다(이미 유신을 가졌으면 열리지 않음).
+      // 오늘의 신화는 모두 같은 조건으로 겨루므로 히든 사건이 열리지 않습니다.
       run.event = roll(run, (rng) =>
-        // 오늘의 신화는 모두 같은 조건으로 겨루므로 히든 사건이 열리지 않습니다.
         !run.daily && !run.deck.some((c) => c.id === "yushin") && rng.float() < HIDDEN_EVENT_CHANCE
           ? HIDDEN_EVENT.id
           : rng.pick(EVENTS.map((e) => e.id)),
@@ -330,7 +369,7 @@ export function enterNode(prev, nodeId) {
   return run;
 }
 
-/** 희귀도 가중치 */
+/** 보상 카드의 희귀도 가중치. 정예는 희귀가, 보스는 전설만 나옵니다. */
 const RARITY_WEIGHTS = {
   normal: { common: 60, rare: 37, legend: 3 },
   elite: { common: 30, rare: 58, legend: 12 },
@@ -342,12 +381,15 @@ const RARITY_WEIGHTS = {
  * @param {Run} run @param {CombatState["tier"]} tier @param {{ pantheon?: string, count?: number }} [options]
  */
 function rollCards(run, tier, { pantheon, count } = {}) {
+  // 후보 수: 정해 주지 않으면 3장(유물 삼포가 있으면 4장)
   const total = count ?? (run.relics.includes("sampo") ? 4 : 3);
   /** @type {string[]} */
   const picked = [];
   return roll(run, (rng) => {
+    // 후보를 하나씩 뽑습니다(guard는 무한 반복을 막는 횟수 제한).
     for (let guard = 0; picked.length < total && guard < 200; guard += 1) {
       const rarity = rng.weighted(RARITY_WEIGHTS[tier]);
+      // 35% 확률로 길잡이 계열에서 뽑습니다(계열을 정해 준 경우는 그 계열에서만).
       const fromGuide = !pantheon && rng.float() < 0.35;
       const pool = FIGURE_CARDS.filter(
         (c) =>
@@ -355,6 +397,7 @@ function rollCards(run, tier, { pantheon, count } = {}) {
           (pantheon ? c.pantheonSlug === pantheon : !fromGuide || c.pantheonSlug === run.guide) &&
           !picked.includes(c.id),
       );
+      // 조건에 맞는 카드가 없으면 희귀도를 따지지 않고 뽑습니다.
       const fallback = FIGURE_CARDS.filter(
         (c) => (pantheon ? c.pantheonSlug === pantheon : true) && !picked.includes(c.id),
       );
@@ -366,12 +409,14 @@ function rollCards(run, tier, { pantheon, count } = {}) {
   });
 }
 
+// 아직 없는 유물 가운데 count개
 /** @param {Run} run @param {number} count */
 function rollRelics(run, count) {
   const unowned = RELICS.filter((r) => !run.relics.includes(r.id)).map((r) => r.id);
   return roll(run, (rng) => rng.sample(unowned, count));
 }
 
+// 유물을 얻습니다. 얻는 순간 효과가 있는 유물(암리타: 최대 체력 +12)은 여기서 처리합니다.
 /** @param {Run} run @param {string} id */
 function gainRelic(run, id) {
   if (run.relics.includes(id)) return;
@@ -384,6 +429,7 @@ function gainRelic(run, id) {
 
 /**
  * 전투 상태를 받아 반영합니다. 끝났으면 보상이나 패배로 넘어갑니다.
+ * (화면이 카드를 낼 때마다 새 전투 상태를 이 함수로 판에 넣고, 스토어가 그 판을 저장합니다)
  * @param {Run} prev @param {CombatState} combat
  * @returns {Run}
  */
@@ -391,17 +437,21 @@ export function updateCombat(prev, combat) {
   const run = clone(prev);
   run.combat = combat;
   run.hp = combat.player.hp;
+  // 앙크가 이번 전투에서 쓰였으면 판에서도 없앱니다.
   if (combat.ankhUsed && !run.ankhUsed) {
     run.ankhUsed = true;
     run.relics = run.relics.filter((r) => r !== "ankh");
   }
+  // 졌으면 패배 단계로. 누구에게 졌는지 남깁니다.
   if (combat.outcome === "lose") {
     run.phase = "defeat";
     run.stats.defeatedBy = combat.enemies.map((e) => e.id).join(",");
     return run;
   }
+  // 아직 싸우는 중이면 여기까지
   if (combat.outcome !== "win") return run;
 
+  // 이겼을 때: 전투 뒤 회복(유물·세력·전장) → 통계 → 보상 만들기
   run.combat = null;
   if (run.relics.includes("yeouiju")) run.hp = Math.min(run.maxHp, run.hp + 5);
   const endHeal = bonusOf(combat, "endHeal");
@@ -424,18 +474,21 @@ export function updateCombat(prev, combat) {
           ? "정예를 물리쳤습니다"
           : "괴물을 물리쳤습니다",
     cards: rollCards(run, tier),
+    // 유물 후보: 보스 3개 중 1개, 균열 2개 중 1개, 정예 1개, 일반 전투는 없음
     relics:
       tier === "boss" ? rollRelics(run, 3) : rift ? rollRelics(run, 2) : tier === "elite" ? rollRelics(run, 1) : [],
     relicPick: tier === "boss" || rift,
     cardTaken: false,
     relicTaken: false,
+    // 정예를 이기고 무구 자리가 남아 있으면 무구 둘 가운데 하나를 고를 수 있습니다.
     armaments: tier === "elite" && normalArmaments(run) < ARMAMENT_SLOTS ? rollArmaments(run, 2) : [],
     armamentTaken: false,
   };
   return run;
 }
 
-/** 보상 카드를 덱에 넣습니다. @param {Run} prev @param {string} cardId */
+// 보상 카드를 덱에 넣습니다. 이미 받았거나 후보에 없는 카드면 아무 일도 일어나지 않습니다.
+/** @param {Run} prev @param {string} cardId */
 export function takeCard(prev, cardId) {
   if (!prev.reward || prev.reward.cardTaken || !prev.reward.cards.includes(cardId)) return prev;
   const run = clone(prev);
@@ -444,13 +497,15 @@ export function takeCard(prev, cardId) {
   return run;
 }
 
-/** 아직 없는 무구 후보 @param {Run} run @param {number} count */
+// 아직 없는 무구 후보
+/** @param {Run} run @param {number} count */
 function rollArmaments(run, count) {
   const unowned = ARMAMENTS.filter((a) => !run.armaments.includes(a.id)).map((a) => a.id);
   return roll(run, (rng) => rng.sample(unowned, count));
 }
 
-/** 보상 무구 하나를 고릅니다 @param {Run} prev @param {string} id */
+// 보상 무구 하나를 고릅니다
+/** @param {Run} prev @param {string} id */
 export function takeArmament(prev, id) {
   const reward = prev.reward;
   if (!reward || reward.armamentTaken || !reward.armaments?.includes(id)) return prev;
@@ -461,18 +516,21 @@ export function takeArmament(prev, id) {
   return run;
 }
 
+// 보상 유물을 얻습니다
 /** @param {Run} prev @param {string} relicId */
 export function takeRelic(prev, relicId) {
   if (!prev.reward || prev.reward.relicTaken || !prev.reward.relics.includes(relicId)) return prev;
   const run = clone(prev);
   gainRelic(run, relicId);
   const reward = /** @type {Reward} */ (run.reward);
+
   // 보스 보상은 하나만 고르고, 정예 보상은 하나뿐입니다.
   reward.relicTaken = true;
   return run;
 }
 
-/** 지금 칸이 보스였는지 @param {Run} run */
+// 지금 칸이 보스였는지(지도의 마지막 층)
+/** @param {Run} run */
 const atBoss = (run) => run.position !== null && run.position.row === run.map.rows.length - 1;
 
 /**
@@ -487,10 +545,12 @@ export function leaveReward(prev) {
     run.phase = "map";
     return run;
   }
+  // 3장의 보스(영)를 이겼으면 승리
   if (run.act === 3) {
     run.phase = "victory";
     return run;
   }
+  // 다음 장으로: 새 지도를 만들고, 잃은 체력의 일부를 되찾습니다(이둔의 사과가 있으면 모두).
   run.act = /** @type {2 | 3} */ (run.act + 1);
   run.map = generateMap(run.act, run.seed);
   run.position = null;
@@ -501,10 +561,12 @@ export function leaveReward(prev) {
   return run;
 }
 
-/** 쉼터에서 회복하는 양 (망각 3단계부터 줄어듦) @param {Run} run */
+// 쉼터에서 회복하는 양 (망각 3단계부터 줄어듦, 황금 양털이 있으면 1.5배)
+/** @param {Run} run */
 export const restAmount = (run) =>
   Math.ceil(run.maxHp * oblivionEffects(run.oblivion ?? 0).rest * (run.relics.includes("fleece") ? 1.5 : 1));
 
+// 쉼터에서 쉽니다
 /** @param {Run} prev */
 export function rest(prev) {
   const run = clone(prev);
@@ -526,7 +588,8 @@ export function requestPick(prev, pick) {
   return run;
 }
 
-/** 고를 수 있는 카드 @param {Run} run */
+// 고를 수 있는 카드: 강화는 아직 강화하지 않은 카드만, 덜어 내기는 모든 카드
+/** @param {Run} run */
 export function pickableCards(run) {
   if (!run.pick) return [];
   return run.pick.purpose === "upgrade" ? run.deck.filter((c) => !c.up) : run.deck;
@@ -546,7 +609,9 @@ export function resolvePick(prev, uids) {
       .filter((c) => uids.includes(c.uid))
       .flatMap((c) => (c.gear?.partner ? [c.gear.partner] : []));
     run.deck = [...run.deck.filter((c) => !uids.includes(c.uid)), ...returned];
+    // 강화: 고른 카드만 up을 true로 바꾼 복사본으로 갈아 끼웁니다.
   } else run.deck = run.deck.map((c) => (uids.includes(c.uid) ? { ...c, up: true } : c));
+  // 대가로 체력을 내는 고르기(사건)는 체력을 깎되 1 아래로는 내리지 않습니다.
   if (pick.cost?.hp) run.hp = Math.max(1, run.hp - pick.cost.hp);
   run.notice =
     pick.purpose === "remove" ? `카드 ${uids.length}장을 덜어 냈습니다.` : `카드 ${uids.length}장을 강화했습니다.`;
@@ -555,7 +620,8 @@ export function resolvePick(prev, uids) {
   return run;
 }
 
-/** 고르지 않고 닫습니다 @param {Run} prev */
+// 고르지 않고 닫습니다
+/** @param {Run} prev */
 export function cancelPick(prev) {
   if (!prev.pick) return prev;
   const run = clone(prev);
@@ -564,7 +630,8 @@ export function cancelPick(prev) {
   return run;
 }
 
-/** 쉼터·성소·사건을 그냥 지나갑니다 @param {Run} prev */
+// 쉼터·성소·사건을 그냥 지나갑니다
+/** @param {Run} prev */
 export function skipToMap(prev) {
   const run = clone(prev);
   run.phase = "map";
@@ -585,6 +652,7 @@ export function chooseEvent(prev, choiceId) {
   run.event = null;
   run.phase = "map";
   run.notice = null;
+  // 선택지의 효과를 적용합니다. 사건 파일이 판의 안쪽 함수를 직접 가져다 쓰지 않게, 필요한 도구만 묶어 건넵니다.
   choice.apply(run, {
     roll: (fn) => roll(run, fn),
     makeCard: (id, up) => makeCard(run, id, up),
@@ -597,7 +665,9 @@ export function chooseEvent(prev, choiceId) {
   return run;
 }
 
-/** 덱을 비용과 이름 순으로 @param {CardInstance[]} deck */
+// 덱을 비용 → 이름(가나다) → 강화 여부 순으로 정렬한 새 배열. toSorted는 원본을 바꾸지 않습니다.
+// `a - b || c`: 앞의 비교가 0(같음)이면 다음 기준으로 넘어가는 표현입니다.
+/** @param {CardInstance[]} deck */
 export function sortDeck(deck) {
   return deck.toSorted((a, b) => {
     const ca = getCard(a.id, a.up);
@@ -606,7 +676,8 @@ export function sortDeck(deck) {
   });
 }
 
-/** 저장된 run이 이 버전에서 읽을 수 있는지 @param {unknown} value @returns {value is Run} */
+// 저장된 run이 이 버전에서 읽을 수 있는지
+/** @param {unknown} value @returns {value is Run} */
 export function isRun(value) {
   return Boolean(value && typeof value === "object" && /** @type {Run} */ (value).version === RUN_VERSION);
 }
@@ -617,6 +688,8 @@ const MOVED_RELICS = ["aegis", "kusanagi", "cheonbuin", "mjolnir", "gungnir"];
 /**
  * 이전 버전의 저장을 지금 형식으로 옮깁니다. 옮길 수 없으면 null.
  * 1 → 2: 무구와 세력이 생겼고, 무기였던 유물이 무구가 되었습니다.
+ * 저장된 판은 "바깥에서 온 값"입니다(옛 버전이 썼거나, 사용자가 고쳤거나, 깨졌을 수 있음). 그대로 믿고 그리면
+ * 화면이 멈추므로 여기서 한 번 걸러, 이어 할 수 없는 판은 버리고 새 판을 시작하게 합니다.
  * @param {unknown} value
  * @returns {Run | null}
  */
@@ -624,11 +697,14 @@ export function migrateRun(value) {
   if (!value || typeof value !== "object") return null;
   try {
     const run = upgradeRun(/** @type {any} */ (structuredClone(value)));
+
     // 옛 저장에 빠진 전투 더미는 빈 더미로 채워, 화면이 `combat.hand.some` 같은 곳에서 멈추지 않게 합니다.
     if (run?.combat) for (const pile of COMBAT_PILES) run.combat[pile] ??= [];
+
     // 카드·유물·무구가 바뀌어 지금은 없는 것을 가리키는 판은 열면 화면이 깨지므로 버립니다.
     return run && isRunUsable(run) ? run : null;
   } catch {
+    // 옮기다 오류가 나면(예상하지 못한 모양) 이어 할 수 없는 판으로 봅니다.
     return null;
   }
 }
@@ -636,7 +712,8 @@ export function migrateRun(value) {
 /** 전투 상태의 카드 더미 */
 const COMBAT_PILES = /** @type {const} */ (["draw", "hand", "discard", "exhaust", "powers"]);
 
-/** 저장된 판을 지금 버전으로 옮깁니다. 옮길 수 없으면 null @param {any} saved */
+// 저장된 판을 지금 버전으로 옮깁니다. 옮길 수 없으면 null
+/** @param {any} saved */
 function upgradeRun(saved) {
   if (saved.version === RUN_VERSION) {
     // 전장이 생기기 전에 시작한 판도 시드로 전장을 정해 이어 갑니다.
@@ -666,19 +743,22 @@ function upgradeRun(saved) {
   return saved;
 }
 
-/** 카드와, 그 카드에 끼운 무구(gear.arm)·동반자(gear.partner)까지 지금 있는지 @param {any} card @returns {boolean} */
+// 카드와, 그 카드에 끼운 무구(gear.arm)·동반자(gear.partner)까지 지금 있는지
+/** @param {any} card @returns {boolean} */
 const isCardUsable = (card) =>
   Boolean(card) &&
   typeof card.id === "string" &&
   hasCard(card.id) &&
   (card.gear?.arm === undefined || hasArmament(card.gear.arm)) &&
   (card.gear?.partner === undefined || isCardUsable(card.gear.partner));
+// 목록 전체가 쓸 수 있는 카드인지 / 목록 전체가 지금 있는 id인지(has에 확인 함수를 넘김)
 const isCardList = (/** @type {unknown} */ list) => Array.isArray(list) && list.every(isCardUsable);
 const isIdList = (/** @type {unknown} */ list, /** @type {(id: string) => boolean} */ has) =>
   Array.isArray(list) && list.every((id) => typeof id === "string" && has(id));
 
 /** 화면이 아는 단계 */
 const PHASES = new Set(["map", "battle", "reward", "rest", "shrine", "event", "pick", "gear", "victory", "defeat"]);
+
 /** 고르기를 마치고 갈 수 있는 단계. 전투·보상·사건처럼 따로 상태가 있어야 하는 단계는 뺍니다. */
 const PICK_NEXT = new Set(["map", "rest", "shrine", "gear"]);
 
@@ -699,6 +779,7 @@ const isMapUsable = (map) =>
       Array.isArray(row) &&
       row.every((/** @type {any} */ node) => {
         if (!node || typeof node.id !== "string" || !Object.hasOwn(NODE_INFO, node.type)) return false;
+
         // 칸의 층 번호는 들어간 뒤 지금 위치가 되므로, 실제로 놓인 층과 같아야 합니다.
         if (node.row !== index || !Number.isInteger(node.lane) || !Array.isArray(node.next)) return false;
         const next = map.rows[index + 1];
@@ -712,16 +793,19 @@ const isMapUsable = (map) =>
       }),
   );
 
-/** 상태 이상 칸이 모두 숫자인지. 하나라도 비면 피해 계산이 NaN이 됩니다. @param {any} statuses @param {readonly string[]} keys */
+// 상태 이상 칸이 모두 숫자인지. 하나라도 비면 피해 계산이 NaN이 됩니다.
+/** @param {any} statuses @param {readonly string[]} keys */
 const hasStatuses = (statuses, keys) =>
   typeof statuses === "object" && statuses !== null && keys.every((key) => Number.isFinite(statuses[key]));
 
 /** 적의 상태 이상 칸 */
 const ENEMY_STATUSES = /** @type {const} */ (["strength", "weak", "vulnerable", "erosion"]);
+
 /** 사서의 상태 이상 칸 (비행 evade는 나중에 생겨 없으면 0으로 봅니다) */
 const PLAYER_STATUSES = /** @type {const} */ ([...ENEMY_STATUSES, "eclipse", "foundation"]);
 
-/** 전투 중인 적이 지금 있고, 다음 행동 칸이 그 적의 행동 목록 안에 있는지 @param {any} enemy */
+// 전투 중인 적이 지금 있고, 다음 행동 칸이 그 적의 행동 목록 안에 있는지
+/** @param {any} enemy */
 const isEnemyUsable = (enemy) =>
   Boolean(enemy) &&
   hasEnemy(enemy.id) &&
@@ -732,7 +816,8 @@ const isEnemyUsable = (enemy) =>
   Boolean(getEnemy(enemy.id).intents[enemy.intent]) &&
   hasStatuses(enemy.statuses, ENEMY_STATUSES);
 
-/** 전투의 사서 상태. 머리글이 체력을 읽고 전투가 수치를 더하므로 모두 숫자여야 합니다. @param {any} player */
+// 전투의 사서 상태. 머리글이 체력을 읽고 전투가 수치를 더하므로 모두 숫자여야 합니다.
+/** @param {any} player */
 const isPlayerUsable = (player) =>
   Boolean(player) &&
   Number.isFinite(player.hp) &&
@@ -759,6 +844,7 @@ function isRunUsable(run) {
     return false;
   if (!run.fields || ![1, 2, 3].every((act) => hasBattlefield(run.fields[act]))) return false;
   if (run.rift && !hasBattlefield(run.rift.field)) return false;
+
   // 사건은 사건 단계에서만 쓰지만, 단계가 사건이면 반드시 있어야 합니다.
   if (run.event !== null && run.event !== undefined && !hasEvent(run.event)) return false;
   if (run.phase === "event" && !hasEvent(run.event)) return false;
@@ -780,10 +866,12 @@ function isRunUsable(run) {
     if (!isIdList(reward.armaments ?? [], hasArmament)) return false;
   }
   if (run.phase === "pick" && !run.pick) return false;
+
   // 고르기를 마치면 pick.then 단계로 가므로, 그 단계는 다른 상태 없이 그릴 수 있어야 합니다.
   if (run.pick && (!PICK_NEXT.has(run.pick.then) || !["remove", "upgrade"].includes(run.pick.purpose))) return false;
   return true;
 }
 
-/** 길잡이 계열 이름 @param {Run} run */
+// 길잡이 계열 이름
+/** @param {Run} run */
 export const guideName = (run) => getPantheon(run.guide)?.name ?? "";
