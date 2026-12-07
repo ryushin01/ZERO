@@ -20,6 +20,8 @@ export default defineConfig({
     baseURL: BASE_URL,
     trace: "retain-on-failure",
     reducedMotion: "reduce",
+    // 서비스 워커는 e2e/sw.spec.js에서만 허용합니다. 받아 둔 파일이 다른 검사의 요청 가로채기(page.route)를 가리지 않게 합니다.
+    serviceWorkers: "block",
     // 입장 인트로는 e2e/intro.spec.js에서만 봅니다. 다른 검사는 다음부터 건너뛰기로 저장한 방문자처럼 시작합니다.
     storageState: {
       cookies: [],

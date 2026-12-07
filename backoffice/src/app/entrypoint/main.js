@@ -8,8 +8,12 @@ import "../styles/frame.css";
 import "../styles/blocks.css";
 
 import { startDayNight } from "#bo/features/day-night/index.js";
+import { registerServiceWorker } from "#shared/lib/index.js";
 import { startApp } from "../render/app.js";
 
 // 앱을 띄우고(본문 그리기·이벤트 듣기), 스크롤에 따른 낮·밤 전환을 켭니다.
 startApp();
 startDayNight();
+
+// 게임과 같은 서비스 워커(/sw.js)를 등록합니다. 백오피스로 먼저 들어와도 다음부터는 인터넷 없이 열립니다.
+registerServiceWorker();

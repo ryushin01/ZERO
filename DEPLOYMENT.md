@@ -27,6 +27,16 @@ PR 미리보기 배포는 만들지 않습니다. 2026-12-05 Vercel에서 Cloudf
 
 운영 주소, `/backoffice/`, `/storybook/index.html`이 200인지, 백오피스 「관리자로 둘러보기」가 되는지 확인합니다. 배포본 오프라인 검사는 `E2E_BASE_URL=https://zero-ryushin01.pages.dev pnpm test:e2e e2e/offline.spec.js`.
 
+## 서비스 워커
+
+`pnpm build`는 게임과 백오피스를 빌드한 뒤 `scripts/sw/build.mjs`로 `dist/sw.js`를 만듭니다(본문 `scripts/sw/worker.js` 위에 미리 받을 파일 목록과 그 해시인 버전을 붙임). 게임과 백오피스의 진입점이 첫 화면 뒤 한가할 때 등록합니다(운영 빌드에서만).
+
+- 미리 받는 것: 게임·백오피스 문서, 모든 화면의 JS·CSS, 첫 화면 글꼴. 그림(`/illust`, `/art`)과 나머지 글꼴 조각은 화면에서 쓸 때 저장합니다.
+- 문서는 네트워크 먼저(끊겼을 때만 받아 둔 문서), 이름에 해시가 붙은 묶음과 그림은 받아 둔 것 먼저입니다. Storybook과 바깥 주소는 맡지 않습니다.
+- 새로 배포하면 목록이 바뀌어 `sw.js`도 바뀌고, 다음 방문 때 새 워커가 설치되어 지난 배포의 묶음 저장소(`zero-shell-<버전>`)를 지웁니다. 쓰면서 쌓인 저장소(`zero-runtime`)는 남습니다.
+- 끄려면: 등록 호출(`registerServiceWorker()`)을 빼고, `sw.js`를 "등록을 풀고 저장소를 지우는" 워커로 바꿔 한 번 배포합니다(이미 설치된 브라우저는 `sw.js`가 바뀌어야 알아챔).
+- 확인: `pnpm exec playwright test e2e/sw.spec.js`(한 번 방문 → 인터넷 끊기 → 새로 고침·가 보지 않은 화면·백오피스).
+
 ## 롤백
 
 - Cloudflare Pages 대시보드에서 이전 정상 배포를 되돌립니다(Rollback to this deployment).

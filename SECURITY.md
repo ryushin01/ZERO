@@ -10,6 +10,7 @@
 
 - 서버·계정·데이터베이스가 없는 정적 사이트입니다. 진행 상황은 브라우저 `localStorage`에만 저장합니다. 백오피스(`/backoffice/`)도 서버 없이 브라우저 저장소(`zero:balance`)에만 씁니다.
 - 응답 헤더와 앱 문서 CSP는 `public/_headers`에 있습니다(Cloudflare Pages가 읽음): `nosniff`, Referrer-Policy, Permissions-Policy, `X-Frame-Options: SAMEORIGIN`, `Cross-Origin-Opener-Policy`, 게임(`/`)·백오피스(`/backoffice/`)별 CSP(`script-src 'self'`, 연결은 같은 출처와 게임의 Sentry 수집 주소만). CSP를 바꾸면 `e2e/security.spec.js`로 확인합니다.
+- 서비스 워커(`/sw.js`)는 같은 출처의 GET 요청만 맡고(문서·묶음·그림·글꼴), 바깥 주소와 Storybook은 건드리지 않습니다. CSP는 그대로입니다(워커 스크립트는 `script-src 'self'`로 허용됨). 저장하는 것은 누구에게나 같은 정적 파일뿐이고 사용자 정보는 없습니다.
 - 비밀값과 `.env`는 커밋하지 않습니다. 유료 API 키를 쓰지 않습니다. `VITE_*`는 클라이언트 번들에 실리므로 공개해도 되는 값(`VITE_SENTRY_DSN`)만 넣습니다.
 - Sentry에는 오류 내용만 보내고 사용자 정보·쿠키·쿼리·브레드크럼·콜백 인수를 모으지 않습니다.
 - 저장된 판·듀얼은 `isRunUsable`·`isDuelUsable`·`migrateRun`으로, 백오피스 밸런스 패치는 `parseBalance`로 검사한 뒤 씁니다(망가진 값은 버림).
