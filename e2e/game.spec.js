@@ -539,6 +539,40 @@ test.describe("도감", () => {
     await expectAccessible(page);
   });
 
+  // 카드가 많아 앞의 몇십 장만 그리고, 끝에 다가가거나 「카드 더 보기」를 누르면 더 붙입니다.
+  test("신과 영웅은 앞부분만 그리고, 끝까지 내리거나 더 보기를 누르면 이어 붙입니다", async ({ page }) => {
+    test.slow(); // 열 묶음 가까이 이어 붙이므로 느린 기계에서 시간이 걸립니다.
+    await page.goto("/#/codex");
+    const list = page.locator(".codex__cards").first();
+    const more = page.getByRole("button", { name: /^카드 더 보기 \(남은 \d+장\)$/ });
+    await expect(more).toBeVisible();
+    const first = await list.locator("> li").count();
+    expect(first).toBeLessThan(100);
+    // 키보드로 누르면 한 묶음이 더 붙습니다.
+    await more.focus();
+    await page.keyboard.press("Enter");
+    await expect.poll(() => list.locator("> li").count()).toBeGreaterThan(first);
+    // 끝까지 내리면 저절로 계속 붙어, 결국 모든 카드가 나오고 더 보기는 사라집니다.
+    await expect
+      .poll(
+        async () => {
+          await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+          return more.isVisible();
+        },
+        { timeout: 60000 },
+      )
+      .toBe(false);
+    const total = Number((await page.locator(".codex__count").textContent())?.match(/(\d+)장 가운데/)?.[1]);
+    await expect(list.locator("> li")).toHaveCount(total);
+    // 찾으면 맞는 카드만 남고, 지우면 다시 앞부분부터 그립니다.
+    await page.getByLabel("이름·영역으로 찾기").fill("제우스");
+    await expect(page.getByRole("button", { name: /^제우스 / })).toBeVisible();
+    await expect(more).toBeHidden();
+    await page.getByLabel("이름·영역으로 찾기").fill("");
+    await expect(more).toBeVisible();
+    await expectAccessible(page);
+  });
+
   // 나머지 탭
   test("괴물과 유물 목록을 봅니다", async ({ page }) => {
     await page.goto("/#/codex");

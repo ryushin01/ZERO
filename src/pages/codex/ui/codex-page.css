@@ -139,6 +139,16 @@
   text-align: center;
 }
 
+/* 카드 더 보기: 목록 아래 가운데. .button의 display가 hidden 속성을 덮지 않게 따로 숨김 */
+.codex__more {
+  display: flex;
+  margin: 32px auto 0;
+}
+
+.codex__more[hidden] {
+  display: none;
+}
+
 /* 괴물 목록 격자 */
 .codex__enemies {
   display: grid;
