@@ -6,6 +6,7 @@ import { h } from "#shared/lib/index.js";
 
 /** @typedef {import("#bo/shared/lib/page.js").PageContext} PageContext */
 
+// 패치 묶음의 한글 이름
 const SECTION_LABEL = {
   cards: "카드",
   armaments: "무구",
@@ -20,6 +21,7 @@ const SECTION_LABEL = {
  * 네이티브 모달이라 초점이 안에 머물고 Escape로 닫히며, 닫히면 연 단추로 초점이 돌아갑니다.
  * @param {{ title: string, text: string, confirm: string, trigger: HTMLElement, onConfirm: () => void }} options
  */
+// 확인 대화상자. 네이티브 <dialog>의 showModal()이 초점 가두기와 Escape 닫기를 해 주고, 닫히면 연 단추로 초점을 돌려줍니다.
 function confirmDialog({ title, text, confirm, trigger, onConfirm }) {
   const dialog = h(
     "dialog",
@@ -44,6 +46,7 @@ function confirmDialog({ title, text, confirm, trigger, onConfirm }) {
 }
 
 /** @param {PageContext} ctx */
+// 지금까지 고친 항목을 묶음별로 모아 표로 보여 줄 줄들
 function editedRows(ctx) {
   const draft = ctx.draft;
   return /** @type {(keyof typeof SECTION_LABEL)[]} */ (Object.keys(SECTION_LABEL)).flatMap((section) =>
@@ -60,6 +63,7 @@ function editedRows(ctx) {
 }
 
 /** @type {import("#bo/shared/lib/page.js").Page} */
+// 데이터 화면: 고친 값 보기, JSON 내보내기(파일로 내려받기)·가져오기(검사 뒤 반영), 데모 데이터 초기화
 export const dataPage = {
   title: () => "데이터",
   view(ctx) {

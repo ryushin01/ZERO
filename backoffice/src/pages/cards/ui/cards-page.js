@@ -6,6 +6,7 @@ import { ASPECTS, cardArt, describeCard, RARITY_LABEL } from "#entities/card/ind
 import { FILE_BALANCE } from "#shared/lib/balance/index.js";
 import { h } from "#shared/lib/index.js";
 
+// 한 쪽에 보일 줄 수. 475장을 한꺼번에 그리지 않고 쪽으로 나눕니다.
 const PAGE_SIZE = 30;
 
 /**
@@ -26,6 +27,7 @@ const filterOf = (ui) => ({
  * 이름(한·영)·아이디·영역으로 찾고, 희귀도·속성·계열·상태로 거릅니다.
  * @param {CardRow[]} rows @param {CardFilter} filter
  */
+// 거르기는 순수 함수로 떼어 단위 테스트합니다.
 export function filterCards(rows, { q, rarity, aspect, pantheon, status }) {
   const query = q.trim().toLowerCase();
   return rows.filter(({ card, released, edited }) => {
@@ -43,6 +45,7 @@ export function filterCards(rows, { q, rarity, aspect, pantheon, status }) {
 }
 
 /** @type {import("#bo/shared/lib/page.js").Page} */
+// 카드 목록 화면: 거르기 칸, 결과 수 안내(role="status"), 표, 쪽 넘기기
 export const cardsPage = {
   title: () => "카드",
   view(ctx) {

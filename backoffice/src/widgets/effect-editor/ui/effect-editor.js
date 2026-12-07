@@ -10,6 +10,7 @@ import { MAX_EFFECTS, OP_LABEL } from "../model/form.js";
  *   ops: (keyof typeof OP_LABEL)[], pierce?: boolean, input: string, add: string, remove: string,
  * }} options
  */
+// 효과 줄마다 종류·수치·횟수·대상 칸을 그립니다. 오류가 난 칸은 aria-invalid와 오류 글로 잇습니다.
 export function effectEditor({ form, errors, ops, pierce = false, input, add, remove }) {
   const options = /** @type {[string, string][]} */ (ops.map((op) => [op, OP_LABEL[op]]));
   return h(

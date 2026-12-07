@@ -1,3 +1,4 @@
+// effect-editor(카드·무구 효과 편집 양식) 위젯의 공개 API
 export {
   ARM_OPS,
   CARD_OPS,

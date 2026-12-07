@@ -6,6 +6,7 @@ import { armamentArt, describeArmament } from "#entities/armament/index.js";
 import { FILE_BALANCE } from "#shared/lib/balance/index.js";
 import { h } from "#shared/lib/index.js";
 
+// 한 쪽에 보일 줄 수
 const PAGE_SIZE = 30;
 
 /** 쉬는 턴을 글로 (99는 전투마다 한 번) @param {number} turns */
@@ -27,6 +28,7 @@ export function filterArmaments(rows, { q, status }) {
 }
 
 /** @type {import("#bo/shared/lib/page.js").Page} */
+// 무구 목록 화면(카드 목록과 같은 구성)
 export const armamentsPage = {
   title: () => "무구",
   view(ctx) {

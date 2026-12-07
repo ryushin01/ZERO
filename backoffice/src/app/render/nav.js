@@ -2,11 +2,13 @@
  * 오른쪽 띠의 메뉴 단추와 메뉴(<dialog>). 레퍼런스처럼 액자 안을 왼쪽에서 밀려 들어오는 판으로 엽니다.
  * 네이티브 모달 대화상자라 바깥으로 초점이 나가지 않고 Escape로 닫히며, 닫히면 메뉴 단추로 초점이 돌아갑니다.
  */
+// 메뉴는 index.html에 미리 있는 요소라(다시 그리지 않음) 여기서는 여닫기와 "지금 화면" 표시만 맡습니다.
 export function setupNav() {
   const button = /** @type {HTMLButtonElement} */ (document.getElementById("menu-button"));
   const dialog = /** @type {HTMLDialogElement} */ (document.getElementById("site-nav"));
   const links = /** @type {HTMLAnchorElement[]} */ ([...dialog.querySelectorAll(".nav__link")]);
 
+  // 메뉴 닫기. 닫은 뒤 메뉴를 열었던 단추로 초점을 돌려놓습니다(모달의 접근성 규칙).
   const close = () => {
     if (dialog.open) dialog.close();
   };

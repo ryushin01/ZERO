@@ -11,6 +11,8 @@ import { createRng } from "#shared/lib/index.js";
  */
 
 /** 효과마다 몫 1에 해당하는 수치(카드 규칙의 RATE와 같은 눈금) */
+// 지표는 실제 통계가 아니라 "카드 id에서 만든 고정된 가짜 값"입니다(게임이 서버에 기록을 보내지 않으므로).
+// 같은 카드는 언제나 같은 값이 나오고, 카드의 세기(power)에 따라 그럴듯하게 달라집니다.
 const UNIT = {
   damage: 6,
   block: 5.5,
@@ -54,6 +56,7 @@ export function powerOf(card) {
   return units / Math.max(card.cost, 0.6);
 }
 
+// 값을 min~max 사이로 묶습니다.
 const clamp = (/** @type {number} */ v, /** @type {number} */ min, /** @type {number} */ max) =>
   Math.min(max, Math.max(min, v));
 

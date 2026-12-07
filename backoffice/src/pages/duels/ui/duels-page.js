@@ -5,6 +5,7 @@ import { percent } from "#bo/shared/lib/index.js";
 import { meter, pageTitle, tag } from "#bo/shared/ui/index.js";
 import { h } from "#shared/lib/index.js";
 
+// 듀얼 단계의 한글 이름
 const PHASE_LABEL = { handoff: "차례 넘기는 중", play: "두는 중", over: "끝남" };
 
 /** 클래스별 데모 승률(최근 200판) */
@@ -29,6 +30,7 @@ function classTable() {
  * 2인 듀얼 현황: 이 기기(같은 브라우저)에서 진행 중인 듀얼을 실시간으로 보고, 최근 듀얼과 클래스별 지표는 데모 시드로 보여 줍니다.
  * @type {import("#bo/shared/lib/page.js").Page}
  */
+// 듀얼 현황 화면: 이 브라우저에서 진행 중인 듀얼(게임 탭이 저장한 것을 storage 이벤트로 따라감)과 데모 통계
 export const duelsPage = {
   title: () => "2인 듀얼 현황",
   view(ctx) {

@@ -25,6 +25,7 @@ import { cooldownText } from "./armaments-page.js";
 const rowOf = (/** @type {PageContext} */ ctx) => armamentRow(ctx.balance, ctx.route.params[0] ?? "");
 
 /** @param {PageContext} ctx @returns {EditForm | null} */
+// 편집 중인 양식. 아직 손대지 않았으면 무구의 지금 값으로 만듭니다.
 function formOf(ctx) {
   const row = rowOf(ctx);
   if (!row) return null;
@@ -33,6 +34,7 @@ function formOf(ctx) {
 }
 
 /** @type {import("#bo/shared/lib/page.js").Page} */
+// 무구 편집 화면(카드 편집과 같은 흐름. 쉬는 턴 칸이 더 있습니다)
 export const armamentEditorPage = {
   title: (ctx) => {
     const row = rowOf(ctx);

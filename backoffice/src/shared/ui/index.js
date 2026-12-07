@@ -1,3 +1,5 @@
+// 백오피스 공용 UI 부품: 제목, 작품 블록, 입력 칸, 단추, 안내·오류, 막대, 쪽 넘기기 등.
+// 화면들이 같은 모양·같은 접근성 속성을 쓰도록 한곳에서 만듭니다.
 import { h } from "#shared/lib/index.js";
 
 /**
@@ -65,6 +67,7 @@ export const tag = (text, sub) =>
  */
 
 /** 입력 칸: 레이블, 도움말, 오류(aria-invalid·aria-describedby로 연결) @param {FieldOptions} options */
+// 입력 칸의 접근성: <label for>로 이름을 잇고, 오류가 있으면 aria-invalid와 aria-describedby로 오류 글을 잇습니다.
 export function field({ id, label, value = "", error, hint, type = "text", input, attrs = {} }) {
   const described = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ");
   return h(
@@ -144,6 +147,7 @@ export const statusNote = (text = "", key = "status") =>
   h("p", { class: ["status-note", text && "status-note--on"], role: "status", "data-key": key }, text);
 
 /** 오류 목록(가져오기 등). 나타나면 바로 읽히도록 alert @param {string} title @param {string[]} errors @param {string} id */
+// role="alert": 나타나는 즉시 화면 낭독기가 하던 말을 끊고 읽습니다(급한 안내에만 씀).
 export const errorList = (title, errors, id) =>
   errors.length
     ? h(

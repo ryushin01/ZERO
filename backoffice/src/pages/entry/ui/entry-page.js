@@ -6,6 +6,7 @@ import { h } from "#shared/lib/index.js";
  * 입장 화면: 레퍼런스의 첫 화면처럼 큰 두 줄 이름 하나만 두고, 아래에 데모 안내와 입장 단추를 둡니다.
  * @type {import("#bo/shared/lib/page.js").Page}
  */
+// 입장 화면: 「관리자로 둘러보기」를 누르면 ctx.enter()가 세션 표시를 남기고 대시보드를 엽니다.
 export const entryPage = {
   open: true,
   title: () => "입장",

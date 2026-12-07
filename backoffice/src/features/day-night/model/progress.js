@@ -5,6 +5,7 @@
  * @param {number} viewport 화면 높이(px)
  * @param {boolean} [reduced] 동작 줄이기: 보간 없이 중간 지점에서 바로 바뀝니다.
  */
+// 순수 함수로 떼어 두어 DOM 없이 테스트합니다(숫자를 넣으면 0~1이 나옴).
 export function nightProgress(top, viewport, reduced = false) {
   const start = viewport * 0.9;
   const end = viewport * 0.4;

@@ -1,3 +1,4 @@
+// catalog(카드·무구·괴물·전장 목록: 원래 값과 패치를 덮은 값을 나란히) 엔티티의 공개 API
 /**
  * @typedef {import("./model/catalog.js").CardRow} CardRow
  * @typedef {import("./model/catalog.js").ArmamentRow} ArmamentRow

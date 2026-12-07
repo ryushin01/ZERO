@@ -23,6 +23,7 @@ import { h } from "#shared/lib/index.js";
 const rowOf = (/** @type {PageContext} */ ctx) => cardRow(ctx.balance, ctx.route.params[0] ?? "");
 
 /** @param {PageContext} ctx @returns {EditForm | null} */
+// 편집 중인 양식. 아직 손대지 않았으면 카드의 지금 값으로 양식을 만듭니다.
 function formOf(ctx) {
   const row = rowOf(ctx);
   if (!row) return null;
@@ -31,6 +32,8 @@ function formOf(ctx) {
 }
 
 /** @type {import("#bo/shared/lib/page.js").Page} */
+// 카드 편집 화면: 입력(inputs)은 양식만 바꾸고, 저장(forms의 submit)에서 검사해 통과하면 패치에 반영합니다.
+// 검사에 걸리면 저장하지 않고 첫 오류 칸으로 초점을 옮깁니다(ctx.focusAfterRender).
 export const cardEditorPage = {
   title: (ctx) => {
     const row = rowOf(ctx);

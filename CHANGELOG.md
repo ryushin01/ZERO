@@ -4,6 +4,7 @@
 
 ## 2026-12-07
 
+- 문서: 실행 소스 166개 파일(`src/` 119개, `backoffice/src/` 47개, 테스트·스토리 제외)에 신입 프론트엔드 개발자가 따라 읽을 수 있는 줄별 설명 주석을 닮(파일의 역할, 왜 그렇게 하는지, 낯선 문법 풀이). 코드는 그대로: 파일마다 구문 트리가 같고, 빌드 결과물(JS 청크 60개·CSS·HTML)이 주석 전과 바이트 단위로 같음. 자료 표와 셰이더는 기존 메모를 두고 구조 설명만 더함. 주석 규칙은 `docs/development.md`의 「주석」
 - 변경: 주소가 바뀌어 화면을 옮길 때 View Transitions API(`document.startViewTransition`)로 앞 화면과 새 화면을 0.18초 동안 겹쳐 바꿈(`app/render/app.js`의 `renderRoute`). 움직임을 껐거나 동작 줄이기 환경, API가 없는 브라우저, 같은 화면 안의 변화, 판 진행 중 상태로 넘어가는 화면은 전처럼 바로 그림. E2E로 켜짐·꺼짐을 확인
 - 수정: 한글 화면 글자 수집(`scripts/build-fonts.mjs`)이 TypeScript 7에서 파서 API를 찾지 못해 주석까지 세던 문제. Vite에 든 파서(`parseAstAsync`)로 문자열·템플릿 글자만 셈. 화면 글자 1171자 → 1154자로 다시 만들어 화면 글자 파일 4개 합계 약 6 kB 감소(조각 파일은 그대로). 주석을 자세히 써도 글꼴이 커지지 않음
 - 수정: 카드 상세·도감의 「Ark에서 더 읽기」 링크가 일시 중지된 Vercel 주소(`ark-ryushin01.vercel.app`, 402 응답)로 가던 문제. Ark가 옮겨 간 Cloudflare Workers 주소(`https://ark-ryushin01.ryushin01.workers.dev`)로 고침(`shared/config`의 `ARK_URL`, README·출처 문서)

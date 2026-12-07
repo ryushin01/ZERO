@@ -13,9 +13,11 @@ export const TRIGGER = "[data-night-trigger]";
 export function startDayNight() {
   const root = document.documentElement;
   const main = document.getElementById("main");
+  // 예약한 프레임 번호(0이면 예약 없음)와 마지막으로 쓴 값
   let frame = 0;
   let last = -1;
 
+  // 트리거의 위치를 읽어 --night 값을 정하고, 달라졌을 때만 씁니다.
   function apply() {
     frame = 0;
     const trigger = document.querySelector(TRIGGER);
@@ -29,6 +31,7 @@ export function startDayNight() {
     root.dataset.tone = rounded >= 0.5 ? "night" : "day";
   }
 
+  // 스크롤 이벤트는 아주 자주 오므로, 이미 예약돼 있으면 또 예약하지 않습니다(한 프레임에 한 번).
   const schedule = () => {
     if (!frame) frame = requestAnimationFrame(apply);
   };

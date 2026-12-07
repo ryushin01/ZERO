@@ -13,6 +13,7 @@ import { worldPage } from "#bo/pages/world/index.js";
  * 화면 목록. 백오피스 묶음은 게임과 따로라 화면을 나누어 받지 않고 한 번에 받습니다(오프라인에서도 모두 뜸).
  * @type {Record<string, import("#bo/shared/lib/page.js").Page>}
  */
+// 화면 이름 → 화면 객체. 백오피스는 화면 수가 적어 코드 분할 없이 모두 한 묶음에 넣습니다.
 export const PAGES = {
   entry: entryPage,
   dashboard: dashboardPage,
