@@ -1,37 +1,58 @@
+/*
+ * 모든 화면이 함께 쓰는 기본 스타일: 초기화(브라우저 기본값 지우기), 본문, 접근성 도우미,
+ * 공용 글자 모양(.display, .label), 화면 머리말(.page-head), 버튼(.button), 동작 줄이기.
+ * 화면마다의 스타일은 그 화면 폴더의 CSS에 있습니다.
+ */
+
+/* 초기화: 모든 요소(*)와 가상 요소(::before, ::after)의 여백을 없애고 크기 계산을 맞춥니다. */
 *,
 *::before,
 *::after {
+  /* border-box: width에 안쪽 여백(padding)과 테두리까지 넣어 셉니다. 계산이 쉬워집니다. */
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
+/* 휴대폰을 가로로 돌렸을 때 브라우저가 글자를 멋대로 키우지 않게 합니다. */
 html {
   text-size-adjust: 100%;
 }
 
+/* 본문: 표면의 바탕색·글자색(tokens.css), 글꼴, 줄 높이 */
 body {
+  /* svh: 주소창이 보일 때의 화면 높이(small viewport height). 휴대폰에서 주소창 때문에 넘치지 않습니다. */
   min-height: 100svh;
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-sans);
   font-size: var(--fs-m);
   line-height: 1.6;
+
+  /* 숫자를 대문자 높이로 맞춥니다(올드스타일 숫자는 줄이 들쭉날쭉해 수치를 읽기 어려움). */
   font-variant-numeric: lining-nums;
+
+  /* 글자 가장자리를 부드럽게(macOS). 어두운 바탕에서 글자가 두꺼워 보이는 것을 줄입니다. */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  /* 가로로 넘친 것 때문에 화면이 옆으로 밀리지 않게 합니다. */
   overflow-x: hidden;
+
+  /* 표면이 바뀔 때(밝은 화면 ↔ 어두운 화면) 바탕색과 글자색을 0.5초에 걸쳐 바꿉니다. */
   transition:
     background-color 0.5s var(--ease),
     color 0.5s var(--ease);
 }
 
+/* 그림은 줄 안의 글자처럼(inline) 놓이지 않게 블록으로 두고, 칸보다 커지지 않게 합니다. */
 img,
 svg {
   display: block;
   max-width: 100%;
 }
 
+/* 폼 요소는 기본으로 본문 글꼴을 물려받지 않으므로 물려받게 합니다. */
 button,
 input,
 select {
@@ -39,32 +60,44 @@ select {
   color: inherit;
 }
 
+/* 버튼의 브라우저 기본 모양(회색 바탕·테두리)을 지웁니다. 모양은 .button 등에서 입힙니다. */
 button {
   background: none;
   border: 0;
   cursor: pointer;
 }
 
+/* 링크는 주변 글자색을 따르고, 밑줄을 글자에서 조금 띄웁니다. */
 a {
   color: inherit;
   text-underline-offset: 0.2em;
 }
 
+/* 목록의 점·번호를 지웁니다(목록을 카드 줄·메뉴로 쓰는 일이 많음). */
 ul,
 ol {
   list-style: none;
 }
 
+/*
+ * 키보드로 옮긴 초점에만 테두리를 보입니다(:focus-visible). 마우스로 누를 때는 보이지 않습니다.
+ * outline을 지우기만 하면 키보드 사용자가 길을 잃으므로, 지우지 않고 모양을 정합니다.
+ */
 :focus-visible {
   outline: var(--focus);
   outline-offset: 3px;
 }
 
+/* 끌어서 고른 글자: 바탕색과 글자색을 뒤집습니다. */
 ::selection {
   background: var(--fg);
   color: var(--bg);
 }
 
+/*
+ * 화면에는 보이지 않고 화면 낭독기만 읽는 글(screen reader only).
+ * display: none은 낭독기도 읽지 않으므로, 1px 상자로 줄이고 잘라 내는 방법을 씁니다.
+ */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -77,6 +110,7 @@ ol {
   border: 0;
 }
 
+/* 본문 바로가기 링크: 평소에는 화면 위로 밀어 올려 두었다가, Tab으로 초점이 오면 내려옵니다. */
 .skip-link {
   position: fixed;
   top: 8px;
@@ -89,16 +123,19 @@ ol {
   transform: translateY(-200%);
 }
 
+/* 초점을 받으면 제자리로 */
 .skip-link:focus {
   transform: none;
 }
 
+/* 본문 영역: 고정된 머리말(--header-h)에 가리지 않게 위쪽을 띄웁니다. */
 main {
   display: block;
   min-height: 100svh;
   padding: calc(var(--header-h) + 24px) var(--gutter) 64px;
 }
 
+/* 본문 바로가기로 main에 초점이 가도 테두리는 그리지 않습니다(화면 전체에 테두리가 생김). */
 main:focus {
   outline: none;
 }
@@ -122,6 +159,8 @@ main:focus {
   /* 너무 작아지지 않도록 rem 최소값을 두고(글자 크기 설정을 따름), 그래도 넘치면 줄을 바꿉니다. */
   font-size: clamp(var(--fit-min, 1.5rem), calc(100cqi / (var(--len, 8) * 0.92)), var(--fit-max, 3.5rem));
   overflow-wrap: anywhere;
+
+  /* 여러 줄이 되면 줄 길이를 비슷하게 맞춥니다. */
   text-wrap: balance;
 }
 
@@ -135,14 +174,17 @@ main:focus {
   line-height: 1.3;
 }
 
+/* 덜 중요한 글의 색(보조색) */
 .muted {
   color: var(--muted);
 }
 
+/* 한글 명조 */
 .serif {
   font-family: var(--font-serif-ko);
 }
 
+/* 화면 머리말: 영문 큰 제목, 한글 제목(h1), 설명 한두 줄을 가운데로 쌓습니다. */
 .page-head {
   display: grid;
   justify-items: center;
@@ -151,26 +193,30 @@ main:focus {
   text-align: center;
 }
 
+/* 한글 제목 */
 .page-head h1 {
   font-family: var(--font-serif-ko);
   font-size: var(--fs-l);
   font-weight: 400;
 }
 
+/* 화면이 바뀌면 낭독기를 위해 h1으로 초점을 옮깁니다(app). 그때 제목에 테두리는 그리지 않습니다. */
 .page-head h1:focus {
   outline: none;
 }
 
+/* 영문 큰 제목 */
 .page-head .display {
   font-size: var(--fs-xl);
 }
 
+/* 설명 글: 한 줄이 너무 길어 읽기 어렵지 않게 40글자 폭으로 둡니다. */
 .page-head p {
   max-width: 40em;
   color: var(--muted);
 }
 
-/* 버튼 */
+/* 버튼(공용). <button>과 <a> 모두에 씁니다. 높이 44px는 손가락으로 누르기 좋은 크기입니다. */
 .button {
   display: inline-flex;
   align-items: center;
@@ -179,6 +225,8 @@ main:focus {
   min-height: 44px;
   padding: 10px 22px;
   border: 1px solid currentcolor;
+
+  /* 아주 큰 값을 주면 양 끝이 반원인 알약 모양이 됩니다. */
   border-radius: 999px;
   font-size: var(--fs-s);
   font-weight: 500;
@@ -190,11 +238,13 @@ main:focus {
     opacity 0.2s ease-out;
 }
 
+/* 마우스를 올리면 색을 뒤집습니다. */
 .button:hover {
   background: var(--fg);
   color: var(--bg);
 }
 
+/* 채운 버튼(가장 중요한 동작) */
 .button--solid {
   background: var(--fg);
   color: var(--bg);
@@ -206,6 +256,7 @@ main:focus {
   color: var(--fg);
 }
 
+/* 조용한 버튼(덜 중요한 동작): 테두리 없이 밑줄만 */
 .button--quiet {
   border-color: transparent;
   text-decoration: underline;
@@ -218,18 +269,21 @@ main:focus {
   opacity: 0.6;
 }
 
+/* 누를 수 없는 버튼. aria-disabled는 초점은 받게 두고 "쓸 수 없음"만 알리는 속성입니다(누르면 이유를 알려 줌). */
 .button[aria-disabled="true"],
 .button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
 
+/* 누를 수 없는 버튼은 마우스를 올려도 변하지 않습니다. */
 .button[aria-disabled="true"]:hover,
 .button:disabled:hover {
   background: transparent;
   color: var(--fg);
 }
 
+/* 버튼 줄: 가운데로 모으고, 좁으면 다음 줄로 넘깁니다. */
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -237,6 +291,7 @@ main:focus {
   gap: 12px;
 }
 
+/* 알림 상자(예: 저장한 판을 이어 둘 수 없을 때의 안내) */
 .notice {
   max-width: 40em;
   margin: 0 auto 24px;
@@ -246,10 +301,15 @@ main:focus {
   font-size: var(--fs-s);
 }
 
+/* 내용이 없으면 상자를 숨깁니다. */
 .notice:empty {
   display: none;
 }
 
+/*
+ * 동작 줄이기: 운영체제에서 "동작 줄이기"를 켠 사용자에게는 애니메이션과 전환을 사실상 끕니다.
+ * 0이 아니라 아주 짧은 시간으로 두는 까닭: 애니메이션이 끝났을 때의 이벤트(animationend)는 그대로 일어나게 하려는 것입니다.
+ */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -261,6 +321,7 @@ main:focus {
   }
 }
 
+/* 게임 설정에서 움직임을 끈 경우(body에 data-motion="off")도 같게 합니다. */
 [data-motion="off"] *,
 [data-motion="off"] *::before,
 [data-motion="off"] *::after {

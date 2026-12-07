@@ -1,3 +1,6 @@
+/* 전장 카드(entities/battlefield/ui): 그림, 이름, 효과, 지형 설명. 도감과 지도 머리말이 씁니다. */
+
+/* 기본: 그림 위, 글 아래로 쌓습니다. height: 100%로 줄의 다른 카드와 높이를 맞춥니다. */
 .battlefield {
   display: grid;
   grid-template-columns: 1fr;
@@ -8,11 +11,13 @@
   border-radius: 6px;
 }
 
+/* 가로 모양(지도 머리말): 왼쪽 그림(120~200px), 오른쪽 글 */
 .battlefield--compact {
   grid-template-columns: minmax(120px, 200px) 1fr;
   align-items: center;
 }
 
+/* 그림: 4:3으로 자르고 아래쪽(70%)을 보여 줍니다(풍경의 땅 쪽). */
 .battlefield__art {
   width: 100%;
 
@@ -25,38 +30,45 @@
   background: var(--ink);
 }
 
+/* 가로 모양에서도 같은 비율 */
 .battlefield--compact .battlefield__art {
   aspect-ratio: 4 / 3;
 }
 
+/* 아주 좁으면 가로 모양도 위아래로 쌓습니다. */
 @media (width <= 480px) {
   .battlefield--compact {
     grid-template-columns: 1fr;
   }
 }
 
+/* 글 묶음 */
 .battlefield__body {
   display: grid;
   gap: 6px;
   align-content: start;
 }
 
+/* 이름 */
 .battlefield__name {
   font-family: var(--font-name);
   font-size: 1.125rem;
   font-weight: 600;
 }
 
+/* 영문 이름 */
 .battlefield__en {
   font-size: var(--fs-s);
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 
+/* 효과 한 줄(굵게) */
 .battlefield__effect {
   font-weight: 600;
 }
 
+/* 지형 공명 안내와 소개 글 */
 .battlefield__terrain,
 .battlefield__summary {
   font-size: var(--fs-s);

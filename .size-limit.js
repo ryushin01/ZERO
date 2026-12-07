@@ -1,36 +1,45 @@
-// 첫 화면에서 받는 JS·CSS의 크기 예산.
+// 크기 예산(pnpm size). 빌드 결과물이 정한 크기를 넘으면 실패해, 모르는 사이에 무거워지는 것을 막습니다.
 // 화면별 코드 분할 뒤에는 첫 화면이 한 파일이 아니므로, 빌드 매니페스트(dist/.vite/manifest.json)에서
-// 진입 묶음과 그것이 정적으로 가져오는 묶음을 모두 모아 합친 크기를 잽니다. (다른 화면은 들어갈 때 받으므로 빼고)
+// 진입 묶음과 그것이 정적으로 가져오는 묶음을 모두 모아 합친 크기를 잽니다. (다른 화면은 들어갈 때 받으므로 뺌)
 import { existsSync, readFileSync } from "node:fs";
 
+// 게임 빌드의 매니페스트 위치
 const MANIFEST = "dist/.vite/manifest.json";
 
 /**
- * 문서의 진입 묶음과 그것이 정적으로 가져오는 묶음
  * @param {string} [manifestPath] 빌드 매니페스트 @param {string} [dir] 매니페스트의 파일 경로가 기대는 폴더
  */
+// 문서의 진입 묶음과 그것이 정적으로 가져오는 묶음을 모읍니다.
+// - manifestPath: 빌드 매니페스트 / dir: 매니페스트의 파일 경로가 기대는 폴더
+// 매니페스트의 모양: { "원본 경로": { file: "결과 파일", isEntry?: true, imports?: ["원본 경로"], css?: ["CSS 파일"] } }
 function firstScreen(manifestPath = MANIFEST, dir = "dist") {
+  // 빌드를 하지 않았으면 무엇을 해야 하는지 알려 주고 멈춥니다.
   if (!existsSync(manifestPath)) throw new Error(`${manifestPath}가 없습니다. 먼저 pnpm build를 실행하세요.`);
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  // 진입 묶음: index.html이 직접 불러오는 파일(isEntry)
   const entry = Object.keys(manifest).find((key) => manifest[key].isEntry);
+  // Set: 같은 값이 한 번만 들어가는 묶음. 같은 묶음을 두 번 세지 않으려고 씁니다.
   const chunks = new Set();
   const css = new Set();
+  // 진입 묶음에서 시작해 정적 import(imports)를 따라가며 모읍니다. 자기 자신을 다시 부르는 재귀 함수입니다.
+  // 동적 import(dynamicImports: 화면에 들어갈 때 받는 것)는 따라가지 않습니다.
   const walk = (key) => {
+    // 이미 본 묶음이면 멈춥니다(서로 가져오는 묶음에서 끝없이 돌지 않게).
     if (chunks.has(key)) return;
     chunks.add(key);
     for (const file of manifest[key].css ?? []) css.add(`${dir}/${file}`);
     for (const next of manifest[key].imports ?? []) walk(next);
   };
   walk(entry);
+  // 매니페스트의 열쇠(원본 경로)를 실제 결과 파일 경로로 바꿔 돌려줍니다.
   return { js: [...chunks].map((key) => `${dir}/${manifest[key].file}`), css: [...css] };
 }
 
-/**
- * 전장 3D 묶음: 전장에 처음 들어갈 때 받는 Babylon.js 장면과 그것이 정적으로 가져오는 묶음.
- * 첫 화면과 판·듀얼 화면이 이미 받은 묶음은 빼고, Babylon 때문에 더 받는 몫만 잽니다.
- */
+// 전장 3D 묶음: 전장에 처음 들어갈 때 받는 Babylon.js 장면과 그것이 정적으로 가져오는 묶음.
+// 첫 화면과 판·듀얼 화면이 이미 받은 묶음은 빼고, Babylon 때문에 더 받는 몫만 잽니다.
 function battleStage() {
   const manifest = JSON.parse(readFileSync(MANIFEST, "utf8"));
+  // start에서 정적 import를 따라 닿는 모든 묶음
   const reach = (start) => {
     const seen = new Set();
     const walk = (key) => {
@@ -41,9 +50,12 @@ function battleStage() {
     walk(start);
     return seen;
   };
+  // 원본 경로가 part로 끝나는 묶음의 열쇠
   const find = (part) => Object.keys(manifest).find((key) => key.endsWith(part));
   const stage = find("widgets/battle-stage/ui/scene.js");
   if (!stage) throw new Error("전장 3D 장면 묶음(widgets/battle-stage/ui/scene.js)을 찾지 못했습니다.");
+  // 전장에 들어가기 전에 이미 받은 묶음: 첫 화면, 판 화면, 듀얼 화면이 닿는 것 모두
+  // filter(Boolean): 찾지 못한 것(undefined)을 뺌 / flatMap: 묶음마다의 목록을 한 목록으로 폄
   const loaded = new Set(
     [
       Object.keys(manifest).find((key) => manifest[key].isEntry),
@@ -53,13 +65,17 @@ function battleStage() {
       .filter(Boolean)
       .flatMap((key) => [...reach(key)]),
   );
+  // 전장 장면이 닿는 묶음 가운데 아직 받지 않은 것만
   return [...reach(stage)].filter((key) => !loaded.has(key)).map((key) => `dist/${manifest[key].file}`);
 }
 
+// 구조 분해: 돌려받은 객체에서 js와 css를 꺼냅니다.
 const { js, css } = firstScreen();
+
 // 운영 백오피스(/backoffice/)는 게임과 따로 빌드합니다(backoffice/vite.config.js). 게임 예산과 따로 잽니다.
 const backoffice = firstScreen("dist/backoffice/.vite/manifest.json", "dist/backoffice");
 
+// 예산 목록. gzip: 서버가 압축해 보낸 크기로 잽니다(실제로 내려받는 크기). limit을 넘으면 실패합니다.
 export default [
   { name: "첫 화면 JS (진입 묶음과 함께 받는 묶음)", path: js, gzip: true, limit: "115 kB" },
   { name: "첫 화면 CSS", path: css, gzip: true, limit: "12 kB" },

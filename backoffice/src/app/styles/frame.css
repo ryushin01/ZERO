@@ -1,4 +1,9 @@
-/* 액자: 레퍼런스처럼 화면 가장자리에 40px 띠를 고정하고, 본문 판이 그 안에서 흐릅니다. */
+/*
+ * 액자 틀: 화면 가장자리의 띠(.rail), 로고(.logo), 메뉴 단추(.burger), 메뉴 판(.nav).
+ * 레퍼런스처럼 화면 가장자리에 40px 띠를 고정하고, 본문 판이 그 안에서 흐릅니다.
+ */
+
+/* 띠 공통: 화면에 고정하고 내용을 가운데에 */
 .rail {
   position: fixed;
   z-index: 50;
@@ -8,6 +13,7 @@
   background: var(--rail);
 }
 
+/* 위·아래 띠: 좌우 끝까지, 높이는 띠 두께 */
 .rail--top,
 .rail--bottom {
   left: 0;
@@ -15,14 +21,17 @@
   height: var(--rail-size);
 }
 
+/* 위 */
 .rail--top {
   top: 0;
 }
 
+/* 아래 */
 .rail--bottom {
   bottom: 0;
 }
 
+/* 왼쪽·오른쪽 띠: 위아래 끝까지, 폭은 띠 두께 */
 .rail--left,
 .rail--right {
   top: 0;
@@ -30,14 +39,17 @@
   width: var(--rail-size);
 }
 
+/* 왼쪽 */
 .rail--left {
   left: 0;
 }
 
+/* 오른쪽 */
 .rail--right {
   right: 0;
 }
 
+/* 띠 위의 작은 글(데모 안내 등) */
 .rail__note {
   margin: 0;
   font-size: 0.675rem;
@@ -47,7 +59,7 @@
   color: var(--ink);
 }
 
-/* 로고와 메뉴 단추는 레퍼런스처럼 띠 밖으로 조금 걸쳐 본문 판 가장자리에 놓입니다. */
+/* 로고와 메뉴 단추는 레퍼런스처럼 띠 밖으로 조금 걸쳐 본문 판 가장자리에 놓입니다. top: 50%와 margin-top: -22px(높이의 절반)로 세로 가운데에 둡니다. */
 .logo {
   position: absolute;
   top: 50%;
@@ -61,11 +73,12 @@
   transition: transform 0.3s var(--ease-ui);
 }
 
+/* 마우스를 올리면 살짝 기웁니다. */
 .logo:hover {
   transform: rotate(-12deg);
 }
 
-/* 메뉴 단추: 막대 셋(가운데·아래는 65%), 손대면 아래 막대가 끝까지 */
+/* 메뉴 단추: 막대 셋(가운데·아래는 65%), 손대면 아래 막대가 끝까지. 누르는 크기 44px */
 .burger {
   display: grid;
   grid-template-columns: 100%;
@@ -84,10 +97,12 @@
   cursor: pointer;
 }
 
+/* hidden 속성이 있으면 숨깁니다(위의 display: grid가 hidden을 덮어 버리므로 다시 적음). */
 .burger[hidden] {
   display: none;
 }
 
+/* 막대 하나 */
 .burger__line {
   display: block;
   width: 100%;
@@ -97,16 +112,19 @@
   transition: all 0.3s var(--ease-ui);
 }
 
+/* 둘째·셋째 막대는 짧게 */
 .burger__line:nth-child(2),
 .burger__line:last-child {
   width: 65%;
 }
 
+/* 마우스·초점이 오면 아래 막대가 끝까지 늘어납니다. */
 .burger:hover .burger__line:last-child,
 .burger:focus-visible .burger__line:last-child {
   width: 100%;
 }
 
+/* 메뉴가 열린 상태: 첫째와 셋째 막대를 가운데로 모아 45도씩 돌려 ×를 만들고, 둘째는 지웁니다. */
 .burger--active .burger__line:first-child {
   transform: translateY(8px) rotate(45deg);
 }
@@ -120,7 +138,7 @@
   transform: translateY(-8px) rotate(-45deg);
 }
 
-/* 메뉴: 액자 안을 왼쪽에서 밀려 들어오는 판, 어두운 막대 항목 */
+/* 메뉴(<dialog>): 액자 안을 꽉 채우는 판. dialog의 기본 크기·여백·테두리를 지웁니다. */
 .nav {
   position: fixed;
   inset: var(--rail-size);
@@ -136,16 +154,19 @@
   overflow: auto;
 }
 
+/* 열렸을 때만 그리드로 가운데에 놓고, 왼쪽에서 밀려 들어옵니다(닫힌 dialog에 display를 주면 닫혀도 보이므로 [open]에만). */
 .nav[open] {
   display: grid;
   place-content: center;
   animation: nav-in 0.9s var(--ease-nav) both;
 }
 
+/* 메뉴 뒤를 덮는 옅은 막 */
 .nav::backdrop {
   background: var(--veil);
 }
 
+/* 왼쪽 밖에서 제자리로 */
 @keyframes nav-in {
   from {
     transform: translateX(-100%);
@@ -156,6 +177,7 @@
   }
 }
 
+/* 메뉴 목록 */
 .nav__list {
   width: min(700px, 80vw);
   margin: 0;
@@ -163,6 +185,7 @@
   list-style: none;
 }
 
+/* 메뉴 항목: 어두운 막대에 큰 영문 이름과 작은 한글 이름. 누르는 높이 56px */
 .nav__link {
   display: flex;
   align-items: baseline;
@@ -181,6 +204,7 @@
   transition: background 0.3s var(--ease-ui);
 }
 
+/* 작은 한글 이름 */
 .nav__link span {
   font-family: var(--font-body);
   font-size: 0.8rem;
@@ -188,31 +212,40 @@
   letter-spacing: 2px;
 }
 
+/* 마우스를 올렸거나 지금 화면인 항목은 더 진하게 */
 .nav__link:hover,
 .nav__link[aria-current="page"] {
   background: var(--ink-hover);
 }
 
+/* 지금 화면 앞에 Ø 표시(장식) */
 .nav__link[aria-current="page"]::before {
   content: "Ø";
   font-size: 0.7em;
 }
 
+/* 어두운 막대 위라 초점 테두리를 밝은 색으로, 막대 안쪽에 그립니다. */
 .nav__link:focus-visible {
   outline-offset: -6px;
   outline-color: var(--ink-on-dark);
 }
 
+/* 메뉴 아래 안내 */
 .nav__foot {
   margin: 24px 0 0;
   text-align: center;
 }
 
+/* 닫기 단추(메뉴 단추와 같은 자리) */
 .nav__close {
   right: 8px;
 }
 
-/* 휴대폰: 레퍼런스처럼 액자를 걷고 위쪽에 로고와 메뉴 단추만 둡니다. */
+/*
+ * 휴대폰: 레퍼런스처럼 액자를 걷고 위쪽에 로고와 메뉴 단추만 둡니다.
+ * 띠 두께를 0으로 바꾸면 그 변수를 쓰는 곳(본문 여백·메뉴 위치)이 함께 바뀝니다.
+ * body::before로 위쪽에 64px 높이의 머리 띠를 그립니다.
+ */
 @media (width <= 768px) {
   :root {
     --rail-size: 0px;

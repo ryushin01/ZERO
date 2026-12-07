@@ -1,5 +1,9 @@
 // @vitest-environment jsdom
 // (화면을 쓰지 않는 규칙 테스트지만, node 환경에서는 「모든 클래스로 두기」가 4초 → 11초로 느려져 기본 제한 시간에 걸립니다. 까닭은 아직 찾지 못했습니다)
+//
+// 2인 듀얼 엔진(duel.js)과 클래스(classes.js) 테스트. 듀얼도 순수 함수 엔진이라 상태를 꾸며 넣고 결과를 봅니다.
+// 차례: 클래스 → 덱 → 듀얼의 기본 흐름 → 저장된 듀얼 검사 → 클래스 고르기 화면의 글 → 모든 클래스 자동 두기
+//       → 무구 → 세력 → 예전에 저장한 듀얼
 import { describe, expect, it } from "vitest";
 
 import { CLASS_GROUPS, CLASSES, classesOf, describePassive, getClass, hasClass } from "./classes.js";
@@ -23,7 +27,9 @@ import {
   useDuelArmament,
 } from "./duel.js";
 
+// 클래스 목록의 모양
 describe("클래스", () => {
+  // 기본 클래스 넷이 있고, id가 겹치지 않으며, 100종이 넘습니다.
   it("나무위키의 갈래대로 기본 4종과 근접·민첩·마법·성직·기타 클래스가 있고, 이름이 겹치지 않습니다", () => {
     expect(CLASSES.filter((c) => c.base).map((c) => c.name)).toEqual(["전사", "도적", "마법사", "성직자"]);
     expect(new Set(CLASSES.map((c) => c.id)).size).toBe(CLASSES.length);
@@ -31,7 +37,9 @@ describe("클래스", () => {
   });
 });
 
+// 클래스로 덱 짜기
 describe("덱", () => {
+  // 116개 클래스를 모두 돌며: 14장인지, 전설이 두 장 이하인지, 인물 카드가 모두 그 클래스의 속성에 맞는지
   it("클래스 속성의 신·영웅 10장과 기본 카드 4장으로 짜고, 전설은 두 장까지입니다", () => {
     for (const cls of CLASSES) {
       const deck = buildDeck(cls.id, 7, "t");
@@ -44,14 +52,18 @@ describe("덱", () => {
     }
   });
 
+  // 덱도 시드로 정해집니다(같은 듀얼을 다시 열어도 같은 덱).
   it("같은 시드면 같은 덱입니다", () => {
     expect(buildDeck("warrior", 3, "a")).toEqual(buildDeck("warrior", 3, "a"));
   });
 });
 
+// 기본 흐름: 넘기기 화면 → 패 펼치기 → 카드 내기 → 차례 넘기기
 describe("듀얼", () => {
+  // 전사 대 성직자, 시드 42로 시작한 듀얼
   const start = () => startDuel({ seed: 42, classes: ["warrior", "cleric"] });
 
+  // 처음에는 상대에게 패가 보이지 않게 "넘기기" 단계입니다. reveal로 펼치면 내 차례가 시작됩니다.
   it("넘기기 화면으로 시작하고, 패를 펼치면 플레이어 1이 에너지 3과 카드 5장을 받습니다", () => {
     const state = start();
     expect(state.phase).toBe("handoff");
@@ -62,6 +74,7 @@ describe("듀얼", () => {
     expect(open.players[0].hand).toHaveLength(5);
   });
 
+  // 손의 첫 장을 필봉으로 바꿔치기해 결과를 예측할 수 있게 합니다.
   it("공격 카드는 상대를 치고, 차례를 끝내면 상대에게 넘어갑니다", () => {
     let state = reveal(start());
     // 상대의 방어를 없애고 필봉(피해 6)을 쥐여 공격이 반드시 들어가게 합니다.
@@ -77,6 +90,7 @@ describe("듀얼", () => {
     expect(state.players[1].hand).toHaveLength(5);
   });
 
+  // 능력의 수치를 테스트에 적지 않고 클래스 정의에서 읽어 옵니다(getClass("knight").value).
   it("클래스 능력: 성직자는 매 턴 회복하고, 기사는 방어를 지닌 채 시작합니다", () => {
     expect(startDuel({ seed: 1, classes: ["knight", "mage"] }).players[0].block).toBe(getClass("knight").value);
     let state = reveal(startDuel({ seed: 1, classes: ["mage", "cleric"] }));
@@ -85,6 +99,7 @@ describe("듀얼", () => {
     expect(state.players[1].hp).toBe(40 + getClass("cleric").value);
   });
 
+  // 상대 체력을 1로 낮춰 두고 한 장으로 끝냅니다.
   it("체력이 0이 되면 상대가 이깁니다", () => {
     let state = reveal(start());
     state.players[1].hp = 1;
@@ -96,6 +111,7 @@ describe("듀얼", () => {
     expect(state.winner).toBe(0);
   });
 
+  // 버그를 고치며 넣은 검사: 쓰러진 상대의 반격이 발동해 공격한 쪽까지 쓰러지던 문제(둘 다 체력 1인 상황으로 재현)
   it("반격을 지닌 상대를 쓰러뜨리면 반격 피해 없이 공격한 쪽이 이깁니다", () => {
     let state = reveal(startDuel({ seed: 5, classes: ["warrior", "gladiator"] }));
     state.players[0].hp = 1;
@@ -108,6 +124,7 @@ describe("듀얼", () => {
     expect(state.players[0].hp).toBe(1);
   });
 
+  // 분노(체력 절반 이하에서 힘 얻기)는 카드에 맞았을 때뿐 아니라 침식으로 깎였을 때도 켜져야 합니다.
   it("침식으로 체력이 절반 아래가 되면 차례 시작에 바로 분노(힘)를 얻습니다", () => {
     let state = reveal(startDuel({ seed: 5, classes: ["mage", "berserker"] }));
     state.players[1].hp = 31;
@@ -118,7 +135,9 @@ describe("듀얼", () => {
   });
 });
 
+// 저장된 듀얼도 바깥에서 온 값이라 검사합니다. 정상인 듀얼에서 한 군데만 망가뜨린 사본을 만들어 봅니다.
 describe("저장된 듀얼", () => {
+  // 값이 없음, 플레이어가 하나뿐, 없는 카드, 상태 칸이 없거나 비었음, 체력이 숫자가 아님
   it("지금 듀얼은 이어 하고, 모양이 다르거나 없는 카드를 가리키면 버립니다", () => {
     const duel = startDuel({ seed: 42, classes: ["warrior", "cleric"] });
     expect(isDuelUsable(duel)).toBe(true);
@@ -138,6 +157,7 @@ describe("저장된 듀얼", () => {
     expect(isDuelUsable(badHp)).toBe(false);
   });
 
+  // 없는 클래스, 차례·단계가 범위 밖, 끝났는데 승자가 없음. 마지막 줄은 정상인 "끝난 듀얼"의 대조군입니다.
   it("지금은 없는 클래스나 어긋난 차례·단계·승자를 가리키면 버립니다", () => {
     const duel = startDuel({ seed: 42, classes: ["warrior", "cleric"] });
     const removedClass = structuredClone(duel);
@@ -150,7 +170,9 @@ describe("저장된 듀얼", () => {
   });
 });
 
+// 화면에 보일 글과 목록
 describe("클래스 고르기 화면에 보이는 것", () => {
+  // 능력 설명이 비지 않고, 수치가 있는 능력은 설명에 그 수치가 들어 있어야 합니다(관통·운은 수치가 없음).
   it("모든 클래스의 능력을 문장으로 적고, 값이 있는 능력은 그 값을 보여 줍니다", () => {
     for (const cls of CLASSES) {
       const text = describePassive(cls);
@@ -159,6 +181,7 @@ describe("클래스 고르기 화면에 보이는 것", () => {
     }
   });
 
+  // 갈래별 목록을 모두 합치면 전체 수와 같고, 갈래 안에서는 기본 클래스가 앞에 옵니다(기본이 아닌 것이 나온 뒤로는 기본이 없음).
   it("갈래마다 기본 클래스를 먼저 보여 주고, 모든 클래스가 어느 갈래엔가 들어 있습니다", () => {
     const groups = /** @type {(keyof typeof CLASS_GROUPS)[]} */ (Object.keys(CLASS_GROUPS));
     expect(groups.flatMap((group) => classesOf(group)).length).toBe(CLASSES.length);
@@ -172,6 +195,7 @@ describe("클래스 고르기 화면에 보이는 것", () => {
     }
   });
 
+  // hasClass는 글자가 아닌 값에도 false를 돌려주고, getClass는 없는 id에 오류를 던집니다.
   it("없는 클래스는 저장된 듀얼에서 걸러지고, 꺼내면 오류를 냅니다", () => {
     expect(hasClass("warrior")).toBe(true);
     expect(hasClass("no-such-class")).toBe(false);
@@ -180,6 +204,7 @@ describe("클래스 고르기 화면에 보이는 것", () => {
   });
 });
 
+// 엔진 전체를 돌려 보는 검사
 describe("모든 클래스로 두기", () => {
   /** 낼 수 있는 첫 카드를 내고, 없으면 차례를 넘기며 끝나거나 걸음 수가 다할 때까지 둡니다. */
   function playOut(state, steps = 150) {
@@ -223,6 +248,7 @@ describe("모든 클래스로 두기", () => {
     },
   );
 
+  // 끝난 뒤에는 어떤 함수도 상태를 바꾸지 않습니다(넘겨받은 상태를 그대로 돌려줌).
   it("끝난 듀얼에서는 카드를 내거나 차례를 넘길 수 없습니다", () => {
     const end = playOut(startDuel({ seed: 9, classes: ["warrior", "mage"] }), 3000);
     expect(end.phase).toBe("over");

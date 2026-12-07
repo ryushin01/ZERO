@@ -1,17 +1,24 @@
 /*
- * 입장 인트로. 레퍼런스(before-we-met.vercel.app)의 배치·글자·색·움직임·전환 값을 옮겼습니다.
+ * 입장 인트로(widgets/intro). 레퍼런스(before-we-met.vercel.app)의 배치·글자·색·움직임·전환 값을 옮겼습니다.
  * 바위 사진 대신 그레이디언트로 그린 틈(문)과 canvas 먼지를 씁니다. 글꼴은 무료 Cinzel·JetBrains Mono(Fontsource).
  * 대비 보정: 작은 글자(소리·건너뛰기)를 mist 45% → 62%, ENTER의 깜빡임 최저 투명도를 0.5 → 0.62로 올렸습니다.
+ *
+ * 구조: 장면(.intro__scene: 벽·문·틈·빛) 위에 어둡게 덮는 층들, 그 위에 입장 버튼(.intro__enter)과 구석 버튼.
+ * 입장을 누르면 .intro에 data-state="entering"이 붙고, 그 선택자의 규칙들이 "틈으로 다가가며 밝아지고 사라지는" 전환을 만듭니다.
  */
+
+/* 인트로에서만 쓰는 글꼴. @import는 다른 규칙보다 앞에 있어야 합니다. */
 @import url("@fontsource/cinzel/latin-500.css");
 @import url("@fontsource/jetbrains-mono/latin-400.css");
 @import url("@fontsource/jetbrains-mono/latin-500.css");
 
+/* 인트로가 떠 있는 동안 뒤의 화면이 스크롤되지 않게 합니다. */
 .has-intro,
 .has-intro body {
   overflow: hidden;
 }
 
+/* 인트로 전체. 여기서만 쓰는 색 변수를 둡니다(--mist는 "숫자 셋"이라 rgb(var(--mist) / 62%)처럼 투명도를 붙여 쓸 수 있음). */
 .intro {
   --void: rgb(5 7 10);
   --mist: 201 212 220;
@@ -30,15 +37,18 @@
   background: var(--void);
   color: rgb(var(--mist));
   opacity: 1;
+
+  /* 사라질 때: 1.8초 기다린 뒤(다가가는 움직임이 끝날 즈음) 0.6초에 걸쳐 흐려집니다. */
   transition: opacity 600ms cubic-bezier(0.75, 0, 0.9, 0.35) 1800ms;
 }
 
+/* 입장 중: 투명해지고 누르기를 받지 않습니다. */
 .intro[data-state="entering"] {
   opacity: 0;
   pointer-events: none;
 }
 
-/* 틈과 빛: 입장하면 틈 쪽(가로 50%, 세로 45%)으로 1.6배 다가갑니다. */
+/* 틈과 빛: 입장하면 틈 쪽(가로 50%, 세로 45%)으로 1.6배 다가갑니다. transform-origin이 커지는 중심입니다. */
 .intro__scene {
   position: absolute;
   inset: 0;
@@ -48,10 +58,12 @@
   will-change: transform;
 }
 
+/* 다가가기 */
 .intro[data-state="entering"] .intro__scene {
   transform: scale(1.6);
 }
 
+/* 바탕: 틈 둘레의 푸른 빛(타원 그러데이션)과 위아래 어둠. 18초 주기로 아주 조금 커졌다 작아집니다(숨 쉬는 느낌). */
 .intro__gate {
   position: absolute;
   inset: 0;
@@ -61,7 +73,7 @@
   animation: intro-breathe-zoom 18s ease-in-out infinite;
 }
 
-/* 문: 틈이 열린 바위벽 */
+/* 문: 틈이 열린 바위벽. 가는 줄무늬(repeating-linear-gradient) 두 겹으로 돌결을 냅니다. */
 .intro__door {
   position: absolute;
   left: 50%;
@@ -78,6 +90,7 @@
     0 0 80px rgb(3 5 7 / 80%);
 }
 
+/* 양옆 바위벽: 얼룩(타원 그러데이션)과 결(줄무늬)을 겹쳐 그립니다. */
 .intro__wall {
   position: absolute;
   top: -5%;
@@ -92,11 +105,13 @@
     linear-gradient(90deg, rgb(4 5 7), rgb(18 20 23) 55%, rgb(44 39 34) 88%, rgb(24 23 22));
 }
 
+/* 왼쪽 벽. clip-path의 다각형으로 틈 쪽 가장자리를 들쭉날쭉하게 자릅니다. */
 .intro__wall--left {
   left: -4%;
   clip-path: polygon(0 0, 78% 0, 86% 18%, 80% 36%, 90% 58%, 84% 78%, 100% 100%, 0 100%);
 }
 
+/* 오른쪽 벽: 왼쪽 벽을 좌우로 뒤집어(scaleX(-1)) 씁니다. */
 .intro__wall--right {
   right: -4%;
   transform: scaleX(-1);
@@ -114,12 +129,14 @@
   filter: blur(1px);
 }
 
+/* 빛 번짐을 담는 층 */
 .intro__bloom-wrap {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 
+/* 틈에서 번지는 넓은 빛: 밝은 타원을 크게 흐려(blur) 만듭니다. 9초 주기로 밝기가 오르내립니다. */
 .intro__bloom {
   position: absolute;
   left: 50%;
@@ -135,6 +152,7 @@
   animation: intro-glow-breathe 9s ease-in-out infinite;
 }
 
+/* 틈의 빛(부드러운 쪽). mix-blend-mode: screen은 아래 색과 "밝게 겹치기"로 섞어 빛처럼 보이게 합니다. */
 .intro__slit {
   position: absolute;
   left: 50%;
@@ -183,6 +201,7 @@
   filter: blur(0.6px);
 }
 
+/* 입장 중: 날카로운 줄기는 사라지고, 부드러운 빛이 넓게 퍼집니다. */
 .intro[data-state="entering"] .intro__core {
   opacity: 0;
 }
@@ -193,6 +212,7 @@
   opacity: 1;
 }
 
+/* 가장자리를 어둡게(비네트): 가운데 틈만 밝게 남깁니다. */
 .intro__vignette {
   position: absolute;
   inset: 0;
@@ -206,6 +226,7 @@
   );
 }
 
+/* 위아래를 조금 더 어둡게 */
 .intro__shade {
   position: absolute;
   inset: 0;
@@ -213,6 +234,7 @@
   background: linear-gradient(180deg, rgb(0 0 0 / 35%), transparent 50%, rgb(0 0 0 / 55%));
 }
 
+/* 떠다니는 먼지를 그리는 <canvas> */
 .intro__dust {
   position: absolute;
   inset: 0;
@@ -222,6 +244,7 @@
   pointer-events: none;
 }
 
+/* 입장할 때 가운데로 번지는 세로 빛. 평소에는 보이지 않습니다. */
 .intro__flash {
   position: absolute;
   inset: 0;
@@ -239,10 +262,12 @@
   transition: opacity 1100ms ease-in-out 900ms;
 }
 
+/* 입장 중에만 은은히 */
 .intro[data-state="entering"] .intro__flash {
   opacity: 0.32;
 }
 
+/* 글자 뒤를 조금 어둡게 해 글자를 읽기 쉽게 합니다. */
 .intro__dim {
   position: absolute;
   left: 50%;
@@ -255,6 +280,7 @@
   transition: opacity 300ms ease-out;
 }
 
+/* 입장 버튼: 화면 전체가 버튼입니다(어디를 눌러도 입장). 문구와 ENTER를 가운데에 쌓습니다. */
 .intro__enter {
   position: relative;
   z-index: 10;
@@ -264,6 +290,8 @@
   justify-content: center;
   gap: 20px;
   width: 100%;
+
+  /* dvh(주소창이 움직여도 맞는 높이)를 모르는 브라우저는 앞의 vh를, 아는 브라우저는 뒤의 dvh를 씁니다(뒤의 선언이 이김). */
   min-height: 100vh;
   min-height: 100dvh;
   padding: 0 24px;
@@ -275,6 +303,7 @@
   transition: opacity 300ms ease-out;
 }
 
+/* 입장 중: 글자와 구석 버튼들을 지웁니다. */
 .intro[data-state="entering"] .intro__enter,
 .intro[data-state="entering"] .intro__dim,
 .intro[data-state="entering"] .intro__corner,
@@ -282,6 +311,7 @@
   opacity: 0;
 }
 
+/* 화면 전체에 초점 테두리를 그리는 대신, ENTER 글자 둘레에 그립니다. */
 .intro__enter:focus-visible {
   outline: none;
 }
@@ -291,6 +321,7 @@
   outline-offset: 10px;
 }
 
+/* 문구 한 줄 */
 .intro__line {
   display: block;
   font-family: Cinzel, "Alegreya SC", ui-serif, Georgia, serif;
@@ -306,11 +337,13 @@
     0 0 60px rgb(0 0 0 / 50%);
 }
 
+/* ENTER를 문구에서 띄웁니다. */
 .intro__cta-wrap {
   display: block;
   margin-top: 40px;
 }
 
+/* ENTER: 천천히 깜빡입니다. */
 .intro__cta {
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 11px;
@@ -324,12 +357,14 @@
   animation: intro-pulse-slow 2.4s ease-in-out infinite;
 }
 
+/* 마우스를 올리면 빛이 번집니다. */
 .intro__enter:hover .intro__cta {
   text-shadow:
     0 0 22px rgb(111 227 224 / 30%),
     0 1px 3px rgb(0 0 0 / 90%);
 }
 
+/* 아래 구석의 작은 글자들(왼쪽: 건너뛰기·다음부터 바로 시작, 오른쪽: 소리) */
 .intro__corner,
 .intro__sound {
   position: fixed;
@@ -348,12 +383,14 @@
     opacity 300ms ease-out;
 }
 
+/* 왼쪽 아래 */
 .intro__corner {
   left: 24px;
   gap: 20px;
   letter-spacing: 0.1em;
 }
 
+/* 오른쪽 아래의 소리 버튼. 누르는 높이 24px */
 .intro__sound {
   right: 24px;
   min-height: 24px;
@@ -363,21 +400,25 @@
   cursor: pointer;
 }
 
+/* 소리 아이콘(막대 셋) */
 .intro__sound-icon {
   display: inline-flex;
   color: rgb(var(--mist) / 62%);
 }
 
+/* 꺼져 있을 때는 막대를 흐리게 */
 .intro__sound rect {
   fill: currentcolor;
   opacity: 0.35;
 }
 
+/* 켜져 있으면 막대가 깜빡입니다. */
 .intro__sound.is-on rect {
   opacity: 1;
   animation: intro-pulse-slow 1.6s ease-in-out infinite;
 }
 
+/* 마우스·초점이 오면 밝게 */
 .intro__sound:hover,
 .intro__sound:focus-visible,
 .intro__skip:hover,
@@ -397,6 +438,7 @@
   clip-path: inset(50%);
 }
 
+/* 건너뛰기 버튼(버튼의 기본 모양을 지움) */
 .intro__skip {
   min-height: 24px;
   padding: 0;
@@ -408,6 +450,7 @@
   cursor: pointer;
 }
 
+/* "다음부터 바로 시작" 확인란의 레이블 */
 .intro__remember {
   position: relative;
   display: inline-flex;
@@ -428,6 +471,7 @@
   cursor: pointer;
 }
 
+/* 눈에 보이는 네모 */
 .intro__box {
   width: 12px;
   height: 12px;
@@ -435,23 +479,27 @@
   border-radius: 2px;
 }
 
+/* 체크하면 채웁니다. +는 "바로 다음 형제"를 고르는 선택자입니다. */
 .intro__check:checked + .intro__box {
   background: var(--signal) padding-box;
   box-shadow: inset 0 0 0 2px var(--void);
   border-color: var(--signal);
 }
 
+/* 확인란에 초점이 오면 네모에 테두리를 그립니다(확인란 자체는 보이지 않으므로). */
 .intro__check:focus-visible + .intro__box {
   outline: 1px solid var(--signal);
   outline-offset: 3px;
 }
 
+/* 구석 버튼의 초점 테두리 */
 .intro__sound:focus-visible,
 .intro__skip:focus-visible {
   outline: 1px solid var(--signal);
   outline-offset: 4px;
 }
 
+/* 필름 입자: 자바스크립트가 만든 무늬(--intro-grain)를 아주 옅게 덮습니다. */
 .intro__grain {
   position: absolute;
   inset: 0;
@@ -462,6 +510,7 @@
   mix-blend-mode: overlay;
 }
 
+/* 넓은 화면일수록 문구를 키웁니다(작은 화면을 기본으로 쓰고 넓어질 때 덧붙이는 방식). */
 @media (width >= 640px) {
   .intro__line {
     font-size: 24px;
@@ -480,6 +529,7 @@
   }
 }
 
+/* 아주 좁은 화면: 왼쪽 아래 글자를 위아래로 쌓습니다. */
 @media (width <= 479px) {
   .intro__corner {
     flex-direction: column;
@@ -496,11 +546,13 @@
   animation: none;
 }
 
+/* 전환도 모두 끕니다. */
 .intro--still,
 .intro--still * {
   transition: none !important;
 }
 
+/* 운영체제의 "동작 줄이기"가 켜져 있으면 되풀이되는 움직임을 끕니다. */
 @media (prefers-reduced-motion: reduce) {
   .intro__gate,
   .intro__bloom,
@@ -510,6 +562,7 @@
   }
 }
 
+/* 되풀이 움직임 셋: 바탕이 숨 쉬듯 커졌다 작아짐, 빛의 밝기가 오르내림, 글자가 천천히 깜빡임 */
 @keyframes intro-breathe-zoom {
   0%,
   100% {

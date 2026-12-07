@@ -1,3 +1,4 @@
+// 카드 그림(cardArt) 테스트. 앞의 검사는 커밋된 그림 표를 훑는 데이터 검사입니다.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -9,7 +10,7 @@ import { BASIC_CARDS, FIGURE_CARDS } from "../model/build.js";
 import { HIDDEN_CARDS } from "../model/hidden.js";
 import { cardArt } from "./illustration.js";
 
-/** Ark 소장 자료(신마다 첫 번째 자료). 첫 화면 묶음 밖의 파일이라 테스트에서는 직접 읽습니다. 테스트는 저장소 맨 위에서 돕니다. */
+// Ark 소장 자료(신마다 첫 번째 자료). 첫 화면 묶음 밖의 파일이라 테스트에서는 직접 읽습니다. 테스트는 저장소 맨 위에서 돕니다.
 const arkArt = JSON.parse(readFileSync(join(process.cwd(), "src/entities/figure/data/art.json"), "utf8"));
 
 describe("cardArt", () => {
@@ -25,12 +26,14 @@ describe("cardArt", () => {
     expect(missing).toEqual([]);
   });
 
+  // 인물 카드는 /illust의 그림을, 히든 카드는 허락받아 넣은 /art/hidden의 그림을 씁니다.
   it("카드마다 자기 그림을 쓰고, 히든 카드는 허락받은 그림 파일을 씁니다", () => {
     const odin = FIGURE_CARDS.find((card) => card.figureSlug === "odin");
     expect(cardArt(/** @type {any} */ (odin)).src).toBe("/illust/l/figure-odin.webp");
     expect(cardArt(HIDDEN_CARDS[0]).src).toBe("/art/hidden/yushin.jpg");
   });
 
+  // 그림 표에 없는 카드는 깨진 그림 대신 서가 그림을 씁니다.
   it("그림이 아직 없는 새 카드는 서가 그림으로 둡니다", () => {
     const fresh = { ...BASIC_CARDS[0], id: "new", figureSlug: "nobody" };
     expect(cardArt(/** @type {any} */ (fresh)).src).toBe("/illust/l/card-shelf.webp");

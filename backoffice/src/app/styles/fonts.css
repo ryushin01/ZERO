@@ -2,6 +2,7 @@
  * 무료(OFL) 글꼴 파일을 직접 둡니다(오프라인에서도 뜸).
  * 제목: Questrial 400(굵기 하나, 굵게 요청해도 가짜 굵게를 만들지 않음) · 본문: Nunito Sans 300·400·700.
  * 한글: Jua 400(굵기 하나, 한글 조각만 필요할 때 받음), 없으면 운영체제의 고딕 글꼴로 이어 씁니다.
+ * @fontsource 패키지의 CSS를 가져오면 Vite가 글꼴 파일을 결과물에 함께 넣습니다(바깥 서버에서 받지 않음).
  */
 @import url("@fontsource/questrial/latin-400.css");
 @import url("@fontsource/jua/korean-400.css");
@@ -9,6 +10,7 @@
 @import url("@fontsource/nunito-sans/latin-400.css");
 @import url("@fontsource/nunito-sans/latin-700.css");
 
+/* 굵기가 하나뿐인 글꼴에 굵게를 요청해도 브라우저가 획을 덧칠해 가짜 굵게를 만들지 않게 합니다. */
 :root {
   font-synthesis-weight: none;
 }

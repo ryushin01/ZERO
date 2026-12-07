@@ -1,4 +1,9 @@
-/* 전장 3D 배경: 본문 뒤에 까는 장식 <canvas>. 누르기·초점은 받지 않습니다. */
+/*
+ * 전장 3D 배경(widgets/battle-stage): 본문 뒤에 까는 장식 <canvas>. 누르기·초점은 받지 않습니다.
+ * 게임 UI는 이 위에 평소대로 그려지므로, 3D를 받지 못해도(오프라인·낮은 사양) 게임은 그대로 됩니다.
+ */
+
+/* 화면 전체에 고정하고(inset: 0), 본문 뒤(z-index: -1)에 둡니다. 처음에는 숨깁니다. */
 .battle-stage {
   position: fixed;
   inset: 0;
@@ -6,14 +11,19 @@
   display: block;
   width: 100%;
   height: 100%;
+
+  /* 마우스·터치를 받지 않고 뒤로 흘려보냅니다(위의 버튼을 가로막지 않게). */
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
+
+  /* 사라질 때: 0.6초에 걸쳐 흐려진 뒤(opacity) 그제서야 숨깁니다(visibility는 0.6초 늦게 바뀜). */
   transition:
     opacity 0.6s var(--ease),
     visibility 0s linear 0.6s;
 }
 
+/* 장면이 돌기 시작하면(JS가 data-stage-state="running"을 붙임) 서서히 나타납니다. */
 .battle-stage[data-stage-state="running"] {
   opacity: 1;
   visibility: visible;

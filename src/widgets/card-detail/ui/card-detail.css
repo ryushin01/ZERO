@@ -1,15 +1,23 @@
+/*
+ * 카드 상세(widgets/card-detail): 대화상자 안에 왼쪽 그림·자료, 오른쪽 이름·소개·효과·링크.
+ * 대화상자는 늘 밝은 종이색이라 밝은 표면의 값(--light-*)을 직접 씁니다.
+ */
+
+/* 두 칸(5:7). minmax(0, …)은 긴 글이 칸을 밀어 넓히지 못하게 합니다. */
 .card-detail {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: 32px;
 }
 
+/* 왼쪽 칸: 큰 그림, Ark 소장 자료, 무구 */
 .card-detail__art {
   display: grid;
   align-content: start;
   gap: 20px;
 }
 
+/* 큰 그림: 잘리지 않게 통째로 보여 주고(contain), 화면 높이의 70%를 넘지 않습니다. */
 .card-detail__illust {
   width: 100%;
 
@@ -21,6 +29,7 @@
   background: var(--ink);
 }
 
+/* Ark 소장 자료: 작은 그림(96px)과 설명 */
 .card-detail__source {
   display: grid;
   grid-template-columns: 96px 1fr;
@@ -29,10 +38,12 @@
   border-top: 1px solid var(--light-line);
 }
 
+/* 제목 줄은 두 칸을 모두 차지합니다(1 / -1: 첫 줄부터 끝 줄까지). */
 .card-detail__source figcaption {
   grid-column: 1 / -1;
 }
 
+/* 자료 그림 */
 .card-detail__source img {
   width: 96px;
   max-height: 140px;
@@ -40,11 +51,13 @@
   background: var(--ink);
 }
 
+/* 이 인물의 무구 목록 */
 .card-detail__arms {
   display: grid;
   gap: 8px;
 }
 
+/* 그림 설명(작품 이름·소장처) */
 .card-detail__caption {
   display: grid;
   gap: 2px;
@@ -53,16 +66,19 @@
   color: var(--light-muted);
 }
 
+/* 작품 이름은 진하게 */
 .card-detail__caption strong {
   color: var(--light-fg);
   font-weight: 600;
 }
 
+/* 출처 링크 줄 */
 .card-detail__credit {
   margin: 0;
   font-size: var(--fs-xs);
 }
 
+/* 오른쪽 칸. container-type: 이 칸의 폭을 기준으로 영문 이름(.fit)의 크기를 정하게 합니다(base.css의 .fit). */
 .card-detail__info {
   container-type: inline-size;
   display: grid;
@@ -70,24 +86,29 @@
   gap: 10px;
 }
 
+/* 영문 이름의 최대 크기 */
 .card-detail__en {
   --fit-max: 2.75rem;
 }
 
+/* 별칭(예: "천둥의 신") */
 .card-detail__epithet {
   font-size: 1.125rem;
 }
 
+/* 소개 문단 */
 .card-detail__description {
   max-width: 36em;
   font-size: var(--fs-s);
   color: var(--light-muted);
 }
 
+/* 한 줄 소개 */
 .card-detail__summary {
   max-width: 36em;
 }
 
+/* 정보 표(<dl>): 왼쪽 항목 이름(가장 긴 이름에 맞춘 폭), 오른쪽 값 */
 .card-detail__facts,
 .card-detail__terms {
   display: grid;
@@ -98,11 +119,13 @@
   font-size: var(--fs-s);
 }
 
+/* 항목 이름 */
 .card-detail__facts dt,
 .card-detail__terms dt {
   font-weight: 600;
 }
 
+/* 강화 전·후 카드 비교 */
 .card-detail__faces {
   display: flex;
   flex-wrap: wrap;
@@ -110,16 +133,19 @@
   padding: 12px 0;
 }
 
+/* "강화 전", "강화 후" 라벨 */
 .card-detail__faces .label {
   margin-bottom: 6px;
 }
 
+/* 바깥 링크(Ark, 위키백과) */
 .card-detail__links {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 20px;
 }
 
+/* 링크 하나. 누르는 높이 32px */
 .card-detail__link {
   display: inline-flex;
   align-items: center;
@@ -127,18 +153,20 @@
   font-weight: 500;
 }
 
+/* 좁은 화면: 한 칸으로 쌓습니다. */
 @media (width <= 760px) {
   .card-detail {
     grid-template-columns: 1fr;
   }
 }
 
-/* Ark의 계보와 이 신이 나오는 현대 작품 */
+/* Ark의 계보와 이 신이 나오는 현대 작품(따로 받아 채우는 자리) */
 .card-detail__kin {
   display: grid;
   gap: 12px;
 }
 
+/* 작품 목록 */
 .card-detail__works ul {
   display: grid;
   gap: 6px;

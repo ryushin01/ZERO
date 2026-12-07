@@ -1,3 +1,4 @@
+// 전장 그림 데이터 검사: 그림이 없는 전장의 id를 모아 빈 목록인지 봅니다.
 import { describe, expect, it } from "vitest";
 
 import { BATTLEFIELDS } from "../model/battlefields.js";

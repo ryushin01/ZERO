@@ -1,3 +1,6 @@
+/* 무구 카드(entities/armament/ui): 그림, 이름, 효과, 주인 보너스, 이야기. 도감·보상·장착 화면이 씁니다. */
+
+/* 기본: 왼쪽 작은 그림(96px), 오른쪽 글 */
 .armament {
   display: grid;
   grid-template-columns: 96px 1fr;
@@ -9,10 +12,12 @@
   border-radius: 6px;
 }
 
+/* 넓은 모양(도감 상세): 그림 위, 글 아래 */
 .armament--full {
   grid-template-columns: 1fr;
 }
 
+/* 그림: 세로로 긴 비율(200:260)로 자릅니다. */
 .armament__art {
   width: 100%;
 
@@ -24,32 +29,38 @@
   background: var(--ink);
 }
 
+/* 넓은 모양에서는 4:3 */
 .armament--full .armament__art {
   aspect-ratio: 4 / 3;
   object-position: center 55%;
 }
 
+/* 글 묶음 */
 .armament__body {
   display: grid;
   gap: 6px;
 }
 
+/* 이름 */
 .armament__name {
   font-family: var(--font-name);
   font-size: 1.125rem;
   font-weight: 600;
 }
 
+/* 효과 */
 .armament__effect {
   font-weight: 600;
 }
 
+/* 주인 보너스와 이야기(따로 받아 채우는 자리) */
 .armament__bonus,
 .armament__story {
   display: grid;
   gap: 6px;
 }
 
+/* 이야기 글과 대가 */
 .armament__lore,
 .armament__price {
   font-size: var(--fs-s);

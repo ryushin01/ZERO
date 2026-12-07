@@ -1,3 +1,6 @@
+/* 새 판 화면(pages/new-run): 길잡이 신화 셋 가운데 하나를 고르고, 히든 캐릭터와 망각 단계(난이도)를 정합니다. */
+
+/* 신화 셋을 놓는 격자. auto-fit + minmax: 칸이 320px 이상이면 한 줄에 여럿, 좁으면 한 줄에 하나(min(100%, 320px)로 화면보다 넓어지지 않게) */
 .new-run__list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
@@ -6,6 +9,7 @@
   margin: 0 auto 48px;
 }
 
+/* 신화 하나. container-type: 이 칸의 폭으로 영문 이름(.fit)의 크기를 정합니다. */
 .new-run__option {
   container-type: inline-size;
   display: grid;
@@ -17,20 +21,24 @@
   text-align: center;
 }
 
+/* 영문 이름의 최대 크기 */
 .new-run__en {
   --fit-max: 3.5rem;
 }
 
+/* 한글 이름 */
 .new-run__name {
   font-size: 1.375rem;
   font-weight: 400;
 }
 
+/* 소개 글 */
 .new-run__summary {
   max-width: 28em;
   font-size: var(--fs-s);
 }
 
+/* 함께 받는 것(무구·세력) 표 */
 .new-run__extras {
   display: grid;
   grid-template-columns: max-content 1fr;
@@ -40,6 +48,7 @@
   text-align: left;
 }
 
+/* 시작할 때 받는 카드 두 장 */
 .new-run__cards {
   display: flex;
   justify-content: center;
@@ -47,6 +56,7 @@
   margin: 8px 0;
 }
 
+/* 히든 캐릭터 켜기와 망각 단계 고르기 */
 .new-run__hidden,
 .new-run__oblivion {
   display: grid;
@@ -56,10 +66,12 @@
   text-align: center;
 }
 
+/* 망각 단계 설명 */
 .new-run__oblivion p {
   max-width: 40em;
 }
 
+/* 단계 버튼 줄 */
 .new-run__levels {
   display: flex;
   flex-wrap: wrap;

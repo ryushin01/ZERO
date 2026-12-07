@@ -1,3 +1,9 @@
+/*
+ * 지도 화면(pages/run의 map-view): 왼쪽에 판의 상태(체력·덱·무구·세력·유물), 오른쪽에 층마다의 갈림길.
+ * 층(.floor)마다 칸(.node)이 있고, 층 사이의 길은 SVG 선(.floor__links)으로 그립니다.
+ */
+
+/* 두 칸: 왼쪽 상태(260px), 오른쪽 지도(최대 720px) */
 .map__layout {
   display: grid;
   grid-template-columns: 260px minmax(0, 720px);
@@ -5,6 +11,7 @@
   gap: 48px;
 }
 
+/* 상태 칸: 지도를 스크롤해도 화면에 붙어 있습니다(sticky). */
 .map__side {
   align-self: start;
   position: sticky;
@@ -13,6 +20,7 @@
   gap: 12px;
 }
 
+/* 체력·금화 등 수치 표 */
 .map__stats {
   display: grid;
   grid-template-columns: max-content 1fr;
@@ -21,16 +29,19 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* 항목 이름 */
 .map__stats dt {
   color: var(--muted);
 }
 
+/* 덱 보기 버튼 */
 .map__deck {
   min-height: 32px;
   text-decoration: underline;
   text-underline-offset: 0.3em;
 }
 
+/* 무구 목록과 세력 목록 */
 .map__arms,
 .map__factions {
   display: grid;
@@ -38,6 +49,7 @@
   font-size: var(--fs-s);
 }
 
+/* 무구 한 줄: 작은 그림과 이름 */
 .map__arms li {
   display: grid;
   grid-template-columns: 36px 1fr;
@@ -45,6 +57,7 @@
   align-items: center;
 }
 
+/* 무구 그림 */
 .map__arms img {
   width: 36px;
   height: 47px;
@@ -52,38 +65,46 @@
   border-radius: 3px;
 }
 
+/* 이름과 설명을 위아래로 쌓습니다. */
 .map__arms span,
 .map__factions li {
   display: grid;
 }
 
+/* 세력 한 줄: 왼쪽에 선 */
 .map__factions li {
   padding-left: 10px;
   border-left: 2px solid var(--line);
 }
 
+/* 켜진 세력은 선을 신호색으로 */
 .map__factions li.is-active {
   border-left-color: var(--signal);
 }
 
+/* 유물 목록 */
 .map__relics {
   display: grid;
   gap: 10px;
   font-size: var(--fs-s);
 }
 
+/* 유물 한 줄 */
 .map__relics li {
   display: grid;
 }
 
+/* "아직 없음" 안내 */
 .map__none {
   font-size: var(--fs-s);
 }
 
+/* 층 목록 */
 .map__floors {
   display: grid;
 }
 
+/* 한 층: 왼쪽 층 이름(56px), 오른쪽 칸들 */
 .floor {
   position: relative;
   display: grid;
@@ -92,10 +113,12 @@
   min-height: 112px;
 }
 
+/* 층 이름 */
 .floor__label {
   align-self: center;
 }
 
+/* 칸들. --lanes(길의 수)만큼 열을 만듭니다. 선(.floor__links)보다 위에 오게 z-index: 1 */
 .floor__nodes {
   position: relative;
   z-index: 1;
@@ -103,12 +126,14 @@
   grid-template-columns: repeat(var(--lanes), 1fr);
 }
 
+/* 칸 하나. --lane(몇 번째 길)에 맞는 열에 놓습니다(열 번호는 1부터라 +1). */
 .node {
   grid-column: calc(var(--lane) + 1);
   display: grid;
   justify-items: center;
 }
 
+/* 칸 버튼. 누르는 크기 64px */
 .node__button {
   display: grid;
   justify-items: center;
@@ -119,6 +144,7 @@
   border-radius: 8px;
 }
 
+/* 칸의 동그라미(전투·쉼터 등의 한자 표시) */
 .node__mark {
   display: grid;
   place-items: center;
@@ -135,11 +161,13 @@
     transform 0.3s var(--ease);
 }
 
+/* 칸 이름 */
 .node__label {
   font-size: var(--fs-xs);
   font-weight: 500;
 }
 
+/* 갈 수 없는 칸: 흐리게 */
 .node--closed .node__mark {
   border-color: var(--line);
   color: var(--muted);
@@ -149,12 +177,14 @@
   color: var(--muted);
 }
 
+/* 지나온 칸: 채우고 흐리게 */
 .node--visited .node__mark {
   background: var(--fg);
   color: var(--bg);
   opacity: 0.55;
 }
 
+/* 지금 있는 칸: 채우고 바깥에 고리(box-shadow 두 겹) */
 .node--current .node__mark {
   background: var(--fg);
   color: var(--bg);
@@ -163,11 +193,13 @@
     0 0 0 5px var(--fg);
 }
 
+/* 갈 수 있는 칸: 테두리를 굵게 하고 숨 쉬듯 번지는 효과 */
 .node--open .node__mark {
   border-width: 2px;
   animation: node-breathe 2.4s ease-in-out infinite;
 }
 
+/* 갈 수 있는 칸에 마우스·초점이 가면 채우고 키웁니다. */
 .node--open button:hover .node__mark,
 .node--open button:focus-visible .node__mark {
   background: var(--fg);
@@ -176,18 +208,21 @@
   animation: none;
 }
 
+/* 숨 쉬는 효과: 절반 지점(50%)에서 바깥으로 옅은 고리가 번졌다가 돌아옵니다. */
 @keyframes node-breathe {
   50% {
     box-shadow: 0 0 0 6px color-mix(in srgb, var(--fg) 12%, transparent);
   }
 }
 
+/* 보스 칸은 크게 */
 .node--boss .node__mark {
   width: 64px;
   height: 64px;
   font-size: 1.75rem;
 }
 
+/* 층 사이의 길(SVG). 층의 가운데 높이에서 시작해 다음 층까지 이어지고, 누르기는 받지 않습니다. */
 .floor__links {
   position: absolute;
   top: 50%;
@@ -197,22 +232,26 @@
   pointer-events: none;
 }
 
+/* SVG가 칸을 꽉 채우고, 밖으로 나간 선도 보이게 합니다. */
 .floor__links svg {
   width: 100%;
   height: 100%;
   overflow: visible;
 }
 
+/* 길 */
 .floor__links line {
   stroke: var(--line);
   stroke-width: 1.5;
 }
 
+/* 지나온 길은 진하게 */
 .floor__links line.walked {
   stroke: var(--fg);
   stroke-width: 2;
 }
 
+/* 좁아지면 한 칸으로 쌓고, 상태 칸을 붙여 두지 않습니다. */
 @media (width <= 900px) {
   .map__layout {
     grid-template-columns: 1fr;
@@ -224,6 +263,7 @@
   }
 }
 
+/* 휴대폰: 층 이름 칸과 층 높이를 줄입니다. */
 @media (width <= 640px) {
   .floor {
     grid-template-columns: 40px 1fr;
@@ -235,6 +275,7 @@
   }
 }
 
+/* 지도 위의 전장 소개 */
 .map__field {
   max-width: 640px;
   margin: 0 auto 32px;
