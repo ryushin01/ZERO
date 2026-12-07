@@ -8,6 +8,7 @@ import { MAX_HAND } from "#shared/config/index.js";
 import { createRng, rollWith, withJosa } from "#shared/lib/index.js";
 
 import { oblivionEffects } from "./oblivion.js";
+import { armEffects as armByStatuses, scaleEffects as scaleByStatuses } from "./scale.js";
 
 /**
  * 전투 엔진. 모든 함수는 상태를 복사해 새 상태를 돌려주는 순수 함수입니다.
@@ -382,38 +383,16 @@ export function previewCard(state, instance) {
 }
 
 /**
- * 효과 수치에 배율·힘·약화를 반영합니다. 카드와 무구가 함께 씁니다.
+ * 효과 수치에 배율·힘·약화를 반영합니다. 계산식은 scale.js에 있고(2인 듀얼과 함께 씀), 여기서는 사서의 상태를 넘깁니다.
  * @param {CombatState} state @param {any[]} list @param {number} rate
  */
-function scaleEffects(state, list, rate) {
-  const strength = state.player.statuses.strength;
-  const weak = state.player.statuses.weak > 0;
-  return list.map((effect) => {
-    if (effect.op === "damage") {
-      // 피해 = (수치 × 배율, 버림) + 힘 → 약화면 ×0.75(버림) → 0 미만이 되지 않게
-      let value = Math.floor(effect.value * rate) + strength;
-      if (weak) value = Math.floor(value * 0.75);
-      return { ...effect, value: Math.max(0, value) };
-    }
-    // 방어·회복·침식은 배율만 받습니다. 그 밖의 효과(뽑기·에너지 등)는 그대로입니다.
-    if (["block", "heal", "erosion"].includes(effect.op)) return { ...effect, value: Math.floor(effect.value * rate) };
-    return effect;
-  });
-}
-
-/** 주인과 함께일 때 절반(최소 1)을 더하는 작은 수의 효과. 피해·방어·회복·침식은 대신 50% 늘어납니다. */
-const COUNT_OPS = new Set(["draw", "energy", "strength", "weak", "vulnerable"]);
+const scaleEffects = (state, list, rate) => scaleByStatuses(state.player.statuses, list, rate);
 
 /**
- * 무구 효과에 배율·힘·약화를 반영하고, 주인과 함께라면 더 강하게 합니다.
- * 카드에 끼운 무구와 사서가 직접 휘두르는 무구가 같은 규칙을 씁니다.
+ * 무구 효과에 배율·힘·약화를 반영하고, 주인과 함께라면 더 강하게 합니다(계산식은 scale.js).
  * @param {CombatState} state @param {any[]} effects @param {boolean} withOwner
  */
-function armEffects(state, effects, withOwner) {
-  return scaleEffects(state, effects, withOwner ? 1.5 : 1).map((e) =>
-    withOwner && COUNT_OPS.has(e.op) ? { ...e, value: e.value + Math.max(1, Math.floor(e.value / 2)) } : e,
-  );
-}
+const armEffects = (state, effects, withOwner) => armByStatuses(state.player.statuses, effects, withOwner);
 
 /**
  * 카드에 끼운 탈것·동반자의 효과. 없으면 null
