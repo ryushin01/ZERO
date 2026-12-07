@@ -10,8 +10,10 @@ import { ARMY_PANTHEONS, ARMY_POINTS, armyPoints, recommendArmy, validateArmy } 
 import { BOARDS, cellsOf, getBoard, terrainAt } from "./boards.js";
 import { distance, keyOf } from "./hex.js";
 import {
+  attackPreview,
   attackUnit,
   canCommand,
+  canUndoMove,
   canRally,
   COMMANDS,
   createSkirmish,
@@ -29,6 +31,7 @@ import {
   shrinesOf,
   stepsOf,
   targetsOf,
+  undoMove,
   unitOf,
 } from "./skirmish.js";
 import { canPower, powerOf, POWERS, powerTargets, usePower } from "./powers.js";
@@ -169,6 +172,69 @@ describe("이동", () => {
     state = { ...state, commands: 0 };
     expect(canCommand(state, b.uid)).toEqual({ ok: false, reason: expect.stringContaining("명령") });
     expect(canCommand(state, a.uid).ok).toBe(true);
+  });
+});
+
+describe("이동 되돌리기", () => {
+  it("움직인 뒤 다른 일이 없으면 이전 자리로 돌아가고 쓴 명령도 돌려받습니다", () => {
+    const state = expedition();
+    const unit = living(state, 0)[0];
+    const cell = [...reachable(state, unit).values()][0].cell;
+    const moved = moveUnit(state, unit.uid, cell);
+    expect(canUndoMove(moved)).toBe(true);
+    const back = undoMove(moved);
+    expect(keyOf(unitOf(back, unit.uid).pos)).toBe(keyOf(unit.pos));
+    expect(unitOf(back, unit.uid)).toMatchObject({ moved: false, ran: 0 });
+    expect(back.commands).toBe(state.commands);
+    expect(back.log).toEqual(state.log);
+    // 되돌린 뒤에는 다시 되돌릴 것이 없고, 다른 칸으로 옮길 수 있습니다.
+    expect(canUndoMove(back)).toBe(false);
+    expect(undoMove(back)).toBe(back);
+    expect(moveUnit(back, unit.uid, cell)).not.toBe(back);
+  });
+
+  it("움직인 뒤 공격·독려·차례 넘기기를 하면 되돌릴 수 없습니다", () => {
+    const { state, me, foe } = adjacent(expedition());
+    // 적 옆으로 한 칸 옮긴 뒤 치면, 주사위를 굴렸으므로 되돌릴 수 없습니다.
+    me.pos = { c: 3, r: 3 };
+    const moved = moveUnit(state, me.uid, { c: 4, r: 3 });
+    expect(canUndoMove(moved)).toBe(true);
+    expect(canUndoMove(attackUnit(moved, me.uid, foe.uid))).toBe(false);
+    expect(canUndoMove(endSkirmishTurn(moved))).toBe(false);
+    const faithful = { ...moved, faith: /** @type {[number, number]} */ ([6, 0]) };
+    expect(canUndoMove(rally(faithful))).toBe(false);
+  });
+});
+
+describe("공격 미리보기", () => {
+  it("굴릴 주사위 수가 실제 공격과 같고, 기대 피해가 여러 번 굴린 평균과 맞습니다", () => {
+    const { state, me, foe } = adjacent(expedition());
+    foe.hp = 99;
+    const odds = attackPreview(state, me, foe);
+    const after = attackUnit(state, me.uid, foe.uid);
+    const [, attack, defense] = /공격 \[([\d ]*)\] 방어 \[([\d ]*)\]/.exec(after.log.at(-1).text);
+    expect(attack.split(" ").filter(Boolean)).toHaveLength(odds.attack);
+    expect(defense.split(" ").filter(Boolean)).toHaveLength(odds.defense);
+    // 시드를 바꿔 4000번 쳐 본 평균 피해와 견줍니다.
+    let total = 0;
+    for (let rng = 1; rng <= 4000; rng += 1) {
+      const next = attackUnit({ ...state, rng }, me.uid, foe.uid);
+      total += 99 - unitOf(next, foe.uid).hp;
+    }
+    expect(Math.abs(total / 4000 - odds.expected)).toBeLessThan(0.1);
+    expect(odds.kill).toBe(0);
+  });
+
+  it("체력이 1이면 쓰러뜨릴 확률은 피해가 1 이상 날 확률이고, 붙는 효과를 함께 알려 줍니다", () => {
+    const { state, me, foe } = adjacent(expedition());
+    foe.hp = 1;
+    me.blessed = true;
+    const odds = attackPreview(state, me, foe);
+    expect(odds.kill).toBeGreaterThan(0.5);
+    expect(odds.kill).toBeLessThanOrEqual(1);
+    expect(odds.tags).toContain("돌파");
+    // 미리보기는 상태를 고치지 않습니다(돌파가 그대로 남음).
+    expect(me.blessed).toBe(true);
   });
 });
 

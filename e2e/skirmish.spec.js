@@ -124,6 +124,52 @@ test("원정: 군단을 고쳐 판을 시작하고, 키보드로 유닛을 움�
   await expect(page.getByRole("button", { name: "판 시작" })).toBeVisible();
 });
 
+test("원정: 이동을 되돌리고, 적 옆에서 공격 미리보기를 본다 @mobile", async ({ page }) => {
+  await enter(page);
+  await page.getByRole("button", { name: "판 시작" }).click();
+  const board = page.getByRole("group", { name: /판$/ });
+  await board.locator("button[tabindex='0']").focus();
+  await page.keyboard.press("Enter");
+  const reach = board.getByRole("button", { name: /이동 가능$/ });
+  const commands = (await saved(page)).commands;
+  await reach.first().focus();
+  await page.keyboard.press("Enter");
+  await expect.poll(async () => (await saved(page)).commands).toBe(commands - 1);
+
+  // 이동 되돌리기: 쓴 명령을 돌려받고 초점은 되돌린 유닛의 칸으로 갑니다. 다시 움직일 수 있습니다.
+  await page.getByRole("button", { name: "이동 되돌리기" }).click();
+  await expect.poll(async () => (await saved(page)).commands).toBe(commands);
+  await expect(page.getByRole("button", { name: "이동 되돌리기" })).toHaveCount(0);
+  await expect(board.locator("button:focus")).toHaveAccessibleName(/고름$/);
+  await reach.first().focus();
+  await page.keyboard.press("Enter");
+  await expect.poll(async () => (await saved(page)).commands).toBe(commands - 1);
+
+  // 공격 미리보기: 적 바로 옆에 서면 공격 버튼과 그 적의 칸이 굴릴 주사위·기대 피해·쓰러뜨릴 확률을 알려 줍니다.
+  await page.evaluate(() => {
+    const state = JSON.parse(localStorage.getItem("zero:skirmish") ?? "null");
+    const mine = state.units.find((unit) => unit.side === 0 && unit.hp > 0 && !unit.moved);
+    const foe = state.units.find((unit) => unit.side === 1 && unit.hp > 0);
+    // 비어 있는 칸 둘(괴물 옆)을 찾아 내 유닛을 붙여 세웁니다.
+    mine.pos = { c: foe.pos.c - 1 >= 0 ? foe.pos.c - 1 : foe.pos.c + 1, r: foe.pos.r };
+    for (const unit of state.units)
+      if (unit !== mine && unit !== foe && unit.pos.c === mine.pos.c && unit.pos.r === mine.pos.r)
+        unit.pos = { c: 0, r: 0 };
+    localStorage.setItem("zero:skirmish", JSON.stringify({ ...state, undo: undefined }));
+    localStorage.setItem("e2e:mine", mine.uid);
+  });
+  await page.reload();
+  const mineUid = await page.evaluate(() => localStorage.getItem("e2e:mine"));
+  await page.locator(`[data-action="sk-select"][data-uid="${mineUid}"]`).click();
+  const strike = page.getByRole("button", { name: /^공격: .*기대 피해 \d\.\d · 쓰러뜨릴 확률 \d+%/ }).first();
+  await expect(strike).toBeVisible();
+  await expect(
+    board.getByRole("button", { name: /공격 가능 · 공격 주사위 \d+ · 방어 주사위 \d+/ }).first(),
+  ).toBeVisible();
+  await expectAccessible(page);
+  await page.keyboard.press("Escape");
+});
+
 test("2인 대전: 유닛 하나씩 번갈아 움직이고, 대상을 고르는 권능을 쓴다", async ({ page }) => {
   await enter(page);
   await page.getByLabel("놀이 방식").selectOption("versus");

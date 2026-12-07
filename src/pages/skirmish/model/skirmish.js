@@ -28,7 +28,9 @@ import { SKIRMISH_DEFAULTS } from "#shared/config/index.js";
  *   commands: number, units: Unit[], shrines: Record<string, 0 | 1>, serial: number, log: LogEntry[],
  *   faith?: [number, number],
  *   waiting?: number, acting?: string | null, bot?: boolean, scenario?: Scenario,
+ *   undo?: { uid: string, pos: Cell, acting: string | null, text: string },
  * }} SkirmishState
+ * - undo: 바로 앞의 이동을 되돌릴 때 쓸 이전 자리(이동한 뒤 다른 일이 없을 때만 씀)
  * - commands: 이번 차례에 남은 명령 / shrines: 신전 칸(열쇠 "열,줄")을 차지한 쪽 / serial: 새 유닛에 붙일 번호
  */
 
@@ -316,12 +318,45 @@ export function moveUnit(prev, uid, cell) {
   if (before.moved || before.acted || !reachable(prev, before).has(keyOf(cell))) return prev;
   const state = clone(prev);
   const unit = /** @type {Unit} */ (unitOf(state, uid));
+  const acting = state.acting ?? null;
   spendCommand(state, unit);
   // 걸은 거리(직선)를 적어 둡니다. 두 칸 넘게 달려와 치면 돌격이 됩니다.
   unit.ran = distance(unit.pos, cell);
+  const from = unit.pos;
   unit.pos = cell;
   unit.moved = true;
-  log(state, `${unit.name}: ${cellName(cell)}${terrainNote(state, cell)}로 이동`, unit.side);
+  const text = `${unit.name}: ${cellName(cell)}${terrainNote(state, cell)}로 이동`;
+  log(state, text, unit.side);
+  // 되돌리기: 이동에는 주사위가 없으므로, 이동한 뒤 다른 일이 없으면 이전 자리로 돌아갈 수 있습니다.
+  state.undo = { uid, pos: from, acting, text };
+  return state;
+}
+
+/**
+ * 바로 앞의 이동을 되돌릴 수 있는지. 그 뒤로 기록이 한 줄도 늘지 않았을 때만 됩니다
+ * (공격·회복·독려·권능·차례 넘기기는 모두 기록을 남기므로, 그 뒤에는 되돌릴 수 없음).
+ * @param {SkirmishState} state
+ */
+export function canUndoMove(state) {
+  const undo = state.undo;
+  if (!undo || state.phase !== "play" || state.log.at(-1)?.text !== undo.text) return false;
+  const unit = unitOf(state, undo.uid);
+  return Boolean(unit && unit.side === state.active && unit.moved && !unit.acted);
+}
+
+/** 바로 앞의 이동을 되돌립니다(쓴 명령도 돌려받음). 되돌릴 수 없으면 상태를 그대로 돌려줍니다. @param {SkirmishState} prev */
+export function undoMove(prev) {
+  if (!canUndoMove(prev)) return prev;
+  const state = clone(prev);
+  const undo = /** @type {NonNullable<SkirmishState["undo"]>} */ (state.undo);
+  const unit = /** @type {Unit} */ (unitOf(state, undo.uid));
+  unit.pos = undo.pos;
+  unit.ran = 0;
+  unit.moved = false;
+  state.commands += 1;
+  state.acting = undo.acting;
+  state.log = state.log.slice(0, -1);
+  delete state.undo;
   return state;
 }
 
@@ -335,11 +370,10 @@ function terrainNote(state, cell) {
 const rollDice = (state, n) => rollWith(state, (rng) => Array.from({ length: Math.max(0, n) }, () => rng.int(1, 6)));
 
 /**
- * 공격을 판정하고 결과를 상태에 적용합니다(상태를 직접 고침: 복사는 부르는 쪽이 합니다).
- * 사람의 공격과 괴물의 공격이 같은 함수를 씁니다.
+ * 공격 한 번에 굴릴 주사위 수와 붙는 효과(굴리기 전). 실제 공격과 공격 미리보기가 함께 씁니다(상태를 고치지 않음).
  * @param {SkirmishState} state @param {Unit} attacker @param {Unit} target
  */
-function resolveAttack(state, attacker, target) {
+function attackDiceOf(state, attacker, target) {
   const board = getBoard(state.boardId);
   const ranged = distance(attacker.pos, target.pos) > 1;
   // 공격 주사위: 기본 + 천(天)의 아군이 이웃에 있으면 +1 + 천적이면 +2 − 약화
@@ -352,7 +386,6 @@ function resolveAttack(state, attacker, target) {
     !ranged && living(state, attacker.side).some((ally) => ally !== attacker && distance(ally.pos, target.pos) === 1);
   const charge = !ranged && (attacker.ran ?? 0) >= 2;
   const smite = Boolean(attacker.blessed);
-  attacker.blessed = false;
   const attackDice =
     attacker.atk +
     (aura ? 1 : 0) +
@@ -366,9 +399,62 @@ function resolveAttack(state, attacker, target) {
   const rolled = rate === 1 ? attackDice : Math.max(1, Math.ceil(attackDice * rate));
   // 방어 주사위: 기본 + 숲에서 원거리 공격을 받으면 +1 − 취약 − 관통
   const cover = ranged && terrainAt(board, target.pos) === "forest";
-  const defenseDice =
-    target.def + (cover ? 1 : 0) + (target.warded ? 1 : 0) - (target.statuses.vulnerable > 0 ? 1 : 0) - attacker.pierce;
+  const defenseDice = Math.max(
+    0,
+    target.def + (cover ? 1 : 0) + (target.warded ? 1 : 0) - (target.statuses.vulnerable > 0 ? 1 : 0) - attacker.pierce,
+  );
+  return { rolled: Math.max(0, rolled), defenseDice, rate, notes: { nemesis, aura, flank, charge, smite, cover } };
+}
 
+/** n개 가운데 k개가 나올 확률(이항 분포) @param {number} n @param {number} k @param {number} p */
+const binomial = (n, k, p) => {
+  let ways = 1;
+  for (let i = 0; i < k; i += 1) ways = (ways * (n - i)) / (i + 1);
+  return ways * p ** k * (1 - p) ** (n - k);
+};
+
+/**
+ * 공격 미리보기: 굴릴 주사위 수, 붙는 효과, 기대 피해와 쓰러뜨릴 확률. 주사위를 굴리지 않고 계산만 합니다.
+ * 공격 주사위 하나는 6이 1/6(치명타, 막을 수 없음), 4·5가 2/6(명중), 방어 주사위 하나는 5·6이 2/6(막기)입니다.
+ * @param {SkirmishState} state @param {Unit} attacker @param {Unit} target
+ */
+export function attackPreview(state, attacker, target) {
+  const { rolled, defenseDice, rate, notes } = attackDiceOf(state, attacker, target);
+  let expected = 0;
+  let kill = 0;
+  // 치명타 수(c)·명중 수(m)·막기 수(b)의 모든 경우를 더합니다. 주사위가 많아야 열 몇 개라 바로 끝납니다.
+  for (let c = 0; c <= rolled; c += 1)
+    for (let m = 0; m <= rolled - c; m += 1) {
+      const pAttack = binomial(rolled, c, 1 / 6) * binomial(rolled - c, m, 2 / 5);
+      for (let b = 0; b <= defenseDice; b += 1) {
+        const p = pAttack * binomial(defenseDice, b, 1 / 3);
+        const damage = c + Math.max(0, m - b);
+        expected += p * damage;
+        if (damage >= target.hp) kill += p;
+      }
+    }
+  const tags = [
+    notes.nemesis ? "천적" : "",
+    notes.aura ? "하늘의 가호" : "",
+    notes.flank ? "협공" : "",
+    notes.charge ? "돌격" : "",
+    notes.smite ? "돌파" : "",
+    rateNote(rate),
+    notes.cover ? "숲의 엄폐" : "",
+    target.warded ? "방패의 벽" : "",
+  ].filter(Boolean);
+  return { attack: rolled, defense: defenseDice, expected, kill, tags };
+}
+
+/**
+ * 공격을 판정하고 결과를 상태에 적용합니다(상태를 직접 고침: 복사는 부르는 쪽이 합니다).
+ * 사람의 공격과 괴물의 공격이 같은 함수를 씁니다.
+ * @param {SkirmishState} state @param {Unit} attacker @param {Unit} target
+ */
+function resolveAttack(state, attacker, target) {
+  const { rolled, defenseDice, rate, notes: flags } = attackDiceOf(state, attacker, target);
+  const { nemesis, aura, flank, charge, smite, cover } = flags;
+  attacker.blessed = false;
   const attack = rollDice(state, rolled);
   const defense = rollDice(state, defenseDice);
   const crits = attack.filter((d) => d === 6).length;

@@ -397,6 +397,19 @@ body[data-board="3d"] .sk-stage {
   gap: 8px;
 }
 
+/* 공격 버튼: 위에 대상, 아래에 미리보기(주사위·기대 피해·쓰러뜨릴 확률) 두 줄 */
+.sk-panel__acts .button:has(.sk-panel__odds) {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  border-radius: 16px;
+  text-align: start;
+}
+
+.sk-panel__odds {
+  font-weight: 400;
+}
+
 .sk-roster ul,
 .sk-log ol {
   display: grid;
