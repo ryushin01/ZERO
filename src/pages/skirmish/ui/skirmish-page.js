@@ -20,17 +20,25 @@ import { boardLook, hueOf } from "../model/look.js";
 import {
   attackUnit,
   canCommand,
+  canRally,
+  canSmite,
   createSkirmish,
   endSkirmishTurn,
+  faithOf,
   healTargetsOf,
   healUnit,
+  isEngaged,
   isSkirmishUsable,
   living,
   moveUnit,
+  rally,
+  RALLY_COST,
   reachable,
   revealSkirmish,
   SHRINES_TO_WIN,
   shrinesOf,
+  smite,
+  SMITE_COST,
   targetsOf,
   unitAt,
   unitOf,
@@ -462,6 +470,10 @@ function unitPanel(state, unit, options) {
     ),
     gear ? h("p", { class: "label muted" }, gear) : null,
     statuses ? h("p", { class: "label" }, statuses) : null,
+    unit.blessed ? h("p", { class: "label" }, "신의 일격 준비됨: 다음 공격 주사위 +2") : null,
+    isEngaged(state, unit)
+      ? h("p", { class: "label" }, `교전 중: 붙은 적만 칠 수 있습니다${unit.flying ? "" : " · 이동 −1"}`)
+      : null,
     h(
       "p",
       { class: "muted" },
@@ -562,12 +574,37 @@ function playView(ctx, state) {
       h(
         "p",
         { class: "label" },
-        `라운드 ${Math.min(state.round, state.maxRounds)}/${state.maxRounds} · 남은 명령 ${state.commands}`,
+        `라운드 ${Math.min(state.round, state.maxRounds)}/${state.maxRounds} · 남은 명령 ${state.commands} · 신앙 ${faithOf(state, state.active)}`,
         state.mode === "versus"
           ? ` · 신전 ${shrinesOf(state, 0)} : ${shrinesOf(state, 1)} (${SHRINES_TO_WIN}곳이면 승리)`
           : " · 우두머리를 쓰러뜨리면 승리",
       ),
-      h("button", { type: "button", class: "button button--solid", "data-action": "sk-end" }, "차례 끝내기"),
+      h(
+        "div",
+        { class: "sk-bar__acts" },
+        // 신앙을 쓰는 두 가지. 못 쓸 때도 초점은 받게 aria-disabled로 두고, 누르면 이유를 읽어 줍니다.
+        h(
+          "button",
+          {
+            type: "button",
+            class: "button",
+            "data-action": "sk-rally",
+            "aria-disabled": canRally(state).ok ? null : "true",
+          },
+          `독려: 명령 +1 (신앙 ${RALLY_COST})`,
+        ),
+        h(
+          "button",
+          {
+            type: "button",
+            class: "button",
+            "data-action": "sk-smite",
+            "aria-disabled": canSmite(state).ok ? null : "true",
+          },
+          `신의 일격: 지휘관 공격 +2 (신앙 ${SMITE_COST})`,
+        ),
+        h("button", { type: "button", class: "button button--solid", "data-action": "sk-end" }, "차례 끝내기"),
+      ),
     ),
     // 3D 판(막대)이 놓이는 자리. <canvas>는 본문 밖에 있고 이 자리 위에 겹쳐 놓습니다. 3D를 못 쓰면 이 자리는 접힙니다.
     h("div", { class: "sk-stage", "aria-hidden": "true" }),
@@ -893,6 +930,18 @@ export const skirmishPage = {
       const state = /** @type {State} */ (stateOf(ctx));
       const selected = selectedOf(ctx, state);
       if (selected) commit(ctx, state, healUnit(state, selected.uid, /** @type {string} */ (el.dataset.uid)));
+    },
+    "sk-rally"(ctx) {
+      const state = /** @type {State} */ (stateOf(ctx));
+      const check = canRally(state);
+      if (check.ok) commit(ctx, state, rally(state));
+      else ctx.announce(check.reason);
+    },
+    "sk-smite"(ctx) {
+      const state = /** @type {State} */ (stateOf(ctx));
+      const check = canSmite(state);
+      if (check.ok) commit(ctx, state, smite(state));
+      else ctx.announce(check.reason);
     },
     "sk-end"(ctx) {
       const state = /** @type {State} */ (stateOf(ctx));

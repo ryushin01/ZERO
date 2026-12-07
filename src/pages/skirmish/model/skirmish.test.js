@@ -12,17 +12,24 @@ import { distance, keyOf } from "./hex.js";
 import {
   attackUnit,
   canCommand,
+  canRally,
+  canSmite,
   COMMANDS,
   createSkirmish,
   endSkirmishTurn,
+  faithOf,
   healTargetsOf,
   healUnit,
+  isEngaged,
   isSkirmishUsable,
   living,
   moveUnit,
+  rally,
   reachable,
   revealSkirmish,
   shrinesOf,
+  smite,
+  stepsOf,
   targetsOf,
   unitOf,
 } from "./skirmish.js";
@@ -367,5 +374,122 @@ describe("자동 플레이", () => {
       }
     expect(first / games).toBeGreaterThanOrEqual(0.35);
     expect(first / games).toBeLessThanOrEqual(0.65);
+  });
+});
+
+describe("전술: 교전·협공·돌격·신앙", () => {
+  /** 2인 대전에서 1번 편의 유닛 하나와 2번 편의 유닛 하나를 판 가운데 평지(4번째 줄)에 세웁니다. */
+  const duel = () => {
+    const state = versus();
+    const me = living(state, 0)[0];
+    // 지휘관이 쓰러지면 판이 끝나므로, 상대는 지휘관이 아닌 유닛으로 고릅니다.
+    const foe = /** @type {import("./units.js").Unit} */ (living(state, 1).find((u) => !u.leader));
+    me.pos = { c: 3, r: 3 };
+    foe.pos = { c: 4, r: 3 };
+    return { state, me, foe };
+  };
+  /** 공격 기록에서 굴린 공격 주사위 수를 읽습니다. */
+  const attackDice = (/** @type {import("./skirmish.js").SkirmishState} */ state) =>
+    (/공격 \[([\d ]*)\]/.exec(state.log.at(-1)?.text ?? "")?.[1] ?? "").split(" ").filter(Boolean).length;
+
+  it("교전: 옆에 적이 있으면 걸음이 하나 줄고, 멀리 있는 적은 쏘지 못합니다", () => {
+    const { state, me, foe } = duel();
+    me.flying = false;
+    me.range = 3;
+    const far = /** @type {import("./units.js").Unit} */ (living(state, 1).find((u) => u !== foe));
+    far.pos = { c: 5, r: 3 };
+    expect(isEngaged(state, me)).toBe(true);
+    expect(stepsOf(state, me)).toBe(Math.max(1, me.move - 1));
+    expect(targetsOf(state, me).map((u) => u.uid)).toEqual([foe.uid]);
+    // 적이 물러나면 교전이 풀려 원래대로 걷고, 사거리 안의 적을 쏠 수 있습니다.
+    foe.pos = { c: 9, r: 8 };
+    far.pos = { c: 5, r: 3 };
+    expect(isEngaged(state, me)).toBe(false);
+    expect(stepsOf(state, me)).toBe(me.move);
+    expect(targetsOf(state, me).map((u) => u.uid)).toContain(far.uid);
+    // 비행 유닛은 교전 중에도 걸음이 줄지 않습니다.
+    foe.pos = { c: 4, r: 3 };
+    me.flying = true;
+    expect(stepsOf(state, me)).toBe(me.move);
+  });
+
+  it("협공: 다른 아군도 그 적에게 붙어 있으면 공격 주사위가 하나 늡니다", () => {
+    const { state, me, foe } = duel();
+    foe.hp = foe.maxHp = 99;
+    const alone = attackDice(attackUnit(state, me.uid, foe.uid));
+    living(state, 0)[1].pos = { c: 5, r: 3 };
+    const together = attackUnit(state, me.uid, foe.uid);
+    expect(attackDice(together)).toBe(alone + 1);
+    expect(together.log.at(-1)?.text).toContain("협공");
+  });
+
+  it("돌격: 두 칸 넘게 달려와 붙어서 치면 공격 주사위가 하나 늡니다", () => {
+    const { state, me, foe } = duel();
+    foe.hp = foe.maxHp = 99;
+    const standing = attackDice(attackUnit(state, me.uid, foe.uid));
+    // 두 칸 떨어진 곳에서 달려와 붙습니다.
+    me.pos = { c: 1, r: 3 };
+    me.move = 3;
+    const moved = moveUnit(state, me.uid, { c: 3, r: 3 });
+    expect(unitOf(moved, me.uid)?.ran).toBe(2);
+    const charged = attackUnit(moved, me.uid, foe.uid);
+    expect(attackDice(charged)).toBe(standing + 1);
+    expect(charged.log.at(-1)?.text).toContain("돌격");
+    // 다음 내 차례가 되면 달린 거리는 지워집니다.
+    expect(unitOf(endSkirmishTurn(revealSkirmish(endSkirmishTurn(charged))), me.uid)?.ran ?? 0).toBe(0);
+  });
+
+  it("신앙: 차례마다 1과 신전마다 1을 얻고, 적을 쓰러뜨리면 1을 얻습니다", () => {
+    const { state, me, foe } = duel();
+    expect(faithOf(state, 0)).toBe(1);
+    // 약한 적을 쓰러뜨릴 때까지 칩니다(주사위에 달렸으므로 여러 번 시도).
+    foe.hp = 1;
+    foe.def = 0;
+    me.atk = 12;
+    const after = attackUnit(state, me.uid, foe.uid);
+    expect(unitOf(after, foe.uid)).toBeUndefined();
+    expect(faithOf(after, 0)).toBe(2);
+    // 2번 편의 차례가 시작되면 2번 편이 신앙을 얻습니다.
+    expect(faithOf(endSkirmishTurn(after), 1)).toBe(1);
+  });
+
+  it("독려: 신앙 2로 명령을 하나 더 받습니다", () => {
+    const { state } = duel();
+    expect(canRally(state)).toEqual({ ok: false, reason: "신앙이 2 있어야 합니다." });
+    expect(rally(state)).toBe(state);
+    state.faith = [2, 0];
+    const next = rally(state);
+    expect(next.commands).toBe(state.commands + 1);
+    expect(faithOf(next, 0)).toBe(0);
+  });
+
+  it("신의 일격: 신앙 3으로 지휘관의 다음 공격에 주사위 둘을 더하고, 한 번 치면 사라집니다", () => {
+    const { state, foe } = duel();
+    const leader = /** @type {import("./units.js").Unit} */ (living(state, 0).find((u) => u.leader));
+    for (const ally of living(state, 0)) if (ally !== leader) ally.pos = { c: 0, r: ally.pos.r };
+    leader.pos = { c: 3, r: 3 };
+    foe.hp = foe.maxHp = 99;
+    const plain = attackDice(attackUnit(state, leader.uid, foe.uid));
+    expect(canSmite(state).ok).toBe(false);
+    state.faith = [3, 0];
+    const ready = smite(state);
+    expect(faithOf(ready, 0)).toBe(0);
+    expect(canSmite({ ...ready, faith: [6, 0] }).reason).toBe("이미 신의 일격을 준비했습니다.");
+    const struck = attackUnit(ready, leader.uid, foe.uid);
+    expect(attackDice(struck)).toBe(plain + 2);
+    expect(unitOf(struck, leader.uid)?.blessed).toBe(false);
+  });
+
+  it("신앙이 없는 예전 저장도 그대로 이어 둡니다", () => {
+    const { state } = duel();
+    const old = JSON.parse(JSON.stringify(state));
+    delete old.faith;
+    for (const unit of old.units) {
+      delete unit.ran;
+      delete unit.blessed;
+    }
+    expect(isSkirmishUsable(old)).toBe(true);
+    expect(faithOf(old, 0)).toBe(0);
+    expect(endSkirmishTurn(old).phase).toBe("handoff");
   });
 });

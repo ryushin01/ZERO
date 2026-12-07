@@ -88,6 +88,21 @@ test("원정: 군단을 고쳐 판을 시작하고, 키보드로 유닛을 움�
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { pressed: true })).toHaveCount(0);
 
+  // 신앙이 모자라면 독려·신의 일격은 못 쓰는 버튼(aria-disabled)이고, 모이면 쓸 수 있습니다.
+  const smite = page.getByRole("button", { name: /^신의 일격/ });
+  await expect(page.getByRole("button", { name: /^독려/ })).toHaveAttribute("aria-disabled", "true");
+  await expect(smite).toHaveAttribute("aria-disabled", "true");
+  await page.evaluate(() => {
+    const state = JSON.parse(localStorage.getItem("zero:skirmish") ?? "null");
+    localStorage.setItem("zero:skirmish", JSON.stringify({ ...state, faith: [3, 0] }));
+  });
+  await page.reload();
+  await expect(smite).not.toHaveAttribute("aria-disabled", "true");
+  await smite.click();
+  await expect(page.locator(".sk-log li").first()).toHaveText(/신의 일격을 준비함/);
+  await expect.poll(async () => (await saved(page)).faith).toEqual([0, 0]);
+  await expectAccessible(page);
+
   // 차례를 끝내면 괴물이 움직이고 다음 라운드가 됩니다.
   await page.getByRole("button", { name: "차례 끝내기" }).click();
   await expect.poll(async () => (await saved(page)).round).toBe(2);

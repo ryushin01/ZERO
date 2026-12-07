@@ -1,6 +1,17 @@
 // 자동 플레이 봇. 사람 대신 판을 끝까지 둡니다. 테스트가 "어떤 군단·어떤 판에서도 규칙이 깨지지 않는지"와
 // 난이도(승률)를 보는 데 씁니다. 사람보다 서툴게 둡니다: 가까운 적에게 다가가 치기만 합니다.
-import { actAlone, endSkirmishTurn, living, revealSkirmish, unitOf } from "../model/skirmish.js";
+import {
+  actAlone,
+  canRally,
+  canSmite,
+  endSkirmishTurn,
+  living,
+  rally,
+  revealSkirmish,
+  smite,
+  targetsOf,
+  unitOf,
+} from "../model/skirmish.js";
 import { distance } from "../model/hex.js";
 
 /**
@@ -9,7 +20,12 @@ import { distance } from "../model/hex.js";
  * @param {import("../model/skirmish.js").SkirmishState} prev
  */
 export function botTurn(prev) {
-  const state = structuredClone(prev);
+  let ready = prev;
+  // 신앙 쓰기: 지휘관이 바로 칠 적이 있으면 신의 일격을, 움직일 유닛이 명령보다 많으면 독려를 씁니다.
+  const leader = living(ready, ready.active).find((unit) => unit.leader);
+  if (leader && canSmite(ready).ok && targetsOf(ready, leader).length) ready = smite(ready);
+  if (canRally(ready).ok && living(ready, ready.active).length > ready.commands) ready = rally(ready);
+  const state = structuredClone(ready);
   const foes = () => living(state, state.active === 0 ? 1 : 0);
   const order = living(state, state.active)
     .filter((unit) => !unit.acted)

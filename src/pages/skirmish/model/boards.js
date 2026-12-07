@@ -90,7 +90,7 @@ export const BOARDS = [
     difficulty: "어려움",
     summary: "가장 작은 판. 판이 좁아 처음부터 맞붙고, 가운데 균열에서 괴물이 나옵니다.",
     act: 3,
-    spawnEvery: 3,
+    spawnEvery: 2,
     rows: ["..f...f..", ".s.....s.", "...w.w...", "..#.r.#..", "...w.w...", ".s.....s.", "..f...f.."],
   },
 ];

@@ -87,7 +87,7 @@ export function createBoardScene(canvas, { onPick }) {
 
   const camera = new TargetCamera("eye", new Vector3(0, 8, -8), scene);
   // 시야각을 좁혀(멀리서 당겨 봄) 가장자리의 막대가 비스듬히 누워 보이지 않게 합니다.
-  camera.fov = 0.45;
+  camera.fov = 0.28;
   camera.minZ = 0.1;
   camera.maxZ = 200;
 
