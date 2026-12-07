@@ -37,7 +37,7 @@ describe("세력", () => {
   });
 });
 
-// ZERO가 더한 전설 계열(아서왕 전설 등)도 빠짐없이 세력이 있는지
+// ZERO가 더한 전설 계열(아더왕 전설 등)도 빠짐없이 세력이 있는지
 describe("전설 확장의 세력", () => {
   // 새 계열이 Ark에 생겼는데 세력 규칙이 없으면 여기서 실패합니다. await import(): 테스트 안에서 필요할 때 모듈을 불러옵니다.
   it("모든 신화 계열에 세력이 있습니다", async () => {
@@ -45,7 +45,7 @@ describe("전설 확장의 세력", () => {
     for (const p of PANTHEONS) expect(factionOf(p.slug).title, p.slug).toBeTruthy();
   });
 
-  it("아서왕 전설은 원탁의 기사입니다", () => {
+  it("아더왕 전설은 원탁의 기사입니다", () => {
     expect(factionOf("arthurian")).toMatchObject({ title: "원탁의 기사", perk: "turnBlock" });
   });
 });
