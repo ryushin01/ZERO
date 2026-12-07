@@ -23,7 +23,8 @@ import { filterCards } from "../model/filter.js";
 import "./codex-page.css";
 
 // 도감 화면: 카드·괴물·무구·전장·세력·유물·계보를 탭으로 나눠 보여 줍니다.
-// 카드가 475장이라 성능에 신경 쓴 곳입니다: 목록은 한 번만 만들고, 거를 때는 hidden 속성만 바꿉니다(아래 syncCardList).
+// 카드가 475장이라 성능에 신경 쓴 곳입니다: 거르기에 맞는 카드 가운데 앞의 몇십 장만 목록에 두고, 끝에 다가가면 더 붙입니다(아래 syncCardList).
+// 한 번 만든 카드 요소는 모아 두었다가 다시 씁니다.
 /** @typedef {import("#app/render/app.js").PageContext} Ctx */
 
 /** 참고한 글의 목록은 화면 대신 README의 출처 표에 있습니다. */
@@ -152,7 +153,7 @@ function cardsTab(ctx) {
       { class: "codex__count label", role: "status" },
       `${FIGURE_CARDS.length}장 가운데 ${cards.length}장${hidden.length ? ` · 히든 ${hidden.length}장` : ""}`,
     ),
-    // 카드 목록은 그린 뒤(afterRender) 한 번만 채우고, 거르기가 바뀌면 각 카드의 hidden만 바꿉니다.
+    // 카드 목록은 그린 뒤(afterRender) syncCardList가 채웁니다(맞는 카드의 앞부분만).
     // 검색어 한 글자마다 카드 475장을 새로 만들지 않으려는 것입니다. 패치(morph)는 이 목록 안을 건드리지 않습니다.
     // data-key가 있어 다른 탭의 목록(ul)과 짝지어지지 않으므로, 탭을 오가면 빈 목록부터 다시 채웁니다.
     h("ul", {
@@ -171,50 +172,113 @@ function cardsTab(ctx) {
             ? "아직 복원한 신이 없습니다. 한 판을 시작하면 길잡이 신화의 신부터 기록됩니다."
             : "맞는 카드가 없습니다. 거르기를 풀어 보세요.",
         ),
+    // 더 보기: 목록 끝에 다가가면 저절로 눌린 것처럼 더 붙고(IntersectionObserver), 키보드·화면 낭독기로도 누를 수 있습니다.
+    // 남은 카드 수와 보이기는 syncCardList가 정합니다(패치가 건드리지 않음).
+    h(
+      "button",
+      {
+        type: "button",
+        class: "button button--quiet codex__more",
+        "data-key": "codex-more",
+        "data-codex-more": "",
+        "data-action": "codex-more",
+        "data-morph": "skip",
+        hidden: true,
+      },
+      "카드 더 보기",
+    ),
     hiddenSection(hidden),
   ];
 }
 
-/** 목록마다 마지막으로 그린 서가 복원 기록. 복원 표시가 바뀌었을 때만 카드를 다시 만듭니다. @type {WeakMap<Element, string>} */
-// WeakMap: 목록 요소가 화면에서 사라지면 이 기록도 함께 치워집니다.
-const drawnSeen = new WeakMap();
+/** 처음에, 그리고 더 볼 때마다 붙이는 카드 수 */
+const CARD_BATCH = 48;
 
 /**
- * 도감 카드 목록을 채우고 지금 거르기에 맞는 카드만 보입니다.
- * @param {Ctx} ctx @param {HTMLElement} main
+ * 목록마다의 상태. 목록 요소가 화면에서 사라지면 함께 치워집니다(WeakMap).
+ * - seen: 마지막으로 그린 서가 복원 기록(바뀌면 카드 요소를 다시 만듦) / items: 카드 id → 만든 항목(li)
+ * - filter: 마지막 거르기 / limit: 지금 보이는 카드 수의 한도
+ * @type {WeakMap<Element, { seen: string, items: Map<string, HTMLElement>, filter: string, limit: number }>}
  */
-function syncCardList(ctx, main) {
+const lists = new WeakMap();
+
+/** 카드 한 장의 목록 항목 @param {(typeof FIGURE_CARDS)[number]} card @param {Set<string>} restored */
+const cardItem = (card, restored) =>
+  /** @type {HTMLElement} */ (
+    h(
+      "li",
+      { "data-key": card.id },
+      cardFace(card, {
+        tag: "button",
+        badge: restored.has(card.id) ? "복원" : undefined,
+        attrs: { "data-action": "open-card", "data-id": card.id },
+      }),
+    )
+  );
+
+/**
+ * 도감 카드 목록을 채웁니다. 거르기에 맞는 카드 가운데 한도(limit)만큼만 목록에 둡니다.
+ * @param {Ctx} ctx @param {HTMLElement} main @param {{ more?: boolean }} [options] more: 한도를 한 묶음 늘림
+ */
+function syncCardList(ctx, main, { more = false } = {}) {
   const list = main.querySelector("[data-codex-cards]");
   if (!list) return;
   const { query = "", continent = "all", aspect = "all", element = "all", seenOnly = false, source = "all" } = ctx.ui;
   const { seen } = ctx.records;
-  // 복원 기록을 글자 하나로 이어 두고 지난번과 비교합니다(달라졌을 때만 카드를 다시 만듦).
+  // 복원 기록을 글자 하나로 이어 두고 지난번과 비교합니다(달라졌으면 카드 요소를 새로 만듦).
   const seenKey = seen.join();
-  if (drawnSeen.get(list) !== seenKey) {
-    const restored = new Set(seen);
-    list.replaceChildren(
-      ...FIGURE_CARDS.map((card) =>
-        h(
-          "li",
-          { "data-key": card.id },
-          cardFace(card, {
-            tag: "button",
-            badge: restored.has(card.id) ? "복원" : undefined,
-            attrs: { "data-action": "open-card", "data-id": card.id },
-          }),
-        ),
-      ),
-    );
-    drawnSeen.set(list, seenKey);
+  let entry = lists.get(list);
+  if (!entry || entry.seen !== seenKey) {
+    entry = { seen: seenKey, items: new Map(), filter: "", limit: CARD_BATCH };
+    lists.set(list, entry);
   }
-  // 지금 거르기에 맞는 카드 id 모음. 목록의 각 항목은 여기에 없으면 hidden으로 숨깁니다.
-  const shown = new Set(
-    filterCards(FIGURE_CARDS, { query, continent, aspect, element, seenOnly, seen, source }).map((c) => c.id),
-  );
-  for (const item of /** @type {HTMLCollectionOf<HTMLElement>} */ (list.children)) {
-    const hide = !shown.has(/** @type {string} */ (item.dataset.key));
-    if (item.hidden !== hide) item.hidden = hide;
+  // 거르기가 바뀌면 한도를 처음으로 되돌립니다(새 결과의 앞부분부터 봄).
+  const filter = JSON.stringify([query, continent, aspect, element, seenOnly, source]);
+  if (entry.filter !== filter) {
+    entry.filter = filter;
+    entry.limit = CARD_BATCH;
+  } else if (more) entry.limit += CARD_BATCH;
+  const matched = filterCards(FIGURE_CARDS, { query, continent, aspect, element, seenOnly, seen, source });
+  const restored = new Set(seen);
+  const items = entry.items;
+  const wanted = matched.slice(0, entry.limit).map((card) => {
+    let item = items.get(card.id);
+    if (!item) items.set(card.id, (item = cardItem(card, restored)));
+    return item;
+  });
+  // 이미 같은 항목이 같은 순서로 있으면 그대로 둡니다(더 보기는 뒤에 붙이기만 함).
+  const current = list.children;
+  const same = (/** @type {number} */ n) => wanted.slice(0, n).every((item, i) => current[i] === item);
+  if (current.length === wanted.length && same(wanted.length)) {
+    // 바뀐 것 없음
+  } else if (current.length < wanted.length && same(current.length)) list.append(...wanted.slice(current.length));
+  else list.replaceChildren(...wanted);
+  const moreButton = /** @type {HTMLButtonElement | null} */ (main.querySelector("[data-codex-more]"));
+  if (moreButton) {
+    const rest = matched.length - wanted.length;
+    moreButton.hidden = rest <= 0;
+    moreButton.textContent = `카드 더 보기 (남은 ${rest}장)`;
+    watchMore(moreButton);
   }
+}
+
+/** 더 보기 단추를 지켜보는 관찰자를 단 단추들 @type {WeakSet<Element>} */
+const watched = new WeakSet();
+
+/**
+ * 더 보기 단추가 화면 가까이(아래 600px 안) 오면 한 묶음을 더 붙입니다.
+ * @param {HTMLElement} button
+ */
+function watchMore(button) {
+  if (watched.has(button) || typeof IntersectionObserver === "undefined") return;
+  watched.add(button);
+  new IntersectionObserver(
+    (entries) => {
+      // 단추를 누른 것과 같게 처리합니다(이벤트 위임이 그때의 최신 상태로 부름).
+      if (entries.some((e) => e.isIntersecting) && !button.hidden && button.isConnected) button.click();
+    },
+    { rootMargin: "0px 0px 600px 0px" },
+  ).observe(button);
 }
 
 /** 히든 카드. 새 기록을 시작할 때 바로 데려갈 수 있습니다. @param {typeof HIDDEN_CARDS} cards 거르기를 거친 히든 카드 */
@@ -641,6 +705,10 @@ export const codexPage = {
     "seen-only": (ctx) => ctx.setUi({ seenOnly: !ctx.ui.seenOnly }),
     source: (ctx, el) => ctx.setUi({ source: el.dataset.value }),
     "open-card": (ctx, el) => ctx.openCard(/** @type {string} */ (el.dataset.id)),
+    "codex-more": (ctx, el) => {
+      const main = /** @type {HTMLElement | null} */ (el.closest("main"));
+      if (main) syncCardList(ctx, main, { more: true });
+    },
   },
   inputs: {
     query: (ctx, el) => ctx.setUi({ query: el.value }),
