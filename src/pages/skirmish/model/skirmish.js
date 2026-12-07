@@ -10,7 +10,7 @@
 import { ENCOUNTERS, hasEnemy } from "#entities/enemy/index.js";
 import { createRng, rollWith, withJosa } from "#shared/lib/index.js";
 
-import { cellsOf, getBoard, hasBoard, startCells, terrainAt } from "./boards.js";
+import { cellsOf, getBoard, hasBoard, sizeOf, startCells, terrainAt } from "./boards.js";
 import { cellName, distance, keyOf, lineBetween, neighbors, sameCell } from "./hex.js";
 import { enemyUnit, figureUnit, isNemesisOf, isRecruit } from "./units.js";
 
@@ -19,12 +19,13 @@ import { enemyUnit, figureUnit, isNemesisOf, isRecruit } from "./units.js";
  * @typedef {import("./units.js").Unit} Unit
  * @typedef {{ slug: string, leader?: boolean, gear?: import("./units.js").Gear }} Recruit 군단에 넣을 인물 하나
  * @typedef {{ text: string, side: 0 | 1 | null }} LogEntry
+ * @typedef {"hunt" | "hold" | "recover" | "duel"} Scenario 시나리오: 괴물 사냥·서가 지키기·기록 회수(원정), 신위 대결(2인 대전)
  * @typedef {{
  *   version: 1, seed: number, rng: number, mode: "expedition" | "versus", boardId: string,
  *   round: number, maxRounds: number, active: 0 | 1, phase: "handoff" | "play" | "over", winner: 0 | 1 | null,
  *   commands: number, units: Unit[], shrines: Record<string, 0 | 1>, serial: number, log: LogEntry[],
  *   faith?: [number, number],
- *   waiting?: number, acting?: string | null, bot?: boolean,
+ *   waiting?: number, acting?: string | null, bot?: boolean, scenario?: Scenario,
  * }} SkirmishState
  * - commands: 이번 차례에 남은 명령 / shrines: 신전 칸(열쇠 "열,줄")을 차지한 쪽 / serial: 새 유닛에 붙일 번호
  */
@@ -34,6 +35,18 @@ export const COMMANDS = 3;
 export const MAX_ROUNDS = 8;
 export const SHRINES_TO_WIN = 3;
 const MINION_CAP = 6;
+/** 원정의 시나리오(2인 대전은 늘 신위 대결) */
+export const SCENARIOS = /** @type {{ id: Scenario, name: string, goal: string }[]} */ ([
+  { id: "hunt", name: "괴물 사냥", goal: "우두머리 괴물을 쓰러뜨리면 승리" },
+  {
+    id: "hold",
+    name: "서가 지키기",
+    goal: "처음 맡은 신전 셋을 8라운드 끝까지 모두 지키면 승리(라운드마다 괴물이 나옴)",
+  },
+  { id: "recover", name: "기록 회수", goal: "괴물이 쥔 신전 가운데 넷을 되찾으면 승리" },
+]);
+/** 그 판의 시나리오(예전 저장에는 없으므로 놀이 방식으로 정함) @param {SkirmishState} state @returns {Scenario} */
+export const scenarioOf = (state) => state.scenario ?? (state.mode === "versus" ? "duel" : "hunt");
 /** 신앙: 모을 수 있는 한도와, 독려·권능에 드는 값 */
 export const FAITH_CAP = 6;
 export const RALLY_COST = 2;
@@ -75,8 +88,11 @@ export const isEngaged = (state, unit) =>
   living(state, other(unit.side)).some((foe) => distance(foe.pos, unit.pos) === 1);
 
 /** 이번에 걸을 수 있는 걸음: 교전 중이면 1 줄어듭니다(비행은 그대로, 적어도 1). @param {SkirmishState} state @param {Unit} unit */
-export const stepsOf = (state, unit) =>
-  !unit.flying && isEngaged(state, unit) ? Math.max(1, unit.move - 1) : unit.move;
+export const stepsOf = (state, unit) => {
+  // 판 전체의 이동 보정(낮은 중력·트인 길)
+  const move = unit.move + (getBoard(state.boardId).mods?.move ?? 0);
+  return !unit.flying && isEngaged(state, unit) ? Math.max(1, move - 1) : move;
+};
 
 /** 이번 차례에 받는 명령 수: 지혜(智)의 인물이 살아 있으면 하나 더 @param {SkirmishState} state @param {0 | 1} side */
 const commandsFor = (state, side) => COMMANDS + (living(state, side).some((u) => u.aspect === "wisdom") ? 1 : 0);
@@ -95,11 +111,12 @@ function enemyArmy(board, rng) {
 
 /**
  * 판을 시작합니다. 원정이면 armies[0]만 쓰고 괴물 군단을 자동으로 세웁니다.
- * @param {{ seed: number, mode: "expedition" | "versus", boardId: string, armies: Recruit[][], bot?: boolean }} options
+ * @param {{ seed: number, mode: "expedition" | "versus", boardId: string, armies: Recruit[][], bot?: boolean, scenario?: Scenario }} options
+ * - scenario: 원정의 시나리오(기본 괴물 사냥)
  * - bot: 2인 대전에서 플레이어 2 자리에 봇을 앉힙니다(넘기기 화면 없이 바로 시작)
  * @returns {SkirmishState}
  */
-export function createSkirmish({ seed, mode, boardId, armies, bot = false }) {
+export function createSkirmish({ seed, mode, boardId, armies, bot = false, scenario = "hunt" }) {
   const board = getBoard(boardId);
   const rng = createRng(seed);
   /** @type {Unit[]} */
@@ -150,7 +167,19 @@ export function createSkirmish({ seed, mode, boardId, armies, bot = false }) {
     faith: mode === "versus" ? [1, 1] : [1, 0],
     acting: null,
     bot: mode === "versus" && bot,
+    scenario: mode === "versus" ? "duel" : scenario,
   };
+  // 서가 지키기: 내 시작 구역에서 가까운 신전 셋을 처음부터 맡깁니다.
+  if (state.scenario === "hold")
+    for (const cell of cellsOf(board, "shrine")
+      .toSorted(
+        (a, b) =>
+          a.c - b.c || Math.abs(a.r - (sizeOf(board).rows - 1) / 2) - Math.abs(b.r - (sizeOf(board).rows - 1) / 2),
+      )
+      .slice(0, 3))
+      state.shrines[keyOf(cell)] = 0;
+  // 기록 회수: 괴물이 모든 신전(기록 조각)을 지키고 있습니다.
+  if (state.scenario === "recover") for (const cell of cellsOf(board, "shrine")) state.shrines[keyOf(cell)] = 1;
   state.commands = commandsFor(state, 0);
   // 2인 대전은 유닛 하나씩 번갈아 움직입니다. 기다리는 쪽이 이번 라운드에 쓸 명령을 따로 적어 둡니다.
   if (mode === "versus") state.waiting = commandsFor(state, 1);
@@ -170,10 +199,12 @@ export function revealSkirmish(prev) {
 function stepCost(state, unit, cell) {
   const terrain = terrainAt(getBoard(state.boardId), cell);
   if (!terrain || terrain === "wall") return Infinity;
+  // 빈 공간은 날 수 있어야 지납니다.
+  if (terrain === "void" && !unit.flying) return Infinity;
   // 적이 선 칸은 지나갈 수 없습니다. 아군이 선 칸은 지나갈 수는 있습니다(멈출 수는 없음: reachable이 걸러 냄).
   const standing = unitAt(state, cell);
   if (standing && standing.side !== unit.side) return Infinity;
-  return terrain === "water" && !unit.flying ? 2 : 1;
+  return (terrain === "water" || terrain === "swamp") && !unit.flying ? 2 : 1;
 }
 
 /**
@@ -188,6 +219,7 @@ export function reachable(state, unit) {
   /** @type {Map<string, number>} */
   const best = new Map([[keyOf(unit.pos), 0]]);
   const steps = stepsOf(state, unit);
+  const board = getBoard(state.boardId);
   while (frontier.length) {
     frontier = frontier.toSorted((a, b) => a.cost - b.cost);
     const current = /** @type {{ cell: Cell, cost: number }} */ (frontier.shift());
@@ -199,6 +231,8 @@ export function reachable(state, unit) {
       // 아군이 서 있는 칸은 지나가기만 하고, 멈출 수 있는 칸 목록에는 넣지 않습니다.
       if (unitAt(state, next)) found.delete(key);
       else found.set(key, { cell: next, cost });
+      // 얽힘(얼음·유사·덩굴)에 들어가면 그 차례 이동이 끝나므로 거기서 더 나아가지 않습니다(비행은 그대로).
+      if (terrainAt(board, next) === "snare" && !unit.flying) continue;
       frontier.push({ cell: next, cost });
     }
   }
@@ -207,8 +241,11 @@ export function reachable(state, unit) {
 
 /** 유닛의 실제 사거리: 원거리 유닛이 높은 곳에 서 있으면 +1 @param {SkirmishState} state @param {Unit} unit */
 function rangeOf(state, unit) {
-  const high = terrainAt(getBoard(state.boardId), unit.pos) === "high";
-  return unit.range + (unit.range > 1 && high ? 1 : 0);
+  const board = getBoard(state.boardId);
+  if (unit.range <= 1) return unit.range;
+  // 원거리 유닛만: 높은 곳 +1, 판 전체의 보정(별빛 +1, 모래바람·어둠·깊은 물 −1). 줄어도 2는 남깁니다.
+  const high = terrainAt(board, unit.pos) === "high" ? 1 : 0;
+  return Math.max(2, unit.range + high + (board.mods?.range ?? 0));
 }
 
 /** 두 칸 사이의 시야가 트였는지: 사이의 칸에 벽이나 유닛이 없어야 합니다. @param {SkirmishState} state @param {Cell} a @param {Cell} b */
@@ -425,6 +462,9 @@ function finishTurn(state, side) {
       log(state, `${unit.name}: 용암에서 체력 2 잃음${unit.hp === 0 ? ", 쓰러짐" : ""}`, side);
     }
     if (unit.hp > 0 && unit.mend && unit.hp < unit.maxHp) unit.hp += 1;
+    // 샘: 체력 1 회복 / 늪: 침식 1(비행은 받지 않음)
+    if (unit.hp > 0 && terrain === "spring" && unit.hp < unit.maxHp) unit.hp += 1;
+    if (unit.hp > 0 && terrain === "swamp" && !unit.flying) unit.statuses.erosion += 1;
     if (unit.hp > 0 && terrain === "shrine" && state.shrines[keyOf(unit.pos)] !== side) {
       state.shrines[keyOf(unit.pos)] = side;
       log(state, `${unit.name}: ${cellName(unit.pos)}의 신전을 차지함`, side);
@@ -457,14 +497,22 @@ export function actAlone(state, unit) {
     return true;
   };
   if (strike()) return;
+  // 갈 곳: 가장 가까운 적. 서가 지키기·기록 회수에서는 내 것이 아닌 신전도 갈 곳이 됩니다.
   const foe = nearestFoe(state, unit);
-  if (!foe) return;
+  const goals = [
+    ...(foe ? [foe.pos] : []),
+    ...(["hold", "recover"].includes(scenarioOf(state))
+      ? cellsOf(getBoard(state.boardId), "shrine").filter((cell) => state.shrines[keyOf(cell)] !== unit.side)
+      : []),
+  ];
+  const goal = goals.toSorted((a, b) => distance(unit.pos, a) - distance(unit.pos, b))[0];
+  if (!goal) return;
   // 갈 수 있는 칸 가운데 적과 가장 가까워지는 칸(같으면 덜 걷는 칸)으로 갑니다. 지금보다 가까워지지 않으면 서 있습니다.
   const options = [...reachable(state, unit).values()].toSorted(
-    (a, b) => distance(a.cell, foe.pos) - distance(b.cell, foe.pos) || a.cost - b.cost,
+    (a, b) => distance(a.cell, goal) - distance(b.cell, goal) || a.cost - b.cost,
   );
   const best = options[0];
-  if (best && distance(best.cell, foe.pos) < distance(unit.pos, foe.pos)) {
+  if (best && distance(best.cell, goal) < distance(unit.pos, goal)) {
     unit.ran = distance(unit.pos, best.cell);
     unit.pos = best.cell;
     unit.moved = true;
@@ -495,12 +543,13 @@ export function rally(prev) {
 /** 균열에서 괴물이 나옵니다(원정). 균열 칸이 막혀 있으면 그 이웃의 빈 칸에 나옵니다. @param {SkirmishState} state */
 function spawnFromRift(state) {
   const board = getBoard(state.boardId);
-  if (state.round % board.spawnEvery !== 0) return;
+  // 서가 지키기는 괴물이 라운드마다 몰려옵니다.
+  if (state.round % (scenarioOf(state) === "hold" ? 1 : board.spawnEvery) !== 0) return;
   if (living(state, 1).filter((u) => !u.leader).length >= MINION_CAP) return;
   const rift = cellsOf(board, "rift")[0];
   const free = [rift, ...neighbors(rift)].find((cell) => {
     const terrain = terrainAt(board, cell);
-    return terrain && terrain !== "wall" && !unitAt(state, cell);
+    return terrain && terrain !== "wall" && terrain !== "void" && !unitAt(state, cell);
   });
   if (!free) return;
   const pool = [...new Set(ENCOUNTERS[board.act].easy.flat())].filter((id) => hasEnemy(id));
@@ -524,9 +573,17 @@ export function checkOver(state) {
   };
   const leaderDown = (/** @type {0 | 1} */ side) => !living(state, side).some((u) => u.leader);
   if (state.mode === "expedition") {
+    const scenario = scenarioOf(state);
     if (leaderDown(1)) return finish(0, "우두머리를 쓰러뜨렸습니다. 원정 성공!");
     if (leaderDown(0)) return finish(1, "지휘관이 쓰러졌습니다. 원정 실패.");
-    if (state.round > state.maxRounds) return finish(1, "라운드가 다했습니다. 우두머리가 달아났습니다.");
+    if (scenario === "recover" && shrinesOf(state, 0) >= 4) return finish(0, "기록 조각 넷을 되찾았습니다. 원정 성공!");
+    if (state.round > state.maxRounds) {
+      if (scenario === "hold" && shrinesOf(state, 0) >= 3) return finish(0, "끝까지 서가를 지켰습니다. 원정 성공!");
+      return finish(
+        1,
+        scenario === "hunt" ? "라운드가 다했습니다. 우두머리가 달아났습니다." : "라운드가 다했습니다. 원정 실패.",
+      );
+    }
     return false;
   }
   for (const side of /** @type {const} */ ([0, 1])) {

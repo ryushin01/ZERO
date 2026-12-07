@@ -275,6 +275,22 @@ body[data-board="3d"] .sk-stage {
   background: #742f17;
 }
 
+.sk-hex[data-terrain="swamp"] .sk-hex__face {
+  background: #3d4a2a;
+}
+
+.sk-hex[data-terrain="void"] .sk-hex__face {
+  background: #0b0b12;
+}
+
+.sk-hex[data-terrain="snare"] .sk-hex__face {
+  background: #4b6170;
+}
+
+.sk-hex[data-terrain="spring"] .sk-hex__face {
+  background: #2f5f5a;
+}
+
 /* 표시: 테두리 색을 바꾸고 두껍게(안쪽 면을 더 들임). 점·가위표 글자와 함께 써서 색만으로 알리지 않습니다. */
 .sk-hex[data-mark="reach"] {
   background: #f1e0a0;
