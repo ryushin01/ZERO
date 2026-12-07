@@ -97,6 +97,23 @@ test.describe("운영 백오피스", () => {
     }
   });
 
+  test("지표 화면은 이 브라우저의 실제 기록(제시·선택·든 판·이긴 판)을 데모 값과 나란히 보입니다", async ({ page }) => {
+    // 게임이 남기는 기록과 같은 모양을 넣어 둡니다(제우스: 네 번 제시돼 한 번 고름, 든 두 판 가운데 한 판 승리).
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        "zero:records",
+        JSON.stringify({ runs: 2, wins: 1, cards: { zeus: { offered: 4, taken: 1, runs: 2, wins: 1 } } }),
+      );
+    });
+    await enter(page, "#/metrics");
+    await page.getByLabel("정렬").selectOption("real");
+    const row = page.getByRole("row", { name: /제우스/ });
+    await expect(row.getByRole("cell", { name: "25.0% (1/4)" })).toBeVisible();
+    await expect(row.getByRole("cell", { name: "50.0% (1/2)" })).toBeVisible();
+    await expect(page.getByText("이 브라우저에 실제 기록이 있는 카드")).toBeVisible();
+    await expectAccessible(page);
+  });
+
   test("메뉴는 모달로 열리고 Escape로 닫히면 메뉴 단추로 초점이 돌아옵니다", async ({ page }) => {
     await enter(page);
     const menu = page.getByRole("button", { name: "메뉴 열기" });

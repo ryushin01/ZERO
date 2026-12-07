@@ -141,3 +141,45 @@ describe("기록 파일", () => {
     expect(loose?.settings).toBeNull();
   });
 });
+
+describe("카드 통계", () => {
+  it("끝난 판에서 제시된 카드·고른 카드·덱에 든 카드를 카드별로 셉니다", () => {
+    const base = createRun({ seed: 5, guide: "greek" });
+    const guide = base.deck.filter((card) => card.id !== "quill" && card.id !== "shelf").map((card) => card.id);
+    const run = { ...base, phase: "victory", offers: ["zeus", "odin", "zeus"], picks: ["zeus"] };
+    run.deck.push({ uid: "z1", id: "zeus", up: false }, { uid: "z2", id: "zeus", up: true });
+    const { records } = recordRun(emptyRecords(), run);
+    // 같은 카드가 두 번 제시되면 두 번, 덱에 두 장이어도 한 판으로 셉니다.
+    expect(records.cards.zeus).toEqual({ offered: 2, taken: 1, runs: 1, wins: 1 });
+    // 제시만 되고 고르지 않은 카드
+    expect(records.cards.odin).toEqual({ offered: 1, taken: 0, runs: 0, wins: 0 });
+    // 길잡이가 넣어 준 카드는 제시된 적 없이 덱에 든 판만 셉니다.
+    for (const id of guide.filter((id) => id !== "zeus"))
+      expect(records.cards[id]).toEqual({ offered: 0, taken: 0, runs: 1, wins: 1 });
+    // 기본 카드는 세지 않습니다.
+    expect(records.cards.quill).toBeUndefined();
+  });
+
+  it("진 판은 이긴 판에 더하지 않고, 진행 중인 판은 세지 않습니다", () => {
+    const base = createRun({ seed: 6, guide: "norse" });
+    const [first] = base.deck.filter((card) => card.id !== "quill" && card.id !== "shelf");
+    expect(recordRun(emptyRecords(), base).records.cards).toEqual({});
+    const lost = recordRun(emptyRecords(), { ...base, phase: "defeat" }).records;
+    expect(lost.cards[first.id]).toEqual({ offered: 0, taken: 0, runs: 1, wins: 0 });
+  });
+
+  it("히든 카드와 지금 없는 카드는 세지 않고, 망가진 저장 값은 고쳐 읽습니다", () => {
+    const base = createRun({ seed: 7, guide: "greek", hidden: true });
+    const run = { ...base, phase: "victory", offers: ["no-such-card", "yushin"], picks: ["no-such-card"] };
+    const { records } = recordRun(emptyRecords(), run);
+    expect(records.cards.yushin).toBeUndefined();
+    expect(records.cards["no-such-card"]).toBeUndefined();
+
+    const fixed = normalizeRecords({
+      cards: { zeus: { offered: 2, taken: 9, runs: "x", wins: 3 }, "no-such-card": { offered: 1 }, athena: null },
+    });
+    expect(fixed.cards).toEqual({ zeus: { offered: 2, taken: 2, runs: 0, wins: 0 } });
+    // 카드 통계가 없던 옛 기록은 빈 통계로 읽습니다.
+    expect(normalizeRecords({ runs: 3 }).cards).toEqual({});
+  });
+});

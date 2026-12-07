@@ -1,8 +1,9 @@
 import { cardRows } from "#bo/entities/catalog/index.js";
-import { cardMetric, verdictOf } from "#bo/entities/metric/index.js";
+import { cardMetric, realMetric, verdictOf } from "#bo/entities/metric/index.js";
 import { count, percent } from "#bo/shared/lib/index.js";
 import { meter, pageTitle, pager, selectField } from "#bo/shared/ui/index.js";
 import { RARITY_LABEL } from "#entities/card/index.js";
+import { normalizeRecords } from "#features/run/index.js";
 import { h } from "#shared/lib/index.js";
 
 const PAGE_SIZE = 30;
@@ -14,22 +15,38 @@ const SORTS = {
   low: ["승률 낮은 순", (a, b) => a.metric.winRate - b.metric.winRate],
   pick: ["선택률 높은 순", (a, b) => b.metric.pickRate - a.metric.pickRate],
   power: ["비용당 몫 높은 순", (a, b) => b.metric.power - a.metric.power],
+  // 실제 기록이 많은 카드부터(든 판 수 → 제시된 횟수)
+  real: ["실제 기록 많은 순", (a, b) => b.real.runs - a.real.runs || b.real.offered - a.real.offered],
 };
 
 /**
- * 덱 밸런스 지표: 카드별 선택률·승률. 실제 기록이 없어 데모 시드로 만든 값이라는 것을 화면 첫머리에 밝힙니다.
+ * 실제 기록의 비율을 "33.3% (1/3)"처럼 표본과 함께 적습니다. 표본이 없으면 "—"
+ * @param {number | null} rate @param {number} hit @param {number} total
+ */
+const realCell = (rate, hit, total) => (rate === null ? "—" : `${percent(rate)} (${count(hit)}/${count(total)})`);
+
+/**
+ * 덱 밸런스 지표: 카드별 선택률·승률. 데모 시드로 만든 값과, 이 브라우저에서 끝낸 판이 남긴 실제 기록을 나란히 보입니다.
+ * 어느 쪽이 데모 값이고 어느 쪽이 실제 기록인지 화면 첫머리에 밝힙니다.
  * @type {import("#bo/shared/lib/page.js").Page}
  */
-// 지표 화면: 카드별 선택률·승률(데모 시드)과 강함·약함 표시
+// 지표 화면: 카드별 선택률·승률(데모 시드와 실제 기록)과 강함·약함 표시
 export const metricsPage = {
   title: () => "밸런스 지표",
   view(ctx) {
     const sort = ctx.ui.sort ?? "win";
     const verdict = ctx.ui.verdict ?? "all";
     const rarity = ctx.ui.rarity ?? "all";
+    // 게임이 이 브라우저에 남긴 카드 통계(저장된 값이라 검사해서 읽음)
+    const stats = normalizeRecords(ctx.records).cards;
     const all = cardRows(ctx.balance)
       .filter((row) => row.released)
-      .map((row) => ({ ...row, metric: cardMetric(row.card) }));
+      .map((row) => ({
+        ...row,
+        metric: cardMetric(row.card),
+        stat: stats[row.card.id],
+        real: realMetric(stats[row.card.id]),
+      }));
     const rows = all
       .filter((row) => verdict === "all" || verdictOf(row.metric.winRate) === verdict)
       .filter((row) => rarity === "all" || row.card.rarity === rarity)
@@ -40,6 +57,7 @@ export const metricsPage = {
     const avgWin = all.reduce((sum, row) => sum + row.metric.winRate, 0) / Math.max(1, all.length);
     const strong = all.filter((row) => verdictOf(row.metric.winRate) === "강함").length;
     const weak = all.filter((row) => verdictOf(row.metric.winRate) === "약함").length;
+    const recorded = all.filter((row) => row.real.runs > 0 || row.real.offered > 0).length;
 
     return [
       pageTitle({
@@ -53,13 +71,14 @@ export const metricsPage = {
         h(
           "p",
           null,
-          h("strong", null, "데모 시드 값입니다. "),
-          "게임은 서버 없이 기록을 브라우저에만 두고, 판 기록에 고른 카드를 남기지 않습니다.",
+          h("strong", null, "선택률·승률·판정은 데모 시드 값입니다. "),
+          "게임은 서버 없이 기록을 브라우저에만 두어 모든 플레이어의 통계가 없으므로, 카드 아이디로 정한 시드와 카드의 지금 수치(비용당 효과의 몫)로 지표를 만듭니다. 카드를 고치면 지표도 따라 움직여, 편집의 방향을 가늠하는 데 씁니다.",
         ),
         h(
           "p",
           null,
-          "그래서 카드 아이디로 정한 시드와 카드의 지금 수치(비용당 효과의 몫)로 지표를 만듭니다. 카드를 고치면 지표도 따라 움직여, 편집의 방향을 가늠하는 데 씁니다.",
+          h("strong", null, "「실제」 칸은 이 브라우저의 기록입니다. "),
+          "이 브라우저로 끝낸 판에서 보상에 제시된 횟수 가운데 고른 횟수(선택률)와, 마지막 덱에 그 카드가 든 판 가운데 이긴 판(승률)입니다. 표본이 적으면 참고만 하세요.",
         ),
       ),
       h(
@@ -82,6 +101,12 @@ export const metricsPage = {
           { class: "mini" },
           h("p", { class: "mini__title" }, `${count(weak)}장`),
           h("p", null, "약함(승률 36% 이하)"),
+        ),
+        h(
+          "div",
+          { class: "mini" },
+          h("p", { class: "mini__title" }, `${count(recorded)}장`),
+          h("p", null, "이 브라우저에 실제 기록이 있는 카드"),
         ),
       ),
       h(
@@ -137,7 +162,7 @@ export const metricsPage = {
           h(
             "table",
             { class: "table" },
-            h("caption", { class: "sr-only" }, "카드별 선택률과 승률(데모 시드)"),
+            h("caption", { class: "sr-only" }, "카드별 선택률과 승률(데모 시드 값과 이 브라우저의 실제 기록)"),
             h(
               "thead",
               null,
@@ -150,6 +175,8 @@ export const metricsPage = {
                 h("th", { scope: "col", class: "num" }, "표본(판)"),
                 h("th", { scope: "col" }, "선택률"),
                 h("th", { scope: "col" }, "승률"),
+                h("th", { scope: "col" }, "실제 선택률"),
+                h("th", { scope: "col" }, "실제 승률"),
                 h("th", { scope: "col", class: "num" }, "비용당 몫"),
                 h("th", { scope: "col" }, "판정"),
               ),
@@ -172,6 +199,8 @@ export const metricsPage = {
                   h("td", { class: "num" }, count(row.metric.offered)),
                   h("td", null, meter(row.metric.pickRate / 0.6, percent(row.metric.pickRate))),
                   h("td", null, meter(row.metric.winRate, percent(row.metric.winRate))),
+                  h("td", null, realCell(row.real.pickRate, row.stat?.taken ?? 0, row.real.offered)),
+                  h("td", null, realCell(row.real.winRate, row.stat?.wins ?? 0, row.real.runs)),
                   h("td", { class: "num" }, row.metric.power.toFixed(2)),
                   h(
                     "td",

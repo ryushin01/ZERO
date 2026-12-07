@@ -28,6 +28,7 @@ import { clampOblivion, OBLIVION_MAX, oblivionEffects } from "./oblivion.js";
  *
  * 타입: Phase 단계 / PickRequest 카드 고르기 요청(덜어 내기·강화, 몇 장, 끝나고 갈 단계)
  *       Reward 전투 보상 / Run 판 전체(시드·난수 상태·체력·덱·유물·무구·지도·지금 단계와 그 단계의 상태·통계)
+ *       offers·picks: 보상으로 제시된 카드와 그 가운데 고른 카드(판이 끝나면 기록의 카드 통계로 옮김)
  * @typedef {import("./combat.js").CardInstance} CardInstance
  * @typedef {import("./combat.js").CombatState} CombatState
  * @typedef {"map" | "battle" | "reward" | "rest" | "shrine" | "event" | "pick" | "gear" | "victory" | "defeat"} Phase
@@ -44,6 +45,7 @@ import { clampOblivion, OBLIVION_MAX, oblivionEffects } from "./oblivion.js";
  *   phase: Phase, combat: CombatState | null, reward: Reward | null, event: string | null, pick: PickRequest | null,
  *   lastEncounter: string, nextUid: number, notice: string | null, path: string[], recorded?: boolean,
  *   daily?: string | null, discovered?: string[], oblivion?: number, unlocked?: number,
+ *   offers?: string[], picks?: string[],
  *   stats: { floors: number, battles: number, elites: number, bosses: number, defeatedBy: string | null },
  * }} Run
  */
@@ -493,6 +495,8 @@ export function takeCard(prev, cardId) {
   if (!prev.reward || prev.reward.cardTaken || !prev.reward.cards.includes(cardId)) return prev;
   const run = clone(prev);
   run.deck.push(makeCard(run, cardId));
+  // 고른 카드를 적어 둡니다(카드 통계의 "선택률"에 씀).
+  run.picks = [...(run.picks ?? []), cardId];
   /** @type {Reward} */ (run.reward).cardTaken = true;
   return run;
 }
@@ -540,6 +544,8 @@ const atBoss = (run) => run.position !== null && run.position.row === run.map.ro
  */
 export function leaveReward(prev) {
   const run = clone(prev);
+  // 보상 화면을 닫을 때, 이번에 제시됐던 카드를 적어 둡니다(고르지 않고 지나간 것도 "제시됨"으로 셈).
+  if (run.reward?.cards.length) run.offers = [...(run.offers ?? []), ...run.reward.cards];
   run.reward = null;
   if (!atBoss(run)) {
     run.phase = "map";
@@ -849,6 +855,8 @@ function isRunUsable(run) {
   if (run.event !== null && run.event !== undefined && !hasEvent(run.event)) return false;
   if (run.phase === "event" && !hasEvent(run.event)) return false;
   if (run.discovered !== undefined && !isIdList(run.discovered, hasCard)) return false;
+  // 카드 통계용 목록은 없어도 되지만(옛 저장), 있으면 글자 목록이어야 합니다. 지금 없는 카드는 기록할 때 걸러 냅니다.
+  if (![run.offers, run.picks].every((list) => list === undefined || isIdList(list, () => true))) return false;
   const defeatedBy = run.stats?.defeatedBy;
   if (defeatedBy && !String(defeatedBy).split(",").every(hasEnemy)) return false;
   const combat = run.combat;
