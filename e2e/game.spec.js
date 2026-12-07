@@ -444,7 +444,7 @@ test.describe("도감", () => {
     const dialog = page.getByRole("dialog", { name: "제우스" });
     await expect(dialog.getByRole("link", { name: /Ark에서 제우스 읽기/ })).toHaveAttribute(
       "href",
-      "https://ark-ryushin01.vercel.app/figures/zeus",
+      "https://ark-ryushin01.ryushin01.workers.dev/figures/zeus",
     );
     // Ark의 계보(따로 받음)에서 부모·자녀를 채웁니다.
     await expect(dialog.getByRole("definition").filter({ hasText: "크로노스" })).toBeVisible();
