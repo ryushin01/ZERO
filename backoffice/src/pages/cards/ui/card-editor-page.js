@@ -64,15 +64,20 @@ export const cardEditorPage = {
         h(
           "div",
           { class: "editor__media" },
+          // 그림과 이름표를 한 상자로 묶어, 이름표가 (아래 자료 목록이 아니라) 그림의 왼쪽 아래에 겹치게 합니다.
           h(
             "div",
-            { class: "reveal reveal--soft" },
-            picture(
-              cardArt(card, { sizes: "(max-width: 992px) 90vw, 420px", eager: true }),
-              `${card.name}을(를) 그린 옛 그림`,
+            { class: "editor__figure" },
+            h(
+              "div",
+              { class: "reveal reveal--soft" },
+              picture(
+                cardArt(card, { sizes: "(max-width: 992px) 90vw, 420px", eager: true }),
+                `${card.name}을(를) 그린 옛 그림`,
+              ),
             ),
+            tag(card.name, card.epithet),
           ),
-          tag(card.name, card.epithet),
           h(
             "dl",
             { class: "editor__facts" },

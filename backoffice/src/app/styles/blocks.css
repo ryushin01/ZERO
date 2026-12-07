@@ -831,7 +831,12 @@
   box-shadow: var(--shadow);
 }
 
-.editor__media .tag {
+/* 그림과 이름표를 묶는 상자. 이름표는 이 상자(그림) 기준으로 놓여 아래 자료 목록을 가리지 않습니다. */
+.editor__figure {
+  position: relative;
+}
+
+.editor__figure .tag {
   position: absolute;
   left: -24px;
   bottom: 32px;
@@ -1055,7 +1060,7 @@ legend {
     min-height: 200px;
   }
 
-  .editor__media .tag {
+  .editor__figure .tag {
     left: 12px;
   }
 
