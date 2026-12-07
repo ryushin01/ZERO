@@ -1,8 +1,13 @@
+// 앱 전체가 함께 쓰는 고정 값(주소, 규칙 숫자, 저장소 열쇠 이름).
+// 같은 문자열을 여러 파일에 흩어 적으면 하나만 고쳤을 때 어긋나므로 한곳에 둡니다.
+
 /** 카드가 이어지는 세계 신화 도서관 Ark */
 export const ARK_URL = "https://ark-ryushin01.ryushin01.workers.dev";
 
+// Ark의 인물 소개 주소. slug는 주소에 쓰는 영문 이름("zeus")입니다.
 /** @param {string} slug */
 export const arkFigureUrl = (slug) => `${ARK_URL}/figures/${slug}`;
+// Ark의 신화 계열 소개 주소
 /** @param {string} slug */
 export const arkPantheonUrl = (slug) => `${ARK_URL}/pantheons/${slug}`;
 
@@ -12,13 +17,20 @@ export const CREDITS_URL = "https://github.com/ryushin01/ZERO#출처";
 /** 손에 들 수 있는 카드 수. 한 판의 전투와 2인 듀얼이 같은 규칙을 씁니다. */
 export const MAX_HAND = 10;
 
+// localStorage 열쇠 이름. 다른 사이트 기능과 겹치지 않게 "zero:"를 앞에 붙입니다.
 export const STORAGE_KEYS = {
+  // 진행 중인 판
   run: "zero:run",
+  // 진행 중인 2인 듀얼
   duel: "zero:duel",
+  // 설정(움직임 켜기·끄기)
   settings: "zero:settings",
+  // 여러 판에 걸친 기록(만난 신, 판 수, 승리 수)
   records: "zero:records",
+
   // 운영 백오피스(/backoffice)가 고친 게임 수치. 같은 출처라 게임이 시작할 때 읽어 저장소 파일 위에 덮습니다.
   balance: "zero:balance",
+
   // 입장 인트로: "skip"이면 다음 방문부터 인트로 없이 처음 화면으로 들어갑니다.
   intro: "zero:intro",
 };
