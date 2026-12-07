@@ -1,0 +1,527 @@
+// 피규어 게임(스커미시)의 규칙 엔진. 카드 게임의 전투 엔진(features/run의 combat.js)·듀얼 엔진과 같은 방식의 순수 함수들입니다:
+// 상태를 받아 복사하고, 복사본을 고쳐 새 상태를 돌려줍니다. 화면은 그 상태를 그리기만 합니다.
+//
+// 한 판의 흐름(docs/skirmish-rules.md):
+// - 육각 판 위에 두 군단이 섭니다. 차례가 오면 명령 3개(지혜의 인물이 있으면 4개)로 유닛을 움직입니다.
+//   명령 하나 = 유닛 하나를 깨우기. 깨운 유닛은 이동 한 번과 행동 한 번(공격·회복)을 할 수 있습니다.
+// - 공격은 주사위입니다. 공격 수치만큼 굴려 4 이상이 명중(6은 막을 수 없는 치명타), 막는 쪽은 방어 수치만큼 굴려 5 이상마다 명중 하나를 막습니다.
+// - 원정(혼자): 괴물 군단은 내 차례가 끝나면 스스로 움직입니다. 우두머리를 쓰러뜨리면 이기고, 내 지휘관이 쓰러지거나 라운드가 다하면 집니다.
+// - 2인 대전(한 기기): 상대 지휘관을 쓰러뜨리거나 신전 셋을 먼저 차지하면 이깁니다. 차례가 바뀔 때 넘기기 화면을 거칩니다.
+import { ENCOUNTERS, hasEnemy } from "#entities/enemy/index.js";
+import { createRng, rollWith, withJosa } from "#shared/lib/index.js";
+
+import { cellsOf, getBoard, hasBoard, startCells, terrainAt } from "./boards.js";
+import { cellName, distance, keyOf, lineBetween, neighbors, sameCell } from "./hex.js";
+import { enemyUnit, figureUnit, isNemesisOf, isRecruit } from "./units.js";
+
+/**
+ * @typedef {import("./hex.js").Cell} Cell
+ * @typedef {import("./units.js").Unit} Unit
+ * @typedef {{ slug: string, leader?: boolean, gear?: import("./units.js").Gear }} Recruit 군단에 넣을 인물 하나
+ * @typedef {{ text: string, side: 0 | 1 | null }} LogEntry
+ * @typedef {{
+ *   version: 1, seed: number, rng: number, mode: "expedition" | "versus", boardId: string,
+ *   round: number, maxRounds: number, active: 0 | 1, phase: "handoff" | "play" | "over", winner: 0 | 1 | null,
+ *   commands: number, units: Unit[], shrines: Record<string, 0 | 1>, serial: number, log: LogEntry[],
+ * }} SkirmishState
+ * - commands: 이번 차례에 남은 명령 / shrines: 신전 칸(열쇠 "열,줄")을 차지한 쪽 / serial: 새 유닛에 붙일 번호
+ */
+
+/** 차례마다 받는 명령 수, 라운드 제한, 이기는 데 필요한 신전 수, 판 위 괴물의 상한 */
+export const COMMANDS = 3;
+export const MAX_ROUNDS = 8;
+export const SHRINES_TO_WIN = 3;
+const MINION_CAP = 6;
+
+const clone = (/** @type {SkirmishState} */ state) => structuredClone(state);
+const other = (/** @type {0 | 1} */ side) => /** @type {0 | 1} */ (side === 0 ? 1 : 0);
+
+/** @param {SkirmishState} state @param {string} text @param {0 | 1 | null} [side] */
+const log = (state, text, side = null) => {
+  // 기록은 최근 40줄만 둡니다(저장하는 값이 끝없이 커지지 않게).
+  state.log = [...state.log, { text, side }].slice(-40);
+};
+
+/** 살아 있는 유닛 @param {SkirmishState} state @param {0 | 1} [side] 주면 그쪽만 */
+export const living = (state, side) => state.units.filter((u) => u.hp > 0 && (side === undefined || u.side === side));
+
+/** 그 칸에 서 있는 유닛(없으면 undefined) @param {SkirmishState} state @param {Cell} cell */
+export const unitAt = (state, cell) => state.units.find((u) => u.hp > 0 && sameCell(u.pos, cell));
+
+/** uid로 살아 있는 유닛 찾기 @param {SkirmishState} state @param {string} uid */
+export const unitOf = (state, uid) => state.units.find((u) => u.uid === uid && u.hp > 0);
+
+/** 그쪽이 차지한 신전 수 @param {SkirmishState} state @param {0 | 1} side */
+export const shrinesOf = (state, side) => Object.values(state.shrines).filter((owner) => owner === side).length;
+
+/** 이번 차례에 받는 명령 수: 지혜(智)의 인물이 살아 있으면 하나 더 @param {SkirmishState} state @param {0 | 1} side */
+const commandsFor = (state, side) => COMMANDS + (living(state, side).some((u) => u.aspect === "wisdom") ? 1 : 0);
+
+/**
+ * 원정의 괴물 군단: 그 판의 장(act)에서 우두머리 하나와 괴물 셋을 시드로 고릅니다.
+ * @param {import("./boards.js").BoardDef} board @param {ReturnType<typeof createRng>} rng @returns {string[]} 괴물 id(우두머리가 맨 앞)
+ */
+function enemyArmy(board, rng) {
+  const act = ENCOUNTERS[board.act];
+  const boss = rng.shuffle(act.boss.map((group) => group[0]))[0];
+  // flat(): 무리(배열의 배열)를 한 겹으로 폅니다. Set으로 겹치는 괴물을 뺍니다.
+  const pool = [...new Set([...act.easy, ...act.normal].flat())];
+  return [boss, ...rng.shuffle(pool).slice(0, 3)];
+}
+
+/**
+ * 판을 시작합니다. 원정이면 armies[0]만 쓰고 괴물 군단을 자동으로 세웁니다.
+ * @param {{ seed: number, mode: "expedition" | "versus", boardId: string, armies: Recruit[][] }} options
+ * @returns {SkirmishState}
+ */
+export function createSkirmish({ seed, mode, boardId, armies }) {
+  const board = getBoard(boardId);
+  const rng = createRng(seed);
+  /** @type {Unit[]} */
+  const units = [];
+  let serial = 0;
+  /** 군단을 시작 구역에 세웁니다(지휘관이 가운데 줄). */
+  const deploy = (/** @type {Unit[]} */ army, /** @type {0 | 1} */ side) => {
+    const cells = startCells(board, side);
+    // 지휘관을 맨 앞으로 보내 가운데 칸을 받게 합니다.
+    army
+      .toSorted((a, b) => Number(b.leader) - Number(a.leader))
+      .forEach((unit, i) => {
+        unit.pos = cells[i % cells.length];
+        units.push(unit);
+      });
+  };
+  const figures = (/** @type {Recruit[]} */ list, /** @type {0 | 1} */ side) =>
+    list.map((recruit) =>
+      figureUnit(recruit.slug, { uid: `u${(serial += 1)}`, side, leader: Boolean(recruit.leader), gear: recruit.gear }),
+    );
+
+  deploy(figures(armies[0], 0), 0);
+  if (mode === "versus") deploy(figures(armies[1], 1), 1);
+  else
+    deploy(
+      enemyArmy(board, rng).map((id) => enemyUnit(id, { uid: `u${(serial += 1)}` })),
+      1,
+    );
+
+  /** @type {SkirmishState} */
+  const state = {
+    version: 1,
+    seed,
+    rng: rng.state,
+    mode,
+    boardId,
+    round: 1,
+    maxRounds: MAX_ROUNDS,
+    active: 0,
+    // 2인 대전은 누가 화면을 보고 있는지 모르므로 넘기기 화면부터 시작합니다.
+    phase: mode === "versus" ? "handoff" : "play",
+    winner: null,
+    commands: 0,
+    units,
+    shrines: {},
+    serial,
+    log: [],
+  };
+  state.commands = commandsFor(state, 0);
+  log(state, `${board.name}에서 ${mode === "versus" ? "신위 대결" : "괴물 사냥"}을 시작합니다.`);
+  return state;
+}
+
+/** 넘기기 화면에서 판을 펼칩니다(2인 대전). @param {SkirmishState} prev */
+export function revealSkirmish(prev) {
+  if (prev.phase !== "handoff") return prev;
+  const state = clone(prev);
+  state.phase = "play";
+  return state;
+}
+
+/** 그 칸에 들어가는 데 드는 이동(들어갈 수 없으면 Infinity) @param {SkirmishState} state @param {Unit} unit @param {Cell} cell */
+function stepCost(state, unit, cell) {
+  const terrain = terrainAt(getBoard(state.boardId), cell);
+  if (!terrain || terrain === "wall") return Infinity;
+  // 적이 선 칸은 지나갈 수 없습니다. 아군이 선 칸은 지나갈 수는 있습니다(멈출 수는 없음: reachable이 걸러 냄).
+  const standing = unitAt(state, cell);
+  if (standing && standing.side !== unit.side) return Infinity;
+  return terrain === "water" && !unit.flying ? 2 : 1;
+}
+
+/**
+ * 유닛이 이번에 갈 수 있는 칸과 거기까지 드는 이동. 가까운 칸부터 넓혀 가며 가장 싼 길을 찾습니다(다익스트라).
+ * @param {SkirmishState} state @param {Unit} unit @returns {Map<string, { cell: Cell, cost: number }>} 열쇠는 "열,줄"
+ */
+export function reachable(state, unit) {
+  /** @type {Map<string, { cell: Cell, cost: number }>} */
+  const found = new Map();
+  /** 아직 살펴볼 칸. 칸 수가 적어(백여 칸) 정렬해서 가장 싼 것부터 꺼내도 충분히 빠릅니다. */
+  let frontier = [{ cell: unit.pos, cost: 0 }];
+  /** @type {Map<string, number>} */
+  const best = new Map([[keyOf(unit.pos), 0]]);
+  while (frontier.length) {
+    frontier = frontier.toSorted((a, b) => a.cost - b.cost);
+    const current = /** @type {{ cell: Cell, cost: number }} */ (frontier.shift());
+    for (const next of neighbors(current.cell)) {
+      const cost = current.cost + stepCost(state, unit, next);
+      const key = keyOf(next);
+      if (cost > unit.move || cost >= (best.get(key) ?? Infinity)) continue;
+      best.set(key, cost);
+      // 아군이 서 있는 칸은 지나가기만 하고, 멈출 수 있는 칸 목록에는 넣지 않습니다.
+      if (unitAt(state, next)) found.delete(key);
+      else found.set(key, { cell: next, cost });
+      frontier.push({ cell: next, cost });
+    }
+  }
+  return found;
+}
+
+/** 유닛의 실제 사거리: 원거리 유닛이 높은 곳에 서 있으면 +1 @param {SkirmishState} state @param {Unit} unit */
+function rangeOf(state, unit) {
+  const high = terrainAt(getBoard(state.boardId), unit.pos) === "high";
+  return unit.range + (unit.range > 1 && high ? 1 : 0);
+}
+
+/** 두 칸 사이의 시야가 트였는지: 사이의 칸에 벽이나 유닛이 없어야 합니다. @param {SkirmishState} state @param {Cell} a @param {Cell} b */
+function clearSight(state, a, b) {
+  const board = getBoard(state.boardId);
+  // slice(1, -1): 양 끝(쏘는 칸과 맞는 칸)을 뺀 사이의 칸
+  return lineBetween(a, b)
+    .slice(1, -1)
+    .every((cell) => terrainAt(board, cell) !== "wall" && !unitAt(state, cell));
+}
+
+/**
+ * 유닛이 지금 자리에서 칠 수 있는 적. 이웃은 늘 칠 수 있고, 그보다 멀면 사거리 안이고 시야가 트여야 합니다.
+ * @param {SkirmishState} state @param {Unit} unit @returns {Unit[]}
+ */
+export function targetsOf(state, unit) {
+  const reach = rangeOf(state, unit);
+  return living(state, other(unit.side)).filter((foe) => {
+    const d = distance(unit.pos, foe.pos);
+    return d === 1 || (d <= reach && clearSight(state, unit.pos, foe.pos));
+  });
+}
+
+/** 회복(生)할 수 있는 아군: 자신과 이웃 가운데 다친 유닛 @param {SkirmishState} state @param {Unit} unit @returns {Unit[]} */
+export function healTargetsOf(state, unit) {
+  if (unit.aspect !== "life") return [];
+  return living(state, unit.side).filter((ally) => ally.hp < ally.maxHp && distance(unit.pos, ally.pos) <= 1);
+}
+
+/**
+ * 그 유닛을 지금 움직일 수 있는지와, 안 된다면 그 이유
+ * @param {SkirmishState} state @param {string} uid
+ */
+export function canCommand(state, uid) {
+  if (state.phase !== "play") return { ok: false, reason: "지금은 움직일 수 없습니다." };
+  const unit = unitOf(state, uid);
+  if (!unit || unit.side !== state.active) return { ok: false, reason: "내 유닛이 아닙니다." };
+  if (unit.moved && unit.acted)
+    return { ok: false, reason: `${withJosa(unit.name, "은/는")} 이번 차례에 할 일을 마쳤습니다.` };
+  // 아직 깨우지 않은 유닛을 움직이려면 명령이 남아 있어야 합니다.
+  if (!unit.moved && !unit.acted && state.commands < 1)
+    return { ok: false, reason: "명령을 다 썼습니다. 차례를 끝내 주세요." };
+  return { ok: true, reason: "" };
+}
+
+/** 유닛을 처음 깨울 때 명령 하나를 씁니다. @param {SkirmishState} state @param {Unit} unit */
+function spendCommand(state, unit) {
+  if (!unit.moved && !unit.acted) state.commands -= 1;
+}
+
+/**
+ * 유닛을 옮깁니다. 갈 수 없는 칸이거나 이미 움직였으면 상태를 그대로 돌려줍니다.
+ * @param {SkirmishState} prev @param {string} uid @param {Cell} cell
+ */
+export function moveUnit(prev, uid, cell) {
+  if (!canCommand(prev, uid).ok) return prev;
+  const before = /** @type {Unit} */ (unitOf(prev, uid));
+  // 공격한 뒤에는 움직일 수 없습니다(치고 빠지기 없음).
+  if (before.moved || before.acted || !reachable(prev, before).has(keyOf(cell))) return prev;
+  const state = clone(prev);
+  const unit = /** @type {Unit} */ (unitOf(state, uid));
+  spendCommand(state, unit);
+  unit.pos = cell;
+  unit.moved = true;
+  log(state, `${unit.name}: ${cellName(cell)}${terrainNote(state, cell)}로 이동`, unit.side);
+  return state;
+}
+
+/** 기록에 덧붙일 지형 이름(평지는 적지 않음) @param {SkirmishState} state @param {Cell} cell */
+function terrainNote(state, cell) {
+  const terrain = terrainAt(getBoard(state.boardId), cell);
+  return terrain === "forest" ? "(숲)" : terrain === "high" ? "(높은 곳)" : terrain === "lava" ? "(용암)" : "";
+}
+
+/** 주사위 n개를 굴립니다(상태 안의 난수로). @param {SkirmishState} state @param {number} n @returns {number[]} */
+const rollDice = (state, n) => rollWith(state, (rng) => Array.from({ length: Math.max(0, n) }, () => rng.int(1, 6)));
+
+/**
+ * 공격을 판정하고 결과를 상태에 적용합니다(상태를 직접 고침: 복사는 부르는 쪽이 합니다).
+ * 사람의 공격과 괴물의 공격이 같은 함수를 씁니다.
+ * @param {SkirmishState} state @param {Unit} attacker @param {Unit} target
+ */
+function resolveAttack(state, attacker, target) {
+  const board = getBoard(state.boardId);
+  const ranged = distance(attacker.pos, target.pos) > 1;
+  // 공격 주사위: 기본 + 천(天)의 아군이 이웃에 있으면 +1 + 천적이면 +2 − 약화
+  const aura = living(state, attacker.side).some(
+    (ally) => ally !== attacker && ally.aspect === "sky" && distance(ally.pos, attacker.pos) === 1,
+  );
+  const nemesis = isNemesisOf(attacker, target);
+  const attackDice = attacker.atk + (aura ? 1 : 0) + (nemesis ? 2 : 0) - (attacker.statuses.weak > 0 ? 1 : 0);
+  // 방어 주사위: 기본 + 숲에서 원거리 공격을 받으면 +1 − 취약 − 관통
+  const cover = ranged && terrainAt(board, target.pos) === "forest";
+  const defenseDice = target.def + (cover ? 1 : 0) - (target.statuses.vulnerable > 0 ? 1 : 0) - attacker.pierce;
+
+  const attack = rollDice(state, attackDice);
+  const defense = rollDice(state, defenseDice);
+  const crits = attack.filter((d) => d === 6).length;
+  const hits = attack.filter((d) => d === 4 || d === 5).length;
+  const blocks = defense.filter((d) => d >= 5).length;
+  // 치명타는 막을 수 없고, 보통 명중만 막힙니다.
+  const damage = crits + Math.max(0, hits - blocks);
+  target.hp = Math.max(0, target.hp - damage);
+  // 사(死)의 공격이 들어가면 침식 1
+  if (damage > 0 && attacker.aspect === "doom" && target.hp > 0) target.statuses.erosion += 1;
+
+  const notes = [nemesis ? "천적" : "", aura ? "하늘의 가호" : "", cover ? "숲의 엄폐" : ""].filter(Boolean);
+  const result = damage > 0 ? `피해 ${damage}` : "막힘";
+  log(
+    state,
+    `${attacker.name} → ${target.name}: 공격 [${attack.join(" ")}] 방어 [${defense.join(" ")}] — ${result}${
+      target.hp === 0 ? `, ${withJosa(target.name, "이/가")} 쓰러짐` : ""
+    }${notes.length ? ` (${notes.join(", ")})` : ""}`,
+    attacker.side,
+  );
+}
+
+/**
+ * 공격합니다. 칠 수 없는 대상이거나 이미 행동했으면 상태를 그대로 돌려줍니다.
+ * @param {SkirmishState} prev @param {string} uid @param {string} targetUid
+ */
+export function attackUnit(prev, uid, targetUid) {
+  if (!canCommand(prev, uid).ok) return prev;
+  const before = /** @type {Unit} */ (unitOf(prev, uid));
+  if (before.acted || !targetsOf(prev, before).some((foe) => foe.uid === targetUid)) return prev;
+  const state = clone(prev);
+  const unit = /** @type {Unit} */ (unitOf(state, uid));
+  spendCommand(state, unit);
+  resolveAttack(state, unit, /** @type {Unit} */ (unitOf(state, targetUid)));
+  // 공격하면 이번 차례의 이동도 끝납니다.
+  unit.acted = true;
+  unit.moved = true;
+  checkOver(state);
+  return state;
+}
+
+/**
+ * 회복합니다(生의 인물만). 자신이나 이웃 아군의 체력을 2 되찾습니다.
+ * @param {SkirmishState} prev @param {string} uid @param {string} targetUid
+ */
+export function healUnit(prev, uid, targetUid) {
+  if (!canCommand(prev, uid).ok) return prev;
+  const before = /** @type {Unit} */ (unitOf(prev, uid));
+  if (before.acted || !healTargetsOf(prev, before).some((ally) => ally.uid === targetUid)) return prev;
+  const state = clone(prev);
+  const unit = /** @type {Unit} */ (unitOf(state, uid));
+  const target = /** @type {Unit} */ (unitOf(state, targetUid));
+  spendCommand(state, unit);
+  target.hp = Math.min(target.maxHp, target.hp + 2);
+  unit.acted = true;
+  unit.moved = true;
+  log(state, `${unit.name}: ${target.name}의 체력 2 회복`, unit.side);
+  return state;
+}
+
+/** 차례가 시작될 때: 침식으로 체력을 잃고, 움직임 표시를 지우고, 명령을 받습니다. @param {SkirmishState} state @param {0 | 1} side */
+function beginTurn(state, side) {
+  for (const unit of living(state, side)) {
+    unit.moved = false;
+    unit.acted = false;
+    if (unit.statuses.erosion > 0) {
+      unit.hp = Math.max(0, unit.hp - 1);
+      unit.statuses.erosion -= 1;
+      log(state, `${unit.name}: 침식으로 체력 1 잃음${unit.hp === 0 ? ", 쓰러짐" : ""}`, side);
+    }
+  }
+  state.active = side;
+  state.commands = commandsFor(state, side);
+}
+
+/** 차례가 끝날 때: 용암, 치유, 신전 차지, 약화·취약 줄이기 @param {SkirmishState} state @param {0 | 1} side */
+function finishTurn(state, side) {
+  const board = getBoard(state.boardId);
+  for (const unit of living(state, side)) {
+    const terrain = terrainAt(board, unit.pos);
+    if (terrain === "lava") {
+      unit.hp = Math.max(0, unit.hp - 2);
+      log(state, `${unit.name}: 용암에서 체력 2 잃음${unit.hp === 0 ? ", 쓰러짐" : ""}`, side);
+    }
+    if (unit.hp > 0 && unit.mend && unit.hp < unit.maxHp) unit.hp += 1;
+    if (unit.hp > 0 && terrain === "shrine" && state.shrines[keyOf(unit.pos)] !== side) {
+      state.shrines[keyOf(unit.pos)] = side;
+      log(state, `${unit.name}: 신전 ${cellName(unit.pos)}을 차지함`, side);
+    }
+    if (unit.statuses.weak > 0) unit.statuses.weak -= 1;
+    if (unit.statuses.vulnerable > 0) unit.statuses.vulnerable -= 1;
+  }
+}
+
+/** 유닛에서 가장 가까운 적(거리가 같으면 체력이 적은 쪽) @param {SkirmishState} state @param {Unit} unit */
+function nearestFoe(state, unit) {
+  return living(state, other(unit.side)).toSorted(
+    (a, b) => distance(unit.pos, a.pos) - distance(unit.pos, b.pos) || a.hp - b.hp,
+  )[0];
+}
+
+/**
+ * 스스로 움직이는 유닛의 한 번: 칠 수 있으면 치고, 아니면 가장 가까운 적 쪽으로 다가간 뒤 칠 수 있으면 칩니다.
+ * 원정의 괴물과, 자동 플레이 봇(lib/autoplay.js)이 함께 씁니다(상태를 직접 고침).
+ * @param {SkirmishState} state @param {Unit} unit
+ */
+export function actAlone(state, unit) {
+  const strike = () => {
+    // 칠 수 있는 적 가운데 지휘관을 먼저, 그다음 체력이 적은 쪽을 고릅니다.
+    const target = targetsOf(state, unit).toSorted((a, b) => Number(b.leader) - Number(a.leader) || a.hp - b.hp)[0];
+    if (!target) return false;
+    resolveAttack(state, unit, target);
+    unit.acted = true;
+    unit.moved = true;
+    return true;
+  };
+  if (strike()) return;
+  const foe = nearestFoe(state, unit);
+  if (!foe) return;
+  // 갈 수 있는 칸 가운데 적과 가장 가까워지는 칸(같으면 덜 걷는 칸)으로 갑니다. 지금보다 가까워지지 않으면 서 있습니다.
+  const options = [...reachable(state, unit).values()].toSorted(
+    (a, b) => distance(a.cell, foe.pos) - distance(b.cell, foe.pos) || a.cost - b.cost,
+  );
+  const best = options[0];
+  if (best && distance(best.cell, foe.pos) < distance(unit.pos, foe.pos)) {
+    unit.pos = best.cell;
+    unit.moved = true;
+  }
+  strike();
+}
+
+/** 균열에서 괴물이 나옵니다(원정). 균열 칸이 막혀 있으면 그 이웃의 빈 칸에 나옵니다. @param {SkirmishState} state */
+function spawnFromRift(state) {
+  const board = getBoard(state.boardId);
+  if (state.round % board.spawnEvery !== 0) return;
+  if (living(state, 1).filter((u) => !u.leader).length >= MINION_CAP) return;
+  const rift = cellsOf(board, "rift")[0];
+  const free = [rift, ...neighbors(rift)].find((cell) => {
+    const terrain = terrainAt(board, cell);
+    return terrain && terrain !== "wall" && !unitAt(state, cell);
+  });
+  if (!free) return;
+  const pool = [...new Set(ENCOUNTERS[board.act].easy.flat())].filter((id) => hasEnemy(id));
+  const id = rollWith(state, (rng) => rng.shuffle(pool)[0]);
+  state.serial += 1;
+  const unit = enemyUnit(id, { uid: `u${state.serial}` });
+  unit.pos = free;
+  state.units.push(unit);
+  log(state, `공허의 균열에서 ${withJosa(unit.name, "이/가")} 나타났습니다.`, 1);
+}
+
+/** 판이 끝났는지 보고 승자를 정합니다. 끝났으면 true @param {SkirmishState} state */
+function checkOver(state) {
+  if (state.phase === "over") return true;
+  /** @param {0 | 1} winner @param {string} why */
+  const finish = (winner, why) => {
+    state.phase = "over";
+    state.winner = winner;
+    log(state, why);
+    return true;
+  };
+  const leaderDown = (/** @type {0 | 1} */ side) => !living(state, side).some((u) => u.leader);
+  if (state.mode === "expedition") {
+    if (leaderDown(1)) return finish(0, "우두머리를 쓰러뜨렸습니다. 원정 성공!");
+    if (leaderDown(0)) return finish(1, "지휘관이 쓰러졌습니다. 원정 실패.");
+    if (state.round > state.maxRounds) return finish(1, "라운드가 다했습니다. 우두머리가 달아났습니다.");
+    return false;
+  }
+  for (const side of /** @type {const} */ ([0, 1])) {
+    const name = `플레이어 ${side + 1}`;
+    if (leaderDown(other(side))) return finish(side, `${name}의 승리: 상대 지휘관을 쓰러뜨렸습니다.`);
+    if (shrinesOf(state, side) >= SHRINES_TO_WIN) return finish(side, `${name}의 승리: 신전 셋을 차지했습니다.`);
+  }
+  if (state.round > state.maxRounds) {
+    // 라운드가 다하면 신전이 많은 쪽, 같으면 남은 체력이 많은 쪽, 그래도 같으면 나중에 둔 쪽이 이깁니다.
+    const score = (/** @type {0 | 1} */ side) =>
+      shrinesOf(state, side) * 1000 + living(state, side).reduce((sum, u) => sum + u.hp, 0);
+    const winner = score(0) > score(1) ? 0 : 1;
+    return finish(winner, `라운드가 다했습니다. 플레이어 ${winner + 1}의 판정승.`);
+  }
+  return false;
+}
+
+/**
+ * 차례를 끝냅니다. 원정이면 괴물이 모두 움직인 뒤 다음 라운드가 되고, 2인 대전이면 상대에게 넘깁니다.
+ * @param {SkirmishState} prev
+ */
+export function endSkirmishTurn(prev) {
+  if (prev.phase !== "play") return prev;
+  const state = clone(prev);
+  const side = state.active;
+  finishTurn(state, side);
+  if (checkOver(state)) return state;
+
+  if (state.mode === "expedition") {
+    // 괴물의 차례: 침식 → 저마다 스스로 움직임(우두머리가 마지막) → 차례 끝 효과
+    beginTurn(state, 1);
+    for (const unit of living(state, 1).toSorted((a, b) => Number(a.leader) - Number(b.leader))) {
+      if (unit.hp > 0) actAlone(state, unit);
+      if (checkOver(state)) return state;
+    }
+    finishTurn(state, 1);
+    if (checkOver(state)) return state;
+    spawnFromRift(state);
+    state.round += 1;
+    if (checkOver(state)) return state;
+    beginTurn(state, 0);
+    checkOver(state);
+    return state;
+  }
+
+  // 2인 대전: 플레이어 2까지 두면 한 라운드가 끝납니다.
+  if (side === 1) state.round += 1;
+  if (checkOver(state)) return state;
+  beginTurn(state, other(side));
+  if (checkOver(state)) return state;
+  state.phase = "handoff";
+  return state;
+}
+
+const STATUS_KEYS = /** @type {const} */ (["weak", "vulnerable", "erosion"]);
+const NUMBER_KEYS = /** @type {const} */ (["hp", "maxHp", "atk", "def", "move", "range", "pierce"]);
+
+/**
+ * 저장해 둔 판을 이어 할 수 있는지 확인합니다. 저장된 값은 바깥에서 온 값이라, 모양이 다르거나
+ * 지금은 없는 인물·괴물·판을 가리키면 버립니다(그대로 열면 화면이 깨짐).
+ * @param {any} saved @returns {saved is SkirmishState}
+ */
+export function isSkirmishUsable(saved) {
+  if (!saved || typeof saved !== "object" || saved.version !== 1 || !hasBoard(saved.boardId)) return false;
+  if (!["expedition", "versus"].includes(saved.mode) || !["handoff", "play", "over"].includes(saved.phase))
+    return false;
+  if (![0, 1].includes(saved.active) || (saved.phase === "over" && ![0, 1].includes(saved.winner))) return false;
+  if (![saved.round, saved.maxRounds, saved.commands, saved.rng, saved.serial].every(Number.isFinite)) return false;
+  if (!Array.isArray(saved.units) || !Array.isArray(saved.log) || typeof saved.shrines !== "object" || !saved.shrines)
+    return false;
+  const board = getBoard(saved.boardId);
+  return saved.units.every(
+    (/** @type {any} */ u) =>
+      u &&
+      typeof u.uid === "string" &&
+      [0, 1].includes(u.side) &&
+      (u.source === "figure" ? isRecruit(u.ref) : u.source === "enemy" && hasEnemy(u.ref)) &&
+      NUMBER_KEYS.every((key) => Number.isFinite(u[key])) &&
+      u.statuses &&
+      STATUS_KEYS.every((key) => Number.isFinite(u.statuses[key])) &&
+      u.pos &&
+      terrainAt(board, u.pos) !== null &&
+      typeof u.gear === "object" &&
+      u.gear !== null,
+  );
+}
