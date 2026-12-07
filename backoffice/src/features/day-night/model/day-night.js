@@ -33,18 +33,20 @@ export function startDayNight() {
     if (!frame) frame = requestAnimationFrame(apply);
   };
 
-  window.addEventListener("scroll", schedule, { passive: true });
-  window.addEventListener("resize", schedule, { passive: true });
-  window.addEventListener("hashchange", schedule);
+  // AbortController: 리스너를 등록할 때 signal을 함께 넘기면, 나중에 abort() 한 번으로 모두 해제됩니다.
+  // (등록한 함수를 하나씩 removeEventListener로 다시 적지 않아도 되고, 빠뜨릴 일이 없습니다)
+  const listeners = new AbortController();
+  const { signal } = listeners;
+  window.addEventListener("scroll", schedule, { passive: true, signal });
+  window.addEventListener("resize", schedule, { passive: true, signal });
+  window.addEventListener("hashchange", schedule, { signal });
   // 화면이 바뀌면(본문 다시 그리기) 트리거가 생기거나 사라지므로 다시 잽니다.
   const observer = new MutationObserver(schedule);
   if (main) observer.observe(main, { childList: true });
   apply();
 
   return () => {
-    window.removeEventListener("scroll", schedule);
-    window.removeEventListener("resize", schedule);
-    window.removeEventListener("hashchange", schedule);
+    listeners.abort();
     observer.disconnect();
     if (frame) cancelAnimationFrame(frame);
   };

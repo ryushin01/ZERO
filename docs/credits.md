@@ -687,7 +687,7 @@ ZERO가 쓰는 외부 자료의 전체 목록입니다. 화면에는 출처를 �
 
 ## Ark 소장 그림 (475점)
 
-카드 상세의 'Ark 소장 자료'입니다. [Ark](https://ark-ryushin01.vercel.app)가 Wikimedia Commons에서 고른 자료를 그대로 받아 씁니다.
+카드 상세의 'Ark 소장 자료'입니다. [Ark](https://ark-ryushin01.ryushin01.workers.dev)가 Wikimedia Commons에서 고른 자료를 그대로 받아 씁니다.
 
 | 신·영웅 | 자료 | 저작자 | 사용 허락 | 원본 |
 | --- | --- | --- | --- | --- |
@@ -1216,7 +1216,7 @@ ZERO가 쓰는 외부 자료의 전체 목록입니다. 화면에는 출처를 �
 
 ## Ark 유물에서 온 무구 (104점)
 
-이야기(유래·힘·대가)는 [Ark](https://ark-ryushin01.vercel.app)의 유물 기록을 그대로 받아 쓰고(`pnpm sync:ark`), 수치는 유물의 생김새와 주인의 관장 영역에서 계산합니다. 아래는 Ark가 밝힌 출전입니다.
+이야기(유래·힘·대가)는 [Ark](https://ark-ryushin01.ryushin01.workers.dev)의 유물 기록을 그대로 받아 쓰고(`pnpm sync:ark`), 수치는 유물의 생김새와 주인의 관장 영역에서 계산합니다. 아래는 Ark가 밝힌 출전입니다.
 
 | 무구 | 출전 |
 | --- | --- |

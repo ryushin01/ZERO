@@ -4,6 +4,11 @@
 
 ## 2026-12-07
 
+- 변경: 주소가 바뀌어 화면을 옮길 때 View Transitions API(`document.startViewTransition`)로 앞 화면과 새 화면을 0.18초 동안 겹쳐 바꿈(`app/render/app.js`의 `renderRoute`). 움직임을 껐거나 동작 줄이기 환경, API가 없는 브라우저, 같은 화면 안의 변화, 판 진행 중 상태로 넘어가는 화면은 전처럼 바로 그림. E2E로 켜짐·꺼짐을 확인
+- 수정: 한글 화면 글자 수집(`scripts/build-fonts.mjs`)이 TypeScript 7에서 파서 API를 찾지 못해 주석까지 세던 문제. Vite에 든 파서(`parseAstAsync`)로 문자열·템플릿 글자만 셈. 화면 글자 1171자 → 1154자로 다시 만들어 화면 글자 파일 4개 합계 약 6 kB 감소(조각 파일은 그대로). 주석을 자세히 써도 글꼴이 커지지 않음
+- 수정: 카드 상세·도감의 「Ark에서 더 읽기」 링크가 일시 중지된 Vercel 주소(`ark-ryushin01.vercel.app`, 402 응답)로 가던 문제. Ark가 옮겨 간 Cloudflare Workers 주소(`https://ark-ryushin01.ryushin01.workers.dev`)로 고침(`shared/config`의 `ARK_URL`, README·출처 문서)
+- 제거: 2026-12-06에 잘못 함께 커밋된 Lighthouse 보고서 24개와 `manifest.json`(저장소 루트, 합계 28 MB)을 지우고 `.gitignore`에 더함. 빌드·배포에는 쓰이지 않던 파일. 원인은 로컬 Lighthouse(`pnpm check lighthouse`)가 보고서를 저장소 맨 위에 쌓던 것이라, `.lighthouseci/reports`에 남기도록 `scripts/check.mjs`를 고침
+- 변경: 리팩터링(동작 그대로). 화면 제목으로 초점 옮기기를 `shared/ui`의 `focusHeading`으로 모음(앱 뼈대·인트로), 리스너 해제를 `AbortController`의 `signal`로(백오피스 낮밤 전환·오류 모으기), 배열 복사 정렬을 `toSorted`로, 마지막 항목 읽기를 `at(-1)`로
 - 추가: 피규어(스커미시) 게임 설계 문서(`docs/superpowers/specs/2026-11-22-figure-skirmish-design.md`, 승인 대기)와 Three.js 부품 조립 시험 시안(`docs/figure-spike/`, 피규어 15명·괴물 2). 게임 화면·빌드와 연결하지 않으며, 품질이 기준에 못 미쳐 구현 계획은 다시 세움. 시험 10명 비용(출력 약 5.1만·캐시 읽기 약 426만 토큰)을 기록
 - 변경: 백오피스 영문 큰 제목 글꼴을 Raleway에서 Questrial(`@fontsource/questrial` 400, OFL)로 바꾸고 `@fontsource/raleway` 의존성을 지움(버전 1.2.3 그대로). 한글은 Jua(`@fontsource/jua` 한글 조각 400, OFL)로 바꿈. Questrial은 굵기가 하나라 `font-synthesis-weight: none`으로 가짜 굵게를 막음. 한글·게임 글꼴은 그대로
 - 변경: 인트로 게이트(문·바위벽·바닥)가 뷰포트 높이 전체를 채우도록 위아래 여백을 없앰(`/ ` 입장 화면). 건너뛰기·"다음부터 바로 시작"·"TAP TO ENABLE SOUND"는 화면에서 숨기고 키보드(Tab)·화면 낭독기에는 그대로 두며 초점이 오면 보임(버전 1.2.3 그대로)

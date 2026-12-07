@@ -69,7 +69,7 @@ export function mapView(ctx) {
   const act = ACT_INFO[run.act];
   const reachable = new Set(reachableNodes(run.map, run.position).map((n) => n.id));
   const path = new Set(run.path);
-  const currentId = run.path[run.path.length - 1];
+  const currentId = run.path.at(-1);
   const field = currentField(run);
   const boss = bossFor(run.seed, run.act)
     .map((id) => getEnemy(id).name)

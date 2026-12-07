@@ -6,14 +6,15 @@
 //
 // 단계: static(형식·린트·FSD·타입·단위 테스트와 커버리지 기준) · build(앱·백오피스·Storybook 빌드, 크기 예산)
 //       e2e(Playwright: 화면·axe·오프라인·성능·시각 회귀) · lighthouse(데스크톱·휴대폰), lighthouse:desktop, lighthouse:mobile
-// Lighthouse는 CI 밖에서는 결과를 내 컴퓨터(.lighthouseci)에만 남깁니다(--upload.target=filesystem).
+// Lighthouse는 CI 밖에서는 결과를 내 컴퓨터(.lighthouseci/reports, 저장소에 넣지 않는 폴더)에만 남깁니다.
+// (outputDir을 주지 않으면 보고서가 저장소 맨 위에 쌓여 실수로 커밋되기 쉽습니다)
 import { spawnSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 
 import { coverageSummary } from "./coverage-summary.mjs";
 
 const CI = Boolean(process.env.CI);
-const LOCAL_LH = CI ? [] : ["--upload.target=filesystem"];
+const LOCAL_LH = CI ? [] : ["--upload.target=filesystem", "--upload.outputDir=.lighthouseci/reports"];
 
 /** @type {Record<string, string[][]>} */
 const STAGES = {

@@ -1,4 +1,5 @@
 import { h, prefersReducedMotion, srOnly, svg } from "#shared/lib/index.js";
+import { focusHeading } from "#shared/ui/index.js";
 
 import { startDust } from "../lib/dust.js";
 import { createDrone } from "../lib/drone.js";
@@ -69,11 +70,8 @@ export function mountIntro({ motion = true, onClose } = {}) {
     for (const el of behind) el.removeAttribute("inert");
     document.documentElement.classList.remove("has-intro");
     // 처음 화면의 제목으로 초점을 옮겨 화면 낭독기가 새 화면을 알게 합니다.
-    const heading = /** @type {HTMLElement | null} */ (document.querySelector("main h1"));
-    if (heading) {
-      heading.setAttribute("tabindex", "-1");
-      heading.focus({ preventScroll: true });
-    }
+    const main = document.querySelector("main");
+    if (main) focusHeading(main);
     onClose?.();
   };
 
