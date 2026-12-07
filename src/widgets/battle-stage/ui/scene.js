@@ -4,8 +4,10 @@
  *
  * 장면: 하늘 구(셰이더), 안개 낀 땅(셰이더), 영역마다 다른 떠다니는 입자.
  * 연출: 입자 폭발(카드·맞음·방어·회복·무구), 빛줄기(무구 발동), 카메라 흔들림, 하늘 번쩍임.
+ *
+ * 3D의 기본 낱말: Engine(그리는 엔진) → Scene(장면: 물체·카메라가 놓이는 무대) → Camera(보는 눈),
+ * Mesh(물체의 모양), Material(물체의 겉모습), ParticleSystem(작은 점 수백 개를 뿌리는 장치)
  */
-
 import { Constants } from "@babylonjs/core/Engines/constants.js";
 import { Engine } from "@babylonjs/core/Engines/engine.js";
 import { Scene } from "@babylonjs/core/scene.js";
@@ -31,11 +33,14 @@ import { BEAM_FRAGMENT, BEAM_VERTEX, GROUND_FRAGMENT, GROUND_VERTEX, SKY_FRAGMEN
  * @typedef {import("../model/quality.js").QualityState} QualityState
  */
 
+// 카메라의 자리와 바라보는 곳. Vector3(x, y, z)는 3차원 좌표입니다(x 좌우, y 위아래, z 앞뒤).
 const EYE = new Vector3(0, 1.9, -10);
 const LOOK_AT = new Vector3(0, 1.7, 2);
+// 미리 만들어 두고 돌려 쓰는 입자 폭발과 빛줄기의 수(연출 때마다 새로 만들면 끊김이 생김)
 const BURSTS = 6;
 const BEAMS = 3;
 
+// [빨강, 초록, 파랑] 배열을 Babylon의 색 객체로 바꾸는 도우미(c4는 투명도까지)
 /** @param {[number, number, number]} rgb */
 const c3 = ([r, g, b]) => new Color3(r, g, b);
 /** @param {[number, number, number]} rgb @param {number} [a] */
@@ -44,11 +49,13 @@ const c4 = ([r, g, b], a = 1) => new Color4(r, g, b, a);
 /** 입자 하나의 모양: 가운데가 밝고 가장자리로 사라지는 둥근 점(32×32). 그림 파일 없이 만듭니다. */
 function dotPixels() {
   const size = 32;
+  // 점 하나에 4칸(빨강·초록·파랑·투명도)씩, 0~255의 숫자를 담는 배열
   const data = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
       const dx = (x + 0.5) / size - 0.5;
       const dy = (y + 0.5) / size - 0.5;
+      // 가운데에서의 거리로 밝기를 정합니다(가운데 1, 가장자리 0).
       const v = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) * 2);
       const i = (y * size + x) * 4;
       data[i] = 255;
@@ -61,10 +68,12 @@ function dotPixels() {
 }
 
 /**
+ * 장면을 만들어, 바깥에서 조종할 수 있는 함수 묶음을 돌려줍니다.
  * @param {HTMLCanvasElement} canvas
  * @param {{ realm: StageRealm, quality: QualityState, onQuality?: (q: QualityState) => void }} options
  */
 export function createBattleScene(canvas, { realm, quality, onQuality }) {
+  // 엔진을 만듭니다. 둘째 인수 false는 계단 현상 줄이기(antialias)를 끈다는 뜻으로, 흐릿한 배경이라 필요 없습니다.
   const engine = new Engine(
     canvas,
     false,
@@ -78,22 +87,27 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
     false,
   );
   const scene = new Scene(engine);
+
   // 장식 배경이라 누르기·키보드를 받지 않습니다. Babylon이 입력을 붙이며 넣은 tabindex도 지워 Tab 순서에 들지 않게 합니다.
   scene.detachControl();
   canvas.removeAttribute("tabindex");
   scene.skipPointerMovePicking = true;
   scene.autoClear = true;
+  // 멀수록 안개색에 묻히게 합니다.
   scene.fogMode = Scene.FOGMODE_EXP2;
 
+  // 카메라: 자리와 바라보는 곳, 시야각(fov), 보이는 거리 범위(minZ~maxZ)
   const camera = new TargetCamera("eye", EYE.clone(), scene);
   camera.setTarget(LOOK_AT);
   camera.fov = 0.9;
   camera.minZ = 0.1;
   camera.maxZ = 1000;
 
+  // 하늘: 카메라를 감싸는 큰 공의 "안쪽 면"에 셰이더로 하늘을 그립니다.
   const sky = CreateSphere("sky", { diameter: 140, segments: 24, sideOrientation: Mesh.BACKSIDE }, scene);
   sky.isPickable = false;
   sky.infiniteDistance = true;
+  // 셰이더 재질. uniforms는 자바스크립트에서 셰이더로 넘겨 줄 값의 이름들입니다.
   const skyMat = new ShaderMaterial(
     "sky",
     scene,
@@ -120,6 +134,7 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
   skyMat.disableDepthWrite = true;
   sky.material = skyMat;
 
+  // 땅: 넓은 판 한 장
   const ground = CreateGround("ground", { width: 600, height: 600, subdivisions: 1 }, scene);
   ground.isPickable = false;
   const groundMat = new ShaderMaterial(
@@ -144,10 +159,11 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
   );
   ground.material = groundMat;
 
+  // 위에서 만든 점 그림을 텍스처(물체에 입히는 그림)로 올립니다.
   const { data, size } = dotPixels();
   const dot = RawTexture.CreateRGBATexture(data, size, size, scene, false, false);
 
-  /** 떠다니는 입자(영역마다 색·방향이 다름) */
+  // 떠다니는 입자(영역마다 색·방향이 다름). 아래 값들은 뿌리는 범위, 수명, 빠르기입니다.
   const motes = new ParticleSystem("motes", 400, scene);
   motes.particleTexture = dot;
   motes.blendMode = ParticleSystem.BLENDMODE_ADD;
@@ -159,9 +175,10 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
   motes.minEmitPower = 0.05;
   motes.maxEmitPower = 0.2;
   motes.updateSpeed = 1 / 60;
+  // 켜자마자 이미 떠다니는 것처럼 보이게 미리 돌려 둡니다.
   motes.preWarmCycles = 120;
 
-  /** 연출용 입자 폭발. 돌려 쓰면서 자리·색만 바꿉니다. */
+  // 연출용 입자 폭발. 돌려 쓰면서 자리·색만 바꿉니다.
   const bursts = Array.from({ length: BURSTS }, (_, i) => {
     const ps = new ParticleSystem(`burst-${i}`, 240, scene);
     ps.particleTexture = dot;
@@ -179,6 +196,7 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
     ps.updateSpeed = 1 / 60;
     ps.colorDead = new Color4(0, 0, 0, 0);
     ps.start();
+
     // 첫 연출이 셰이더 준비로 늦지 않도록, 땅 밑에서 입자 하나를 미리 띄워 둡니다.
     ps.emitter = new Vector3(0, -50, 0);
     ps.manualEmitCount = 1;
@@ -186,7 +204,7 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
   });
   let nextBurst = 0;
 
-  /** 빛줄기(무구 발동) */
+  // 빛줄기(무구 발동)
   const beamMat = new ShaderMaterial(
     "beam",
     scene,
@@ -200,6 +218,7 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
   const beams = Array.from({ length: BEAMS }, (_, i) => {
     const mesh = CreatePlane(`beam-${i}`, { width: 1.1, height: 12 }, scene);
     mesh.isPickable = false;
+
     // 늘 카메라를 보는 세로 판(세로축만 돌림)
     mesh.billboardMode = Mesh.BILLBOARDMODE_Y;
     const mat = beamMat.clone(`beam-${i}`);
@@ -213,6 +232,7 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
   beamMat.dispose();
   let nextBeam = 0;
 
+  // 장면이 기억하는 값: 흐른 시간, 번쩍임 세기, 흔들림 세기, 번쩍임 색, 지금 영역의 분위기, 품질
   let time = 0;
   let flash = 0;
   let shake = 0;
@@ -220,6 +240,7 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
   let look = LOOKS[realm];
   let q = quality;
 
+  // 영역의 분위기(색·안개·입자)를 장면에 적용합니다.
   function applyLook() {
     scene.clearColor = c4(look.skyHorizon);
     scene.fogColor = c3(look.fog);
@@ -250,18 +271,21 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
     applyQuality();
   }
 
+  // 품질 단계를 적용합니다: 그리는 해상도를 낮추고 입자 수를 줄입니다.
   function applyQuality() {
     const level = QUALITY_LEVELS[q.level];
     engine.setHardwareScalingLevel(level.scaling);
     motes.emitRate = Math.round((look.motes.count / 7.5) * level.particles);
   }
 
+  // 입자 폭발 하나를 띄웁니다. 미리 만든 것을 차례로 돌려 씁니다(% 로 끝에서 처음으로 돌아감).
   /** @param {StageEvent} event @param {[number, number, number]} color @param {number} count @param {number} power */
   function burst(event, color, count, power) {
     const ps = bursts[nextBurst];
     nextBurst = (nextBurst + 1) % bursts.length;
     const [x, y, z] = positionOf(event);
     ps.emitter = new Vector3(x, y, z);
+
     // 가까운 줄은 글자(손패·버튼) 뒤에 터지므로 흐리게 합니다.
     const alpha = event.lane === "near" ? 0.5 : 1;
     ps.color1 = c4(color, alpha);
@@ -271,6 +295,7 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
     ps.manualEmitCount = Math.max(8, Math.round(count * QUALITY_LEVELS[q.level].particles));
   }
 
+  // 빛줄기 하나를 내립니다.
   /** @param {StageEvent} event @param {[number, number, number]} color */
   function beam(event, color) {
     const slot = beams[nextBeam];
@@ -282,6 +307,7 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
     slot.mesh.setEnabled(true);
   }
 
+  // 게임 이벤트 하나를 연출로 바꿉니다: 종류마다 색·입자 수·세기가 다릅니다.
   /** @param {StageEvent} event */
   function playOne(event) {
     shake = Math.max(shake, shakeOf(event));
@@ -313,12 +339,15 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
     }
   }
 
+  // 매 프레임 그리기 직전에 불리는 함수. dt는 앞 프레임에서 흐른 시간(초)입니다.
   let fpsTimer = 0;
   scene.onBeforeRenderObservable.add(() => {
     const dt = Math.min(0.1, engine.getDeltaTime() / 1000);
     time += dt;
+    // 번쩍임과 흔들림은 시간이 지나며 잦아듭니다.
     flash = Math.max(0, flash - dt * 0.18);
     shake = Math.max(0, shake - dt * 0.9);
+    // 흔들림만큼 카메라를 무작위로 살짝 옮깁니다(게임 결과와 무관한 연출이라 Math.random을 씀).
     camera.position.set(
       EYE.x + (Math.random() - 0.5) * shake,
       EYE.y + (Math.random() - 0.5) * shake,
@@ -329,6 +358,7 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
     skyMat.setColor3("flashColor", flashColor);
     groundMat.setFloat("time", time);
     groundMat.setFloat("flash", flash);
+    // 빛줄기는 나타났다 사라지는 곡선(sin)으로 밝기를 바꾸고, 수명이 다하면 끕니다.
     for (const slot of beams) {
       if (slot.life <= 0) continue;
       slot.life = Math.max(0, slot.life - dt * 1.4);
@@ -337,6 +367,7 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
       slot.mesh.scaling.set(1 + (1 - slot.life) * 0.8, 1, 1);
       if (slot.life === 0) slot.mesh.setEnabled(false);
     }
+
     // 1초마다 초당 프레임을 재고, 느리면 품질을 낮춥니다.
     fpsTimer += dt;
     if (fpsTimer >= 1) {
@@ -353,21 +384,25 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
   applyLook();
   motes.start();
 
+  // 그리기 루프가 도는 중인지
   let running = false;
   const loop = () => scene.render();
 
   return {
     engine,
+    // 영역을 바꿉니다(같은 영역이면 아무것도 하지 않음).
     /** @param {StageRealm} next */
     setRealm(next) {
       if (LOOKS[next] === look) return;
       look = LOOKS[next];
       applyLook();
     },
-    /** 이벤트를 차례로 조금씩 띄워 겹치지 않게 보여 줍니다. @param {StageEvent[]} events */
+    // 이벤트를 차례로 조금씩(90ms 간격) 띄워 겹치지 않게 보여 줍니다.
+    /** @param {StageEvent[]} events */
     play(events) {
       events.forEach((event, i) => (i === 0 ? playOne(event) : setTimeout(() => playOne(event), i * 90)));
     },
+    // 그리기를 시작·멈춤·크기 맞춤·정리하는 함수들
     resume() {
       if (running) return;
       running = true;

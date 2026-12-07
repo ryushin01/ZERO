@@ -1,4 +1,6 @@
 /**
+ * battle-stage(전장 3D 배경) 위젯의 공개 API. Babylon.js를 쓰는 무거운 부분(ui/scene.js)은 여기서 내보내지 않고
+ * stage.js가 필요할 때 받습니다.
  * @typedef {import("./model/events.js").StageEvent} StageEvent
  * @typedef {import("./model/looks.js").StageRealm} StageRealm
  */

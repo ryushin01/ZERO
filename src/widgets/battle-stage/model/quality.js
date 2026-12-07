@@ -24,13 +24,17 @@ export const SLOW_FPS = 45;
 export const initialQuality = ({ width, coarse }) => ({ level: coarse || width < 720 ? 1 : 0, slow: 0 });
 
 /**
+ * 잰 프레임 수로 다음 품질 상태를 정합니다(순수 함수).
  * @param {QualityState} state @param {number} fps
  * @returns {QualityState}
  */
 export function nextQuality(state, fps) {
+  // 0이거나 숫자가 아닌 측정값(NaN)은 무시합니다. `!(fps > 0)`은 NaN도 걸러 냅니다.
   if (!(fps > 0)) return state;
+  // 충분히 빠르면 "느림" 횟수를 0으로 되돌립니다(바뀔 게 없으면 같은 객체를 그대로 돌려줌).
   if (fps >= SLOW_FPS) return state.slow ? { ...state, slow: 0 } : state;
   const slow = state.slow + 1;
+  // 느림이 두 번 이어지지 않았거나 이미 가장 낮은 단계면 횟수만 적어 둡니다.
   if (slow < 2 || state.level >= QUALITY_LEVELS.length - 1) return { ...state, slow };
   return { level: state.level + 1, slow: 0 };
 }

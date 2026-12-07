@@ -19,6 +19,7 @@
 export const MAX_SKY = 0.14;
 
 /** @type {Record<StageRealm, StageLook>} */
+// 영역마다의 분위기 표. motes는 떠다니는 입자(색 두 가지, 개수, 떠오르는 빠르기, 크기 범위)입니다.
 export const LOOKS = {
   // 성역: 해 질 녘 안개 낀 사람의 땅. 따뜻한 지평선과 떠오르는 꽃가루
   sanctuary: {
@@ -79,4 +80,5 @@ export const LOOKS = {
 };
 
 /** @param {unknown} realm @returns {realm is StageRealm} */
+// 아는 영역 이름인지(저장된 값이나 바깥에서 온 글자를 그대로 믿지 않으려고)
 export const isStageRealm = (realm) => typeof realm === "string" && Object.hasOwn(LOOKS, realm);

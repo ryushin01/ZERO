@@ -8,6 +8,7 @@
  */
 
 /**
+ * 이벤트 하나를 만듭니다. 생략한 칸은 기본값으로 채웁니다.
  * @param {StageEventKind} kind @param {StageEvent["lane"]} lane
  * @param {{ slot?: number, of?: number, amount?: number }} [more]
  * @returns {StageEvent}
@@ -22,11 +23,13 @@ export const stageEvent = (kind, lane, { slot = 0, of = 1, amount = 0 } = {}) =>
 export function positionOf({ lane, slot, of }) {
   const count = Math.max(1, of);
   const spread = lane === "far" ? 2.6 : 1.6;
+  // 그 줄에 하나뿐이면 가운데, 여럿이면 -spread ~ +spread 사이에 고르게 놓습니다.
   const x = count === 1 ? 0 : (slot / (count - 1) - 0.5) * 2 * spread;
   return lane === "far" ? [x, 1.8, 4] : [x, 0.6, -5];
 }
 
-/** 카메라를 흔들 세기(0~0.3). 맞은 피해가 클수록, 내가 맞으면 더 흔들립니다. @param {StageEvent} event */
+// 카메라를 흔들 세기(0~0.3). 맞은 피해가 클수록, 내가 맞으면 더 흔들립니다.
+/** @param {StageEvent} event */
 export function shakeOf(event) {
   if (event.kind !== "hit") return event.kind === "armament" ? 0.06 : 0;
   const base = event.lane === "near" ? 0.08 : 0.04;
