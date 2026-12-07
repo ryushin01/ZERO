@@ -1,3 +1,6 @@
+/* 덱 보기(widgets/deck-view): 카드를 격자로 놓습니다. */
+
+/* auto-fill + minmax: 칸 폭이 132px 이상이 되는 만큼 열을 자동으로 채웁니다(미디어 쿼리 없이 반응형). */
 .deck-view {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
@@ -5,6 +8,7 @@
   justify-items: center;
 }
 
+/* 좁은 화면에서는 카드가 120px로 줄어드므로 칸도 맞춥니다. */
 @media (width <= 640px) {
   .deck-view {
     grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));

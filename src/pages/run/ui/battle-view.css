@@ -1,3 +1,10 @@
+/*
+ * 전투 화면(pages/run의 battle-view). 영역 이름으로 배치하는 그리드(grid-template-areas)를 씁니다:
+ * 머리(head) / 적(enemies)과 기록(log) / 나(player) / 손(hand).
+ * 화면이 좁아지면 영역의 순서만 바꿔 한 줄로 쌓습니다(마크업은 그대로).
+ */
+
+/* 두 열(넓은 칸, 300px)과 영역 이름. 같은 이름을 두 번 쓰면 그 영역이 두 칸을 차지합니다. */
 .battle {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
@@ -11,6 +18,7 @@
   margin: 0 auto;
 }
 
+/* 머리 줄: 장·층과 전장 이름 */
 .battle__head {
   grid-area: head;
   display: flex;
@@ -31,6 +39,7 @@
   min-height: 260px;
 }
 
+/* 적 하나. flex: 1 1 280px — 280px를 바탕으로 늘어나고 줄어듭니다. 쓰러질 때 서서히 흐려집니다. */
 .enemy {
   flex: 1 1 280px;
   max-width: 520px;
@@ -50,20 +59,25 @@
   object-fit: cover;
   opacity: 0.5;
   transform: translate(-50%, -50%);
+
+  /* 가운데만 보이고 가장자리로 갈수록 사라지게 가립니다(둥근 마스크). */
   mask-image: radial-gradient(closest-side, #000 55%, transparent);
   pointer-events: none;
 }
 
+/* 그림 위의 글자(그림이 아닌 모든 자식)에 어두운 그림자를 넣어 읽기 쉽게 합니다. */
 .enemy__inner > :not(.enemy__art) {
   text-shadow:
     0 1px 3px #000,
     0 0 12px #000;
 }
 
+/* 쓰러진 적의 그림은 더 흐리게 */
 .enemy--dead .enemy__art {
   opacity: 0.2;
 }
 
+/* 적의 내용 묶음. isolation: isolate로 새 쌓임 맥락을 만들어, z-index: -1인 그림이 이 묶음 뒤로만 가게 합니다(화면 바탕 뒤로 숨지 않게). */
 .enemy__inner {
   position: relative;
   isolation: isolate;
@@ -74,10 +88,12 @@
   text-align: center;
 }
 
+/* 쓰러진 적 */
 .enemy--dead {
   opacity: 0.35;
 }
 
+/* 다음 행동 예고. 높이를 잡아 두어 내용이 바뀌어도 아래가 흔들리지 않습니다. */
 .enemy__intent {
   display: grid;
   justify-items: center;
@@ -85,6 +101,7 @@
   min-height: 64px;
 }
 
+/* 예고한 행동(예: "공격 12") */
 .enemy__action {
   color: var(--signal);
   font-size: 1.25rem;
@@ -92,10 +109,12 @@
   letter-spacing: 0.02em;
 }
 
+/* 행동 이름 */
 .enemy__intent-name {
   font-size: var(--fs-xs);
 }
 
+/* 이름(영문 크게, 한글 작게) */
 .enemy__name {
   display: grid;
   justify-items: center;
@@ -103,6 +122,7 @@
   font-weight: 400;
 }
 
+/* 영문 이름의 최대 크기. 보스는 더 큽니다. */
 .enemy__en {
   --fit-max: 4rem;
 }
@@ -111,27 +131,33 @@
   --fit-max: 6rem;
 }
 
+/* 한글 이름 */
 .enemy__ko {
   font-size: 1.125rem;
 }
 
+/* 방어 수치 */
 .enemy__block {
   font-weight: 600;
 }
 
+/* 천적 안내 */
 .enemy__nemesis {
   max-width: 30em;
   color: var(--muted);
 }
 
+/* "이 적을 고르기" 버튼 */
 .enemy__target {
   margin-top: 6px;
 }
 
+/* 체력 막대(적과 나 모두) */
 .bar {
   width: min(260px, 100%);
 }
 
+/* 라벨과 수치 */
 .bar__text {
   display: flex;
   justify-content: space-between;
@@ -139,18 +165,21 @@
   margin-bottom: 4px;
 }
 
+/* 수치 */
 .bar__value {
   font-family: var(--font-display);
   font-size: 1.375rem;
   line-height: 1;
 }
 
+/* 막대의 바탕(가는 선) */
 .bar__track {
   display: block;
   height: 2px;
   background: var(--line);
 }
 
+/* 채워진 부분. 폭은 --ratio(남은 체력 비율, 0~1)로 정하고 줄어들 때 부드럽게 바뀝니다. */
 .bar__fill {
   display: block;
   height: 100%;
@@ -159,6 +188,7 @@
   transition: width 0.6s var(--ease);
 }
 
+/* 상태 이상 목록 */
 .statuses {
   display: flex;
   flex-wrap: wrap;
@@ -166,6 +196,7 @@
   gap: 6px;
 }
 
+/* 상태 이상 하나(알약 모양) */
 .status {
   padding: 2px 9px;
   border: 1px solid var(--line);
@@ -173,6 +204,7 @@
   font-size: var(--fs-xs);
 }
 
+/* 해로운 상태는 신호색 테두리 */
 .status--vulnerable,
 .status--erosion,
 .status--weak,
@@ -189,12 +221,14 @@
   font-size: var(--fs-s);
 }
 
+/* 기록 목록 */
 .battle__log ol {
   display: grid;
   gap: 6px;
   margin-top: 8px;
 }
 
+/* 지난 기록은 흐리게, 가장 최근 것만 진하게 */
 .battle__log li {
   color: var(--muted);
 }
@@ -203,12 +237,13 @@
   color: var(--fg);
 }
 
+/* 적의 행동 앞에 신호색 줄표를 붙입니다(::before로 넣은 장식이라 낭독기가 읽는 글은 그대로). */
 .log--enemy::before {
   content: "— ";
   color: var(--signal);
 }
 
-/* 나 */
+/* 나: 체력 · 에너지 · 더미 · 턴 넘기기 */
 .battle__player {
   grid-area: player;
   display: grid;
@@ -219,34 +254,41 @@
   border-top: 1px solid var(--line);
 }
 
+/* 체력과 상태 */
 .player__vitals {
   display: grid;
   gap: 6px;
 }
 
+/* 내 상태는 왼쪽 정렬 */
 .player__vitals .statuses {
   justify-content: start;
 }
 
+/* 방어 수치 */
 .player__block {
   font-weight: 600;
 }
 
+/* 에너지 */
 .player__energy {
   display: grid;
   justify-items: center;
 }
 
+/* 에너지 숫자(크게) */
 .player__energy-value {
   font-size: 3rem;
   letter-spacing: 0.04em;
 }
 
+/* 더미 버튼들(뽑을 카드·버린 카드·사라진 카드) */
 .player__piles {
   display: flex;
   gap: 8px;
 }
 
+/* 더미 버튼 하나 */
 .pile {
   display: grid;
   justify-items: center;
@@ -257,22 +299,26 @@
   border-radius: 6px;
 }
 
+/* 마우스를 올리면 테두리를 진하게 */
 .pile:hover {
   border-color: var(--fg);
 }
 
+/* 장수 */
 .pile__count {
   font-family: var(--font-display);
   font-size: 1.5rem;
   line-height: 1;
 }
 
+/* 무구 버튼 줄 */
 .player__arms ul {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
+/* 무구 버튼: 왼쪽 작은 그림, 오른쪽 이름·비용·효과 */
 .arm {
   display: grid;
   grid-template-columns: 40px 1fr;
@@ -287,20 +333,24 @@
   transition: border-color 0.2s ease-out;
 }
 
+/* 마우스를 올리면 테두리를 진하게 */
 .arm:hover {
   border-color: var(--fg);
 }
 
+/* 고른 무구(대상을 정하는 중) */
 .arm[aria-pressed="true"] {
   outline: 3px solid var(--signal);
   outline-offset: 2px;
 }
 
+/* 쓸 수 없는 무구(대기 중·에너지 부족) */
 .arm[aria-disabled="true"] {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
+/* 무구 그림 */
 .arm__art {
   width: 40px;
   height: 52px;
@@ -308,30 +358,36 @@
   border-radius: 3px;
 }
 
+/* 글 묶음 */
 .arm__text {
   display: grid;
   gap: 1px;
   font-size: var(--fs-xs);
 }
 
+/* 이름 */
 .arm__name {
   font-family: var(--font-name);
   font-size: var(--fs-s);
   font-weight: 600;
 }
 
+/* 효과 */
 .arm__effect {
   font-weight: 600;
 }
 
+/* "○○와 함께" 표시 */
 .arm__owner {
   color: var(--signal);
 }
 
+/* 주인과 함께인 무구는 신호색 테두리 */
 .arm--owner {
   border-color: var(--signal);
 }
 
+/* 턴 넘기기 버튼과 안내 */
 .player__turn {
   display: flex;
   flex-wrap: wrap;
@@ -340,6 +396,7 @@
   gap: 8px 16px;
 }
 
+/* 안내 글(예: "대상을 고르세요") */
 .player__hint {
   display: flex;
   align-items: center;
@@ -347,6 +404,7 @@
   font-size: var(--fs-s);
 }
 
+/* 안내가 없으면 숨깁니다. */
 .player__hint:empty {
   display: none;
 }
@@ -356,6 +414,7 @@
   grid-area: hand;
 }
 
+/* 손에 든 카드 줄 */
 .battle__hand {
   display: flex;
   flex-wrap: wrap;
@@ -364,11 +423,13 @@
   padding-top: 20px;
 }
 
+/* 카드가 아래에서 올라오며 나타납니다. --i(몇 번째 카드)만큼 늦게 시작해 차례로 펼쳐집니다. both: 시작 전에도 첫 모습을 유지 */
 .battle__hand > li {
   animation: card-in 0.45s var(--ease) both;
   animation-delay: calc(var(--i) * 40ms);
 }
 
+/* 시작 모습만 적으면(from) 끝 모습은 원래 스타일이 됩니다. */
 @keyframes card-in {
   from {
     opacity: 0;
@@ -376,11 +437,13 @@
   }
 }
 
+/* 손이 비었을 때의 안내 */
 .battle__empty {
   text-align: center;
   padding: 40px 0;
 }
 
+/* 좁은 화면: 한 열로 쌓고 기록을 맨 아래로 보냅니다. */
 @media (width <= 1024px) {
   .battle {
     grid-template-columns: 1fr;
@@ -415,6 +478,7 @@
   }
 }
 
+/* 휴대폰: 간격을 줄이고 더미 버튼이 폭을 나눠 갖게 합니다. */
 @media (width <= 640px) {
   .battle__enemies {
     min-height: 0;
@@ -431,7 +495,7 @@
   }
 }
 
-/* 떠오르는 숫자 (battle-fx.js) */
+/* 떠오르는 숫자(battle-fx.js)를 그리는 층. 화면 전체를 덮지만 누르기는 받지 않습니다. */
 .fx-layer {
   position: fixed;
   inset: 0;
@@ -439,6 +503,7 @@
   pointer-events: none;
 }
 
+/* 떠오르는 숫자 하나. 움직임은 Web Animations API로 줍니다(morph가 모르는 요소라 본문 밖 층에 둠). */
 .fx-float {
   position: absolute;
   font-family: var(--font-display);
@@ -449,14 +514,17 @@
   text-shadow: 0 2px 12px rgb(0 0 0 / 60%);
 }
 
+/* 피해는 신호색 */
 .fx-float--damage {
   color: var(--dark-signal);
 }
 
+/* 회복은 뼈색 */
 .fx-float--heal {
   color: var(--bone);
 }
 
+/* 방어는 작게 */
 .fx-float--block {
   font-family: var(--font-sans);
   font-size: 1rem;
@@ -464,6 +532,7 @@
   color: var(--bone);
 }
 
+/* 전투 화면의 전장 안내 */
 .battle__field {
   flex: 1 1 280px;
   text-align: center;

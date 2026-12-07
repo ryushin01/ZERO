@@ -1,20 +1,28 @@
 /*
+ * 디자인 토큰: 색·글꼴·크기·간격을 이름 붙은 변수(CSS 사용자 지정 속성, --이름)로 모아 둔 파일입니다.
+ * 다른 CSS는 숫자를 직접 쓰지 않고 var(--이름)으로 꺼내 씁니다. 값을 여기서 한 번 바꾸면 모든 화면이 함께 바뀝니다.
+ *
  * 두 톤 위에 신호색 하나. cipher.tv의 먹색과 뼈색을 바탕으로 했습니다.
  * 표면(surface)마다 글자색과 보조색을 바꿔, 어느 화면이든 명도 대비 4.5:1 이상을 지킵니다.
  */
+
+/* :root는 문서 맨 위 요소(html)입니다. 여기 둔 변수는 모든 요소가 물려받습니다. */
 :root {
+  /* 바탕이 되는 세 가지 색: 먹색, 뼈색, 종이색 */
   --ink: #060403;
   --bone: #e9eae4;
   --paper: #f3f2ec;
 
-  /* 어두운 표면 */
+  /* 어두운 표면(처음 화면·전투)의 색. 뒤의 숫자는 바탕색과의 명도 대비입니다(4.5:1 이상이어야 읽기 쉬움). */
   --dark-bg: var(--ink);
   --dark-fg: var(--bone);
   --dark-muted: #9a988f; /* 7.07:1 */
+
+  /* 선 색: 글자색을 18%만 보이게 한 것. rgb(빨강 초록 파랑 / 불투명도) */
   --dark-line: rgb(233 234 228 / 18%);
   --dark-signal: #ff6a33; /* 7.17:1 */
 
-  /* 밝은 표면 */
+  /* 밝은 표면(도감·도움말 등)의 색 */
   --light-bg: var(--bone);
   --light-fg: var(--ink);
   --light-muted: #5b5a55; /* 5.71:1 */
@@ -24,28 +32,48 @@
   /*
    * 영문·숫자는 Alegreya SC, 한글은 마루 부리. 마루 부리는 OFL 예약 이름 때문에 줄인 파일의 이름을 ZeroSerif로 바꿨습니다.
    * 제목·본문·이름이 모두 같은 짝을 쓰고, 받기 전에는 고문서 분위기가 남도록 올드스타일 세리프와 운영체제 명조로 잇습니다.
+   * 글꼴 이름은 앞에서부터 차례로 찾아, 있는 첫 글꼴을 씁니다(마지막 serif는 "아무 명조체").
    */
   --font-display:
     "Alegreya SC", "ZeroSerif", garamond, baskerville, "AppleMyungjo", "Noto Serif CJK KR", "Noto Serif KR", "Batang",
     serif;
+
+  /* 쓰임새별 이름. 지금은 모두 같은 글꼴이지만, 나중에 본문만 바꾸고 싶을 때 여기만 고치면 됩니다. */
   --font-serif-ko: var(--font-display);
   --font-name: var(--font-display);
   --font-sans: var(--font-display);
-  --fs-xxs: 0.6875rem; /* 11 */
-  --fs-xs: 0.75rem; /* 12 */
-  --fs-s: 0.875rem;
-  --fs-m: 1rem;
-  --fs-l: 1.5rem;
+
+  /* 글자 크기. rem은 문서 기본 글자 크기(보통 16px)의 배수라, 사용자가 브라우저 글자 크기를 키우면 함께 커집니다. */
+  --fs-xxs: 0.6875rem; /* 11px */
+  --fs-xs: 0.75rem; /* 12px */
+  --fs-s: 0.875rem; /* 14px */
+  --fs-m: 1rem; /* 16px */
+  --fs-l: 1.5rem; /* 24px */
+
+  /* clamp(최소, 기준, 최대): 화면 폭(vw)에 따라 커지되 최소와 최대 사이에 머뭅니다. */
   --fs-xl: clamp(2rem, 5vw, 3.5rem);
   --fs-xxl: clamp(3rem, 12vw, 9rem);
+
+  /* 자간(글자 사이). em은 그 글자 크기의 배수입니다. */
   --tracking-wide: 0.14em;
   --tracking-label: 0.08em;
+
+  /* 화면 가장자리 여백, 머리말 높이 */
   --gutter: clamp(16px, 2vw, 24px);
   --header-h: 56px;
+
+  /* 움직임의 빠르기 곡선: 빠르게 시작해 부드럽게 멈춥니다. */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* 키보드 초점 테두리. currentcolor는 "지금 글자색"이라 어느 표면에서도 보입니다. */
   --focus: 2px solid currentcolor;
 }
 
+/*
+ * 표면 고르기. body에 data-surface="dark"나 "light"를 붙이면(app/render/app.js가 화면마다 붙임)
+ * 아래 다섯 변수(--bg, --fg, --muted, --line, --signal)가 그 표면의 색으로 바뀝니다.
+ * 다른 CSS는 이 다섯 변수만 쓰므로 표면이 바뀌어도 고칠 것이 없습니다.
+ */
 [data-surface="dark"] {
   --bg: var(--dark-bg);
   --fg: var(--dark-fg);
@@ -53,9 +81,11 @@
   --line: var(--dark-line);
   --signal: var(--dark-signal);
 
+  /* 브라우저가 그리는 것(스크롤 막대, 입력칸 기본 모양)도 어두운 쪽으로 맞춥니다. */
   color-scheme: dark;
 }
 
+/* 밝은 표면 */
 [data-surface="light"] {
   --bg: var(--light-bg);
   --fg: var(--light-fg);

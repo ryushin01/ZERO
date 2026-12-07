@@ -1,9 +1,16 @@
+/*
+ * 처음 화면(pages/title): 가운데 큰 제목 ZERO와 시작 버튼, 그 둘레를 카드 그림들이 고리 모양으로 돕니다.
+ * 그림의 자리는 자바스크립트가 매 프레임 옮기지만, CSS만으로도 고리 모양이 되게 미리 놓아 둡니다.
+ */
+
+/* 두 줄: 무대(남는 높이 전부, 1fr)와 바닥 글(내용만큼, auto) */
 .title {
   display: grid;
   grid-template-rows: 1fr auto;
   min-height: calc(100svh - var(--header-h) - 88px);
 }
 
+/* 무대: 제목을 한가운데에 놓고(place-items: center), 밖으로 나간 그림은 자릅니다. */
 .title__stage {
   position: relative;
   display: grid;
@@ -12,6 +19,7 @@
   overflow: hidden;
 }
 
+/* 그림 고리가 놓이는 층: 무대를 꽉 채우고, 누르기는 받지 않습니다(뒤의 버튼을 가리지 않게). */
 .title__ring {
   position: absolute;
   inset: 0;
@@ -19,6 +27,7 @@
   pointer-events: none;
 }
 
+/* 그림 한 장. --w(폭), --i(몇 번째), --n(모두 몇 장)은 자바스크립트가 요소마다 넣어 주는 변수입니다. */
 .title__tile {
   position: absolute;
   top: 50%;
@@ -26,12 +35,18 @@
   width: var(--w);
   margin: 0;
 
-  /* 자바스크립트가 자리를 잡기 전에도 고리 모양이 되도록 각도로 미리 놓습니다. */
+  /*
+   * 자바스크립트가 자리를 잡기 전에도 고리 모양이 되도록 각도로 미리 놓습니다.
+   * 읽는 순서: 가운데로 옮김 → (i/n)바퀴 돌림 → 반지름만큼 밀어냄 → 같은 각도만큼 되돌려 그림을 똑바로 세움
+   */
   transform: translate(-50%, -50%) rotate(calc(var(--i) / var(--n) * 360deg)) translateX(min(42vw, 620px))
     rotate(calc(var(--i) / var(--n) * -360deg));
+
+  /* "이 요소는 transform이 자주 바뀐다"고 브라우저에 미리 알려, 따로 그릴 층을 준비하게 합니다. */
   will-change: transform;
 }
 
+/* 그림: 세로로 긴 비율로 자릅니다. */
 .title__tile img {
   width: 100%;
 
@@ -42,12 +57,14 @@
   border-radius: 4px;
 }
 
+/* 그림 아래 이름 */
 .title__tile figcaption {
   margin-top: 4px;
   font-size: 0.5625rem;
   color: var(--muted);
 }
 
+/* 가운데 묶음(제목·한 줄 소개·버튼). 그림들보다 위에 오도록 z-index를 높게 둡니다. */
 .title__center {
   position: relative;
   z-index: 200;
@@ -59,8 +76,8 @@
   text-align: center;
 }
 
+/* 그림 위에서도 글자가 읽히도록 가운데를 어둡게 덮습니다(가운데는 먹색, 바깥으로 갈수록 투명한 둥근 그러데이션). */
 .title__center::before {
-  /* 그림 위에서도 글자가 읽히도록 가운데를 어둡게 덮습니다. */
   content: "";
   position: absolute;
   inset: -40px;
@@ -68,6 +85,7 @@
   background: radial-gradient(closest-side, var(--ink) 55%, transparent);
 }
 
+/* 큰 제목. 자간을 넓히면 마지막 글자 뒤에도 빈칸이 생겨 한쪽으로 쏠려 보이므로, 그만큼 오른쪽 여백을 당깁니다. */
 .title__heading .display {
   display: block;
   font-size: var(--fs-xxl);
@@ -75,24 +93,29 @@
   margin-right: -0.22em;
 }
 
+/* 한 줄 소개(영문·한글) */
 .title__tagline {
   display: grid;
   gap: 12px;
 }
 
+/* 영문 소개 */
 .title__tagline .display {
   font-size: clamp(1.125rem, 2.6vw, 1.75rem);
   line-height: 1.25;
 }
 
+/* 한글 소개 */
 .title__tagline .serif {
   color: var(--muted);
 }
 
+/* 버튼 아래 작은 안내 글 */
 .title__actions .label {
   opacity: 0.7;
 }
 
+/* 바닥 글(출처 링크, 움직임 설정) */
 .title__foot {
   position: relative;
   z-index: 300;
@@ -104,6 +127,7 @@
   color: var(--muted);
 }
 
+/* 움직임 켜기·끄기 버튼. 누르는 높이 44px */
 .title__motion {
   min-height: 44px;
   color: var(--muted);
@@ -111,10 +135,12 @@
   text-underline-offset: 0.3em;
 }
 
+/* 마우스를 올리면 진하게 */
 .title__motion:hover {
   color: var(--fg);
 }
 
+/* 좁은 화면: 그림을 줄이고 이름을 숨기며, 제목 자간을 좁힙니다. */
 @media (width <= 640px) {
   .title__stage {
     min-height: 620px;

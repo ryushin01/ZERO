@@ -1,4 +1,9 @@
-/* 쉼터 · 성소 · 사건 */
+/*
+ * 한 판의 전투 밖 화면들(pages/run): 쉼터·성소·사건(.scene, .choice), 보상(.reward), 카드 고르기(.pick),
+ * 결과(.end), 장착(.gear). 지도는 map-view.css, 전투는 battle-view.css에 있습니다.
+ */
+
+/* 쉼터 · 성소 · 사건: 가운데로 모은 한 칸 */
 .scene {
   display: grid;
   justify-items: center;
@@ -6,12 +11,14 @@
   margin: 0 auto;
 }
 
+/* 그림이 있는 사건: 왼쪽 그림(5), 오른쪽 글(6) */
 .scene--art {
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   align-items: start;
   gap: 48px;
 }
 
+/* 그림: 잘리지 않게 통째로, 화면 높이의 72%까지 */
 .scene__art img {
   width: 100%;
 
@@ -22,10 +29,12 @@
   background: var(--ink);
 }
 
+/* 그림 설명 */
 .scene__art figcaption {
   margin-top: 8px;
 }
 
+/* 글 묶음. container-type: 이 칸의 폭으로 영문 제목(.fit) 크기를 정합니다. */
 .scene__body {
   container-type: inline-size;
   width: 100%;
@@ -36,24 +45,29 @@
   justify-items: center;
 }
 
+/* 그림이 있으면 글은 왼쪽 정렬 */
 .scene--art .scene__body {
   text-align: left;
   justify-items: start;
 }
 
+/* 영문 제목의 최대 크기 */
 .scene__en {
   --fit-max: 3.5rem;
 }
 
+/* 한글 제목 */
 .scene__title {
   font-size: var(--fs-l);
   font-weight: 400;
 }
 
+/* 이야기 글 */
 .scene__lead {
   font-size: 1.0625rem;
 }
 
+/* 선택지 목록 */
 .choices {
   display: grid;
   gap: 12px;
@@ -61,6 +75,7 @@
   margin-top: 8px;
 }
 
+/* 선택지 버튼: 위에 이름, 아래에 결과 설명. 누르는 높이 64px */
 .choice {
   display: grid;
   gap: 2px;
@@ -75,33 +90,38 @@
     color 0.2s ease-out;
 }
 
+/* 마우스를 올리면 색을 뒤집습니다. */
 .choice:hover {
   background: var(--fg);
   color: var(--bg);
 }
 
+/* 선택지 이름 */
 .choice__label {
   font-family: var(--font-serif-ko);
   font-size: 1.125rem;
   font-weight: 600;
 }
 
+/* 결과 설명 */
 .choice__detail {
   font-size: var(--fs-s);
 }
 
+/* 고를 수 없는 선택지(금화 부족 등) */
 .choice[aria-disabled="true"] {
   border-color: var(--line);
   color: var(--muted);
   cursor: not-allowed;
 }
 
+/* 고를 수 없으면 마우스를 올려도 그대로 */
 .choice[aria-disabled="true"]:hover {
   background: none;
   color: var(--muted);
 }
 
-/* 보상 */
+/* 보상: 카드·유물·무구 묶음마다 제목과 목록 */
 .reward__group {
   display: grid;
   justify-items: center;
@@ -109,6 +129,7 @@
   margin-bottom: 48px;
 }
 
+/* 보상 카드 줄 */
 .reward__cards {
   display: flex;
   flex-wrap: wrap;
@@ -116,18 +137,21 @@
   gap: 24px;
 }
 
+/* 카드와 그 아래 "자세히" 버튼 */
 .reward__cards > li {
   display: grid;
   justify-items: center;
   gap: 8px;
 }
 
+/* "자세히" 버튼 */
 .reward__more {
   min-height: 36px;
   padding: 4px 12px;
   font-size: var(--fs-xs);
 }
 
+/* 유물 줄 */
 .reward__relics {
   display: flex;
   flex-wrap: wrap;
@@ -135,6 +159,7 @@
   gap: 24px;
 }
 
+/* 무구 줄 */
 .reward__arms {
   display: flex;
   flex-wrap: wrap;
@@ -142,6 +167,7 @@
   gap: 24px;
 }
 
+/* 무구·유물 카드의 폭 */
 .reward__arms > li {
   width: min(300px, 100%);
 }
@@ -150,7 +176,7 @@
   width: min(280px, 100%);
 }
 
-/* 카드 고르기 */
+/* 카드 고르기(강화·제거할 카드): 안내와 고른 카드 미리보기를 머리말 아래에 붙여 둡니다(sticky). */
 .pick__bar {
   position: sticky;
   top: var(--header-h);
@@ -166,12 +192,14 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* 고른 카드의 강화 전 → 후 */
 .pick__preview {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
+/* 고를 카드들의 격자 */
 .pick__cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
@@ -181,11 +209,12 @@
   margin: 0 auto;
 }
 
-/* 결과 */
+/* 결과 화면의 큰 영문 제목(VICTORY·DEFEAT). .page-head .display보다 우선하게 !important를 씁니다. */
 .end__en {
   font-size: clamp(2.5rem, 9vw, 7rem) !important;
 }
 
+/* 판의 기록(층·처치·시간 등) */
 .end__stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -195,22 +224,26 @@
   text-align: center;
 }
 
+/* 값 */
 .end__stats dd {
   font-family: var(--font-serif-ko);
   font-size: 1.125rem;
 }
 
+/* "복사했습니다" 안내가 뜨는 자리. 높이를 미리 잡아 두어 글이 생겨도 아래가 밀리지 않습니다. */
 .end__copied {
   min-height: 1.3em;
   margin-top: 12px;
   text-align: center;
 }
 
+/* 마지막 덱 제목 */
 .end__deck-title {
   margin: 48px 0 16px;
   text-align: center;
 }
 
+/* 지난 판 기록 */
 .end__history {
   display: grid;
   gap: 4px;
@@ -220,6 +253,7 @@
   text-align: center;
 }
 
+/* 마지막 덱 */
 .end__deck {
   display: flex;
   flex-wrap: wrap;
@@ -227,6 +261,7 @@
   gap: 12px;
 }
 
+/* 좁은 화면: 사건을 한 칸으로 쌓고, 고르는 카드를 작게 */
 @media (width <= 900px) {
   .scene--art {
     grid-template-columns: 1fr;
@@ -238,6 +273,7 @@
   }
 }
 
+/* 장착 화면: 무구 칸과 동반자 칸 */
 .gear__slots {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -245,17 +281,20 @@
   margin-bottom: 32px;
 }
 
+/* 칸 하나 */
 .gear__slot {
   display: grid;
   gap: 10px;
   align-content: start;
 }
 
+/* 끼울 수 있는 것들 */
 .gear__options {
   display: grid;
   gap: 8px;
 }
 
+/* 선택지 모양을 그대로 쓰되 줄 간격만 맞춥니다. */
 .gear__options .choice {
   display: grid;
   gap: 2px;
@@ -263,6 +302,7 @@
   text-align: left;
 }
 
+/* 지금 끼운 것: 안쪽 그림자로 테두리를 두껍게 보이게 합니다(크기는 변하지 않음). */
 .gear__options .choice[aria-pressed="true"] {
   border-color: var(--fg);
   box-shadow: inset 0 0 0 1px var(--fg);

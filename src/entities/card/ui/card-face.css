@@ -1,6 +1,14 @@
+/*
+ * 카드 앞면(entities/card/ui/card-face.js). 손패·보상·도감·덱 보기가 모두 이 모양을 씁니다.
+ * 크기는 변수 --card-w(카드 폭) 하나로 정합니다. 그림 높이·글자 크기가 이 값에서 계산되므로,
+ * 폭만 바꾸면 카드 전체가 같은 비율로 커지고 작아집니다.
+ */
+
+/* 카드 한 장. 위에서 아래로 쌓는 flex 상자(그림 → 글)입니다. 카드는 어느 표면에서도 종이색 바탕에 먹색 글자입니다. */
 .card {
   --card-w: 168px;
 
+  /* 비용 동그라미·배지를 카드 모서리에 띄워 놓기 위한 기준(absolute인 자식의 기준 상자가 됨) */
   position: relative;
   display: flex;
   flex-direction: column;
@@ -9,6 +17,8 @@
   /* 기본은 5:7.4 비율이고, 효과 글이 길면 카드가 아래로 조금 길어집니다. */
   min-height: calc(var(--card-w) * 1.48);
   padding: 0;
+
+  /* 그림이 둥근 모서리 밖으로 나가지 않게 자릅니다. */
   overflow: hidden;
   background: var(--paper);
   color: var(--ink);
@@ -17,12 +27,15 @@
   text-align: left;
   font-family: var(--font-sans);
   line-height: 1.35;
+
+  /* 올라오기·그림자·흐려짐을 부드럽게 바꿉니다. */
   transition:
     transform 0.35s var(--ease),
     box-shadow 0.35s var(--ease),
     opacity 0.2s ease-out;
 }
 
+/* 작은 카드(목록·덱 보기). 그림 칸을 조금 낮춰 글 자리를 남깁니다. */
 .card--s {
   --card-w: 136px;
 }
@@ -31,11 +44,14 @@
   height: calc(var(--card-w) * 0.5);
 }
 
+/* 큰 카드(카드 상세의 강화 전·후 비교) */
 .card--l {
   --card-w: 220px;
 }
 
+/* 누를 수 있는 카드(<button>)에 마우스를 올리거나 키보드 초점이 가면 위로 올라옵니다. */
 button.card:hover,
+/* 키보드 초점 테두리 */
 button.card:focus-visible {
   transform: translateY(-10px);
   box-shadow: 0 18px 40px -16px rgb(0 0 0 / 60%);
@@ -46,22 +62,26 @@ button.card:focus-visible {
   outline-offset: 3px;
 }
 
+/* 고른 카드(대상을 정하려고 집어 든 상태): 더 높이 올라오고 신호색 테두리 */
 button.card[aria-pressed="true"] {
   transform: translateY(-22px);
   outline: 3px solid var(--signal);
   outline-offset: 3px;
 }
 
+/* 낼 수 없는 카드(에너지 부족 등): 흐리게. 초점은 받으므로 누르면 이유를 알려 줄 수 있습니다. */
 button.card[aria-disabled="true"] {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
+/* 낼 수 없는 카드는 올라오지 않습니다. */
 button.card[aria-disabled="true"]:hover {
   transform: none;
   box-shadow: none;
 }
 
+/* 비용 동그라미(왼쪽 위). place-items: center로 숫자를 한가운데에 놓습니다. */
 .card__cost {
   position: absolute;
   top: 6px;
@@ -80,6 +100,7 @@ button.card[aria-disabled="true"]:hover {
   line-height: 1;
 }
 
+/* 그림 칸. 마크업에서는 글 뒤에 있지만(낭독기가 이름부터 읽게) order: -1로 화면에서는 맨 위에 놓습니다. */
 .card__art {
   position: relative;
   order: -1;
@@ -92,6 +113,7 @@ button.card[aria-disabled="true"]:hover {
   background: var(--ink);
 }
 
+/* 그림은 칸을 꽉 채우고(cover: 넘치는 부분은 자름), 초점은 위쪽 22%(얼굴이 있는 곳)에 둡니다. */
 .card__art img {
   width: 100%;
   height: 100%;
@@ -100,11 +122,13 @@ button.card[aria-disabled="true"]:hover {
   transition: transform 0.5s var(--ease);
 }
 
+/* 카드가 올라올 때 그림도 살짝 커집니다. */
 button.card:hover .card__art img,
 button.card:focus-visible .card__art img {
   transform: scale(1.04);
 }
 
+/* 글 칸: 남은 높이를 차지합니다(flex: 1 0 auto — 늘어나되 줄어들지는 않음). */
 .card__body {
   display: flex;
   flex: 1 0 auto;
@@ -114,14 +138,15 @@ button.card:focus-visible .card__art img {
   padding: 7px 9px 8px;
 }
 
+/* 계열·종류 줄. 이름보다 위에 보이게 order: -1 */
 .card__meta {
   order: -1;
   font-size: 0.625rem;
   color: #5b5a55;
 }
 
+/* 이름. 긴 이름(8 사슴 재규어 발톱 등)도 한 줄에 들어가도록 글자 수(--len)로 줄입니다. */
 .card__name {
-  /* 긴 이름(8 사슴 재규어 발톱 등)도 한 줄에 들어가도록 글자 수(--len)로 줄입니다. */
   font-family: var(--font-name);
   font-size: min(calc(var(--card-w) * 0.092), calc((var(--card-w) - 20px) / var(--len, 6)));
   font-weight: 600;
@@ -129,11 +154,13 @@ button.card:focus-visible .card__art img {
   white-space: nowrap;
 }
 
+/* 강화한 카드의 + 표시 */
 .card__plus {
   margin-left: 2px;
   color: var(--light-signal);
 }
 
+/* 영문 이름: 넘치면 …로 줄입니다(text-overflow: ellipsis는 nowrap·overflow: hidden과 함께 써야 함). */
 .card__en {
   font-size: 0.625rem;
   letter-spacing: 0.16em;
@@ -143,6 +170,7 @@ button.card:focus-visible .card__art img {
   text-overflow: ellipsis;
 }
 
+/* 효과 글. 남은 높이의 가운데에 놓고, 글자 크기는 카드 폭을 따르되 11px보다 작아지지 않습니다. */
 .card__text {
   display: flex;
   flex: 1;
@@ -156,25 +184,30 @@ button.card:focus-visible .card__art img {
   line-height: 1.3;
 }
 
+/* 맨 아래 줄(속성·희귀도) */
 .card__foot {
   font-size: 0.5625rem;
   color: #5b5a55;
 }
 
+/* 속성 한자 표시 */
 .card__mark {
   font-family: var(--font-serif-ko);
   font-size: 0.75rem;
   color: var(--ink);
 }
 
+/* 전설 카드: 이중선 테두리 */
 .card--legend {
   border: 3px double var(--ink);
 }
 
+/* 히든 카드: 붉은 이중선 */
 .card--hidden {
   border: 3px double #a3161a;
 }
 
+/* 전설·히든 카드의 비용 동그라미에 고리를 두릅니다. box-shadow를 두 겹(종이색 2px, 먹색 3px)으로 겹쳐 고리처럼 보이게 합니다. */
 .card--legend .card__cost,
 .card--hidden .card__cost {
   box-shadow:
@@ -182,6 +215,7 @@ button.card:focus-visible .card__art img {
     0 0 0 3px var(--ink);
 }
 
+/* 공명·울림 표시(오른쪽 위) */
 .card__chain {
   position: absolute;
   top: 8px;
@@ -194,6 +228,7 @@ button.card:focus-visible .card__art img {
   font-size: 0.625rem;
 }
 
+/* 그 밖의 배지(오른쪽 위) */
 .card__badge {
   position: absolute;
   top: 8px;
@@ -206,8 +241,8 @@ button.card:focus-visible .card__art img {
   font-size: 0.625rem;
 }
 
+/* 그림 아래쪽에 붙는 띠(장착한 무구 등). 그림 칸의 높이는 카드 폭으로 정해지므로, 카드가 길어져도 그림 아래쪽에 붙어 있습니다. */
 .card__note {
-  /* 그림 칸의 높이는 카드 폭으로 정해지므로, 카드가 길어져도 그림 아래쪽에 붙어 있습니다. */
   position: absolute;
   top: calc(var(--card-w) * 0.65 - 22px);
   left: 6px;
@@ -220,6 +255,7 @@ button.card:focus-visible .card__art img {
   text-align: center;
 }
 
+/* 좁은 화면(휴대폰): 카드를 줄입니다. 변수만 바꾸면 나머지는 따라옵니다. */
 @media (width <= 640px) {
   .card {
     --card-w: 120px;

@@ -1,13 +1,20 @@
+/* 머리말(widgets/site-header): 왼쪽 로고, 가운데 지금 상황(예: "1장 · 3층"), 오른쪽 메뉴 */
+
+/* 화면 위에 고정합니다. inset: 0 0 auto는 위·좌우를 0으로 붙이고 아래는 높이에 맡긴다는 뜻입니다. */
 .site-header {
   position: fixed;
   inset: 0 0 auto;
   z-index: 20;
   display: grid;
+
+  /* 세 칸: 양옆이 같은 폭(1fr)이라 가운데 칸이 늘 화면 한가운데에 옵니다. */
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 16px;
   height: var(--header-h);
   padding: 0 var(--gutter);
+
+  /* 바탕색을 88%만 칠하고(color-mix로 투명과 섞음) 뒤를 흐리게(blur) 해, 스크롤되는 내용이 은은히 비칩니다. */
   background: color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter: blur(10px);
   color: var(--fg);
@@ -16,6 +23,7 @@
     color 0.5s var(--ease);
 }
 
+/* 로고 링크. 누르는 높이 44px */
 .site-header__brand {
   display: inline-flex;
   align-items: center;
@@ -32,6 +40,7 @@
   height: 30px;
 }
 
+/* 지금 상황 글: 길면 …로 줄입니다. */
 .site-header__context {
   text-align: center;
   white-space: nowrap;
@@ -40,15 +49,18 @@
   max-width: 44vw;
 }
 
+/* 메뉴: 오른쪽 끝에 붙입니다. */
 .site-header__nav {
   justify-self: end;
 }
 
+/* 메뉴 항목 사이 간격은 화면 폭에 따라 12~36px */
 .site-header__nav ul {
   display: flex;
   gap: clamp(12px, 2.5vw, 36px);
 }
 
+/* 메뉴 링크 */
 .site-header__link {
   display: inline-flex;
   align-items: center;
@@ -60,15 +72,18 @@
   transition: opacity 0.2s ease-out;
 }
 
+/* 마우스를 올리면 흐리게 */
 .site-header__link:hover {
   opacity: 0.55;
 }
 
+/* 지금 보고 있는 화면의 링크(aria-current="page")에 밑줄 */
 .site-header__link[aria-current="page"] {
   text-decoration: underline;
   text-underline-offset: 0.4em;
 }
 
+/* 좁은 화면: 가운데 상황 글을 숨기고 두 칸으로 */
 @media (width <= 640px) {
   .site-header {
     grid-template-columns: auto 1fr;

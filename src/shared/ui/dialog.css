@@ -1,6 +1,14 @@
+/*
+ * 대화상자(네이티브 <dialog>)의 공용 모양. 카드 상세·덱 보기가 씁니다(shared/ui/dialog.js).
+ * 어느 표면에서 열어도 밝은 종이색으로 그리므로, 표면 변수(--bg 등) 대신 밝은 표면의 값(--light-*)을 직접 씁니다.
+ */
+
+/* 상자: 폭은 960px와 "화면 폭 - 32px" 가운데 작은 쪽, 높이는 화면을 넘지 않게 하고 넘치면 안에서 스크롤합니다. */
 .dialog {
   width: min(960px, calc(100vw - 32px));
   max-height: calc(100svh - 48px);
+
+  /* showModal()로 연 dialog는 margin: auto로 화면 가운데에 놓입니다. */
   margin: auto;
   padding: 0;
   border: 1px solid var(--light-fg);
@@ -10,14 +18,17 @@
   overflow: auto;
 }
 
+/* 넓은 대화상자(덱 보기) */
 .dialog--wide {
   width: min(1200px, calc(100vw - 32px));
 }
 
+/* 대화상자 뒤를 덮는 어두운 막. ::backdrop은 showModal()로 열었을 때만 생깁니다. */
 .dialog::backdrop {
   background: rgb(6 4 3 / 78%);
 }
 
+/* 머리 줄(제목과 닫기 버튼): 내용을 스크롤해도 위에 붙어 있습니다(sticky). */
 .dialog__head {
   position: sticky;
   top: 0;
@@ -31,17 +42,20 @@
   border-bottom: 1px solid var(--light-line);
 }
 
+/* 제목 */
 .dialog__title {
   font-family: var(--font-serif-ko);
   font-size: 1.125rem;
   font-weight: 600;
 }
 
+/* 닫기 버튼 */
 .dialog__close {
   min-height: 40px;
   padding: 6px 16px;
 }
 
+/* 내용 */
 .dialog__body {
   padding: 20px;
 }
