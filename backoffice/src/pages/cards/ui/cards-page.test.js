@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 
 import { emptyBalance } from "#shared/lib/balance/index.js";
