@@ -573,7 +573,7 @@ export const HIDDEN_ARMAMENTS = [
     id: "soul-sword",
     name: "영혼의 검",
     owner: "유신",
-    owners: ["yushin"],
+    owners: ["ryushin"],
     pantheon: "hidden",
     cost: 0,
     cooldown: 1,

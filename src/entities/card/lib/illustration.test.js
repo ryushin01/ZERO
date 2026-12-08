@@ -30,7 +30,7 @@ describe("cardArt", () => {
   it("카드마다 자기 그림을 쓰고, 히든 카드는 허락받은 그림 파일을 씁니다", () => {
     const odin = FIGURE_CARDS.find((card) => card.figureSlug === "odin");
     expect(cardArt(/** @type {any} */ (odin)).src).toBe("/illust/l/figure-odin.webp");
-    expect(cardArt(HIDDEN_CARDS[0]).src).toBe("/art/hidden/yushin.jpg");
+    expect(cardArt(HIDDEN_CARDS[0]).src).toBe("/art/hidden/ryushin.jpg");
   });
 
   // 그림 표에 없는 카드는 깨진 그림 대신 서가 그림을 씁니다.

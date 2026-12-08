@@ -26,11 +26,11 @@ describe("recordRun", () => {
   // 히든 카드는 서가 진행도(seen)가 아니라 따로 찾은 목록(found)에
   it("히든 카드는 서가 복원과 따로 찾은 목록에 남깁니다", () => {
     const run = createRun({ seed: 1, guide: "greek" });
-    run.deck.push({ uid: "y", id: "yushin", up: false });
+    run.deck.push({ uid: "y", id: "ryushin", up: false });
     const { records, run: next } = recordRun(emptyRecords(), run);
-    expect(records.seen).not.toContain("yushin");
-    expect(records.found).toEqual(["yushin"]);
-    expect(next.discovered).not.toContain("yushin");
+    expect(records.seen).not.toContain("ryushin");
+    expect(records.found).toEqual(["ryushin"]);
+    expect(next.discovered).not.toContain("ryushin");
   });
 
   // 끝난 판에는 recorded 표시가 붙어, 다시 넘겨도 판 수가 늘지 않습니다(결과 화면을 새로 고쳐도 한 번만 셈).
@@ -201,9 +201,9 @@ describe("카드 통계", () => {
   // 셀 수 없는 카드는 건너뛰고, 저장된 통계의 틀린 값은 고칩니다(고른 횟수가 제시 횟수보다 많을 수 없음 등).
   it("히든 카드와 지금 없는 카드는 세지 않고, 망가진 저장 값은 고쳐 읽습니다", () => {
     const base = createRun({ seed: 7, guide: "greek", hidden: true });
-    const run = { ...base, phase: "victory", offers: ["no-such-card", "yushin"], picks: ["no-such-card"] };
+    const run = { ...base, phase: "victory", offers: ["no-such-card", "ryushin"], picks: ["no-such-card"] };
     const { records } = recordRun(emptyRecords(), run);
-    expect(records.cards.yushin).toBeUndefined();
+    expect(records.cards.ryushin).toBeUndefined();
     expect(records.cards["no-such-card"]).toBeUndefined();
 
     const fixed = normalizeRecords({

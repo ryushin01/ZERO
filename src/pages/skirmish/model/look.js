@@ -16,6 +16,7 @@ import { living } from "./skirmish.js";
 /** 종류마다 다른 막대 높이(신이 가장 큼) */
 const TALL = /** @type {Record<string, number>} */ ({
   boss: 1.7,
+  transcendent: 1.7,
   god: 1.5,
   monster: 1.3,
   hero: 1.2,

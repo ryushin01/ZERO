@@ -97,10 +97,10 @@ describe("피규어 게임 묶음", () => {
   });
 
   it("유신과 불사조의 군주는 체력을 60까지 고칠 수 있고, 일반 종류는 30까지입니다", () => {
-    const ok = parseBalance(file({ yushin: { hp: 50, atk: 5 }, phoenix: { hp: 20, move: 5 } }));
+    const ok = parseBalance(file({ ryushin: { hp: 50, atk: 5 }, phoenix: { hp: 20, move: 5 } }));
     expect(ok.errors).toEqual([]);
-    expect(ok.value.skirmish).toEqual({ yushin: { hp: 50, atk: 5 }, phoenix: { hp: 20, move: 5 } });
-    expect(parseBalance(file({ yushin: { hp: 61 } })).errors.join(" ")).toMatch(/1~60 사이의 정수/);
+    expect(ok.value.skirmish).toEqual({ ryushin: { hp: 50, atk: 5 }, phoenix: { hp: 20, move: 5 } });
+    expect(parseBalance(file({ ryushin: { hp: 61 } })).errors.join(" ")).toMatch(/1~60 사이의 정수/);
     expect(parseBalance(file({ god: { hp: 31 } })).errors.join(" ")).toMatch(/1~30 사이의 정수/);
   });
 

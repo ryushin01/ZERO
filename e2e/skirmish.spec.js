@@ -272,7 +272,7 @@ test("군단 드래프트: 번갈아 뽑아 군단을 짜고 그 군단으로 �
   await expectAccessible(page);
 
   const pool = page.getByRole("list", { name: "남은 후보" });
-  await expect(pool.getByRole("button")).toHaveCount(16);
+  await expect(pool.getByRole("button")).toHaveCount(17);
   // 한 명도 뽑지 않고는 그만둘 수 없습니다.
   await expect(page.getByRole("button", { name: "그만 뽑기" })).toHaveAttribute("aria-disabled", "true");
   // 1 → 2 → 2 → 1 순서로 뽑습니다.
@@ -281,7 +281,7 @@ test("군단 드래프트: 번갈아 뽑아 군단을 짜고 그 군단으로 �
   await pool.locator("button:not([aria-disabled='true'])").first().click();
   await pool.locator("button:not([aria-disabled='true'])").first().click();
   await expect(page.getByRole("heading", { level: 1, name: "플레이어 1이 뽑을 차례" })).toBeVisible();
-  await expect(pool.getByRole("button")).toHaveCount(13);
+  await expect(pool.getByRole("button")).toHaveCount(14);
   // 먼저 뽑은 인물이 지휘관입니다.
   await expect(
     page.getByRole("region", { name: "플레이어 1이 뽑은 인물" }).getByRole("listitem").first(),

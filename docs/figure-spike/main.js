@@ -2269,9 +2269,9 @@ const FIGS = [
     },
   },
   {
-    id: "yushin",
+    id: "ryushin",
     name: "유신",
-    en: "Yushin",
+    en: "Ryushin",
     line: "히든 · 死 죽음",
     terrain: "ruin",
     stat: { hp: 12, atk: 4, def: 1, move: 4, range: 1 },

@@ -143,7 +143,7 @@ export function createRun({ seed, guide, daily = null, hidden = false, oblivion 
 
   // 히든 캐릭터와 함께 시작하면 유신과 영혼의 검을 처음부터 듭니다. (무구 자리와 따로)
   if (hidden) {
-    run.deck.push(makeCard(run, "yushin"));
+    run.deck.push(makeCard(run, "ryushin"));
     run.armaments.push("soul-sword");
   }
   return run;
@@ -360,7 +360,7 @@ export function enterNode(prev, nodeId) {
       // 사건을 하나 고릅니다. 낮은 확률로 히든 사건이 열립니다(이미 유신을 가졌으면 열리지 않음).
       // 오늘의 신화는 모두 같은 조건으로 겨루므로 히든 사건이 열리지 않습니다.
       run.event = roll(run, (rng) =>
-        !run.daily && !run.deck.some((c) => c.id === "yushin") && rng.float() < HIDDEN_EVENT_CHANCE
+        !run.daily && !run.deck.some((c) => c.id === "ryushin") && rng.float() < HIDDEN_EVENT_CHANCE
           ? HIDDEN_EVENT.id
           : rng.pick(EVENTS.map((e) => e.id)),
       );
@@ -721,6 +721,9 @@ const COMBAT_PILES = /** @type {const} */ (["draw", "hand", "discard", "exhaust"
 // 저장된 판을 지금 버전으로 옮깁니다. 옮길 수 없으면 null
 /** @param {any} saved */
 function upgradeRun(saved) {
+  // 히든 카드의 id가 yushin에서 ryushin으로 바뀌었습니다. 옛 저장의 덱·손패·보상 속 id를 모두 새 이름으로 바꿉니다.
+  if (JSON.stringify(saved).includes('"yushin"'))
+    saved = JSON.parse(JSON.stringify(saved).replaceAll('"yushin"', '"ryushin"'));
   if (saved.version === RUN_VERSION) {
     // 전장이 생기기 전에 시작한 판도 시드로 전장을 정해 이어 갑니다.
     if (!saved.fields && typeof saved.seed === "number") saved.fields = fieldsFor(saved.seed);

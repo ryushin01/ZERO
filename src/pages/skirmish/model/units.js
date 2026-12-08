@@ -13,7 +13,7 @@ import { SKIRMISH_DEFAULTS } from "#shared/config/index.js";
  * @typedef {{ weak: number, vulnerable: number, erosion: number }} Statuses
  * @typedef {{ arm?: string | null, partner?: string | null }} Gear 끼운 무구와 탈것·동반자(인물 slug)
  * @typedef {{
- *   uid: string, side: 0 | 1, source: "figure" | "enemy" | "summon", ref: string, name: string, kind: Kind | "boss" | "minion",
+ *   uid: string, side: 0 | 1, source: "figure" | "enemy" | "summon", ref: string, name: string, kind: Kind | "transcendent" | "boss" | "minion",
  *   leader: boolean, hp: number, maxHp: number, atk: number, def: number, move: number, range: number,
  *   aspect: string | null, element?: import("#shared/lib/rules/element.js").Element | null, flying: boolean, mend: boolean, pierce: number, gear: Gear,
  *   pos: import("./hex.js").Cell, moved: boolean, acted: boolean, ran?: number, blessed?: boolean, warded?: boolean, statuses: Statuses,
@@ -44,6 +44,7 @@ export const KIND_LABEL = /** @type {Record<string, string>} */ ({
   hero: "영웅",
   monster: "괴물",
   other: "정령",
+  transcendent: "초월자",
   boss: "우두머리",
   minion: "괴물",
 });
@@ -56,22 +57,25 @@ const RANGED = ["번개", "천둥", "활", "궁술", "태양"];
 const SWIFT = ["폭풍", "바람", "전령", "여행"];
 
 /** 피규어가 될 수 있는 인물인지(카드가 있는 인물) @param {unknown} slug */
+/** 그 인물의 종류: 유신은 신·영웅·괴물과 다른 "초월자", 나머지는 Ark의 종류 @param {string} slug @returns {Kind | "transcendent"} */
+export const kindOf = (slug) => (slug === RYUSHIN ? "transcendent" : (getFigure(slug)?.kind ?? "other"));
+
 export const isRecruit = (slug) =>
-  slug === YUSHIN || (typeof slug === "string" && hasCard(slug) && Boolean(getFigure(slug)));
+  slug === RYUSHIN || (typeof slug === "string" && hasCard(slug) && Boolean(getFigure(slug)));
 
 /** 유신(히든 인물)과 그의 전용 소환수 불사조의 군주. 폴더 이름(3D 모델)도 이 값입니다. */
-export const YUSHIN = "yushin";
+export const RYUSHIN = "ryushin";
 export const PHOENIX_LORD = "phoenix-lord";
 
-/** 유신: 혼자 여러 신을 상대하는 절대자. 군단의 신위를 모두 써서 다른 유닛은 함께 설 수 없습니다. 백오피스의 밸런스 패치(skirmish.yushin)가 덮습니다. */
-const YUSHIN_STATS = { ...SKIRMISH_DEFAULTS.kinds.yushin, ...BALANCE.skirmish?.yushin };
+/** 유신: 혼자 여러 신을 상대하는 절대자. 군단의 신위를 모두 써서 다른 유닛은 함께 설 수 없습니다. 백오피스의 밸런스 패치(skirmish.ryushin)가 덮습니다. */
+const RYUSHIN_STATS = { ...SKIRMISH_DEFAULTS.kinds.ryushin, ...BALANCE.skirmish?.ryushin };
 /** 불사조의 군주: 유신 곁에서 시작하는 날아다니는 소환수. 쓰러져도 유신은 지지 않습니다. 밸런스 패치는 skirmish.phoenix. */
 const PHOENIX_STATS = { ...SKIRMISH_DEFAULTS.kinds.phoenix, ...BALANCE.skirmish?.phoenix };
 
 /** 그 인물의 신위(점수) @param {string} slug */
 export function pointsOf(slug) {
   // 유신은 군단의 신위 한도를 모두 씁니다(밸런스 패치의 한도를 따름).
-  if (slug === YUSHIN) return BALANCE.skirmish?.army?.points ?? SKIRMISH_DEFAULTS.army.points;
+  if (slug === RYUSHIN) return BALANCE.skirmish?.army?.points ?? SKIRMISH_DEFAULTS.army.points;
   const kind = /** @type {Kind} */ (getFigure(slug)?.kind ?? "god");
   return KIND_BASE[kind].points[TIER[getCard(slug).rarity] ?? 0];
 }
@@ -110,13 +114,13 @@ export function figureUnit(slug, { uid, side, leader = false, gear = {} }) {
   const card = getCard(slug);
   const kind = /** @type {Kind} */ (figure?.kind ?? "god");
   // 유신은 종류·희귀도 계산 없이 정해 둔 능력치로 만듭니다(속성은 히든 카드를 따름).
-  if (slug === YUSHIN)
+  if (slug === RYUSHIN)
     return {
-      ...plainUnit(uid, side, YUSHIN_STATS),
+      ...plainUnit(uid, side, RYUSHIN_STATS),
       source: "figure",
       ref: slug,
       name: card.name,
-      kind: "god",
+      kind: "transcendent",
       leader,
       aspect: card.aspect,
       element: card.element,
@@ -240,7 +244,7 @@ export function phoenixUnit({ uid, side }) {
     source: "summon",
     ref: PHOENIX_LORD,
     name: "불사조의 군주",
-    kind: "monster",
+    kind: "god",
     element: "fire",
     flying: true,
   };

@@ -7,7 +7,7 @@ describe("카드의 속성", () => {
   it("인물 카드는 모두 속성을 가지고, 무속성은 히든 카드 유신 하나뿐입니다", () => {
     for (const card of FIGURE_CARDS) expect(card.element, card.id).toBeTruthy();
     expect([...FIGURE_CARDS, ...HIDDEN_CARDS].filter((card) => card.element === "none").map((card) => card.id)).toEqual(
-      ["yushin"],
+      ["ryushin"],
     );
   });
 
