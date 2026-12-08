@@ -176,6 +176,9 @@ importers:
       '@babylonjs/core':
         specifier: 9.38.1
         version: 9.38.1
+      '@babylonjs/loaders':
+        specifier: 9.38.1
+        version: 9.38.1(@babylonjs/core@9.38.1)(babylonjs-gltf2interface@9.38.1)
       '@fontsource/alegreya-sc':
         specifier: 5.3.0
         version: 5.3.0
@@ -324,6 +327,12 @@ packages:
 
   '@babylonjs/core@9.38.1':
     resolution: {integrity: sha512-IMzIzPi2MgDmj673WZTEyXIN7M4Q/m5A/+A1w9ls68bUDa3Julj834ceaalw56J5xC+/p31bjQJAb7JtzxHL2g==}
+
+  '@babylonjs/loaders@9.38.1':
+    resolution: {integrity: sha512-FukCHigF+/9xIQdh91jUejcqp4G4MaFRVD8G4tsh3EjLIb2iZmdY0+9Id8G9GJ+3Zs9MlPLGg9oH+1P+DQEjdQ==}
+    peerDependencies:
+      '@babylonjs/core': ^9.0.0
+      babylonjs-gltf2interface: ^9.0.0
 
   '@bcoe/v8-coverage@1.0.2':
     resolution: {integrity: sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA==}
@@ -1966,6 +1975,9 @@ packages:
   axe-core@4.14.1:
     resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
     engines: {node: '>=4'}
+
+  babylonjs-gltf2interface@9.38.1:
+    resolution: {integrity: sha512-IDUfOcByzysakmNRQE4FohtSLDxmf3aqdayfW7NL6++qkq5skivUVw4/Nms+ZQxP+4dNy5AQFFHMmlrsYiMj3Q==}
 
   balanced-match@1.0.2:
     resolution: {integrity: sha512-3oSeUO0TMV67hN1AmbXsK4yaqU7tjiHlbxRDZOpH0KW9+CeX4bRAaX0Anxt0tx2MrpRpWwQaPwIlISEJhYU5Pw==}
@@ -4157,6 +4169,11 @@ snapshots:
 
   '@babylonjs/core@9.38.1': {}
 
+  '@babylonjs/loaders@9.38.1(@babylonjs/core@9.38.1)(babylonjs-gltf2interface@9.38.1)':
+    dependencies:
+      '@babylonjs/core': 9.38.1
+      babylonjs-gltf2interface: 9.38.1
+
   '@bcoe/v8-coverage@1.0.2': {}
 
   '@cacheable/memory@2.2.0':
@@ -5502,6 +5519,8 @@ snapshots:
   axe-core@4.14.0: {}
 
   axe-core@4.14.1: {}
+
+  babylonjs-gltf2interface@9.38.1: {}
 
   balanced-match@1.0.2: {}
 
