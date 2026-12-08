@@ -43,7 +43,7 @@ export const STORAGE_KEYS = {
 
 /**
  * 피규어 게임의 기본 수치. 게임(pages/skirmish)과 백오피스가 함께 읽고, 백오피스의 밸런스 패치(skirmish 묶음)가 위에 덮습니다.
- * - kinds: 종류마다 체력·공격 주사위·방어 주사위·이동 / faith: 독려·권능에 드는 신앙 / army: 군단의 신위 한도
+ * - kinds: 종류마다 체력·공격 주사위·방어 주사위·이동(yushin은 혼자 싸우는 히든 인물, phoenix는 그의 전용 소환수) / faith: 독려·권능에 드는 신앙 / army: 군단의 신위 한도
  */
 export const SKIRMISH_DEFAULTS = {
   kinds: {
@@ -51,6 +51,8 @@ export const SKIRMISH_DEFAULTS = {
     hero: { hp: 7, atk: 3, def: 2, move: 3 },
     monster: { hp: 9, atk: 4, def: 1, move: 2 },
     other: { hp: 6, atk: 2, def: 2, move: 3 },
+    yushin: { hp: 24, atk: 4, def: 3, move: 4 },
+    phoenix: { hp: 12, atk: 4, def: 1, move: 4 },
   },
   faith: { rally: 2, power: 3 },
   army: { points: 24 },
