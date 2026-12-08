@@ -60,7 +60,7 @@ import {
   undoMove,
   unitOf,
 } from "../model/skirmish.js";
-import { gearPoints, gearText, KIND_LABEL, pointsOf } from "../model/units.js";
+import { gearPoints, gearText, KIND_LABEL, pointsOf, YUSHIN } from "../model/units.js";
 import { STORAGE_KEYS } from "#shared/config/index.js";
 import { ELEMENTS, h, randomSeed, srOnly, storage } from "#shared/lib/index.js";
 import { hideBoard, showBoard } from "#widgets/battle-stage/index.js";
@@ -302,6 +302,18 @@ function seat(ctx, side, legend) {
           ),
         );
       }),
+    ),
+    // 유신: 신위를 모두 쓰는 절대자. 혼자(불사조의 군주와 함께) 상대 군단과 싸웁니다.
+    h(
+      "button",
+      {
+        type: "button",
+        class: "button button--quiet",
+        "data-action": "sk-yushin",
+        "data-side": side,
+        "aria-pressed": army.some((recruit) => recruit.slug === YUSHIN) ? "true" : "false",
+      },
+      "유신으로 혼자 싸우기",
     ),
     bench.length
       ? picker(
@@ -1102,6 +1114,10 @@ export const skirmishPage = {
     "sk-leader"(ctx, el) {
       const slug = el.dataset.slug;
       editArmy(ctx, Number(el.dataset.side), (army) => army.map((r) => ({ ...r, leader: r.slug === slug })));
+    },
+    "sk-yushin"(ctx, el) {
+      // 군단을 유신 한 명으로 바꿉니다(누르면 다시 추천 군단으로 되돌아가는 것은 아래 버튼이 맡음).
+      editArmy(ctx, Number(el.dataset.side), () => [{ slug: YUSHIN, leader: true, gear: {} }]);
     },
     "sk-gear"(ctx, el) {
       const slug = /** @type {string} */ (el.dataset.slug);

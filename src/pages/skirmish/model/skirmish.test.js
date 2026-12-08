@@ -114,6 +114,30 @@ describe("군단 짜기", () => {
   });
 });
 
+describe("유신과 불사조의 군주", () => {
+  const solo = [{ slug: "yushin", leader: true, gear: {} }];
+
+  it("유신은 신위를 모두 써서 혼자만 설 수 있고, 다른 인물을 더하면 신위가 넘칩니다", () => {
+    expect(armyPoints(solo)).toBe(ARMY_POINTS);
+    expect(validateArmy(solo).ok).toBe(true);
+    expect(validateArmy([...solo, { slug: "zeus", leader: false }]).reason).toMatch(/신위가/);
+  });
+
+  it("판을 시작하면 유신 옆에 소환수 불사조의 군주가 함께 서고, 소환수는 날아다닙니다", () => {
+    const state = createSkirmish({ seed: 5, mode: "expedition", boardId: "ruins", armies: [solo] });
+    const mine = living(state, 0);
+    expect(mine.map((u) => u.ref).toSorted()).toEqual(["phoenix-lord", "yushin"]);
+    const yushin = mine.find((u) => u.ref === "yushin");
+    const phoenix = mine.find((u) => u.ref === "phoenix-lord");
+    expect(yushin?.leader).toBe(true);
+    expect(yushin?.maxHp).toBeGreaterThan(14);
+    expect(phoenix?.leader).toBe(false);
+    expect(phoenix?.flying).toBe(true);
+    // 저장했다 불러와도 규칙에 맞는 판으로 봅니다.
+    expect(isSkirmishUsable(JSON.parse(JSON.stringify(state)))).toBe(true);
+  });
+});
+
 describe("판 시작", () => {
   it("원정은 내 군단을 왼쪽에, 우두머리가 이끄는 괴물 군단을 오른쪽에 세우고 바로 내 차례입니다", () => {
     const state = expedition();
