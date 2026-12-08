@@ -21,7 +21,7 @@ AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때
 - **백오피스:** `backoffice/`(별도 FSD 뿌리 `backoffice/src`, 별칭 `#bo/*`)는 게임 엔티티를 읽기만 하고 `backoffice/vite.config.js`로 따로 빌드합니다(게임 묶음과 공유 묶음 없음). 디자인은 Studio Wøy 레퍼런스(액자 띠·Questrial·블록 열기)를 따릅니다.
 - **편집 → 게임 반영:** 밸런스 패치(`shared/lib/balance/index.js`)를 저장소 파일 `src/shared/config/balance.json`(운영 반영) 위에 브라우저 저장소 `zero:balance`(백오피스 데모)로 덮어, 엔티티가 처음 읽힐 때 카드·무구·괴물·전장·보스·오늘의 신화 시드·피규어 게임 수치에 씁니다. `balance.js`는 공용 `index.js`로 다시 내보내지 않고 바로 가져옵니다(첫 화면 묶음이 잘게 나뉨).
 - 전장 3D 배경은 `widgets/battle-stage`(Babylon.js, `@babylonjs/core`를 모듈 경로로만 가져옴)이고 전장에 들어갈 때 `import()`로 받습니다. 게임 규칙·UI는 건드리지 않는 장식 층이며, 연출 이벤트는 상태 앞뒤 비교(`pages/*/model/stage-events.js`)로만 만듭니다.
-- 피규어 게임(`pages/skirmish`, `#/skirmish`, 규칙 `docs/skirmish-rules.md`)은 비밀번호 가림막 뒤에 있습니다(`lib/gate.js`에 해시만, 비밀번호를 저장소에 적지 않음). 규칙은 `model/skirmish.js`의 순수 함수, 조작은 DOM 육각 판, 3D 판(색 막대)은 `widgets/battle-stage`의 `showBoard`이고, 3D 모델은 `public/models/` + `model/models.js`의 `FIGURE_MODELS`(`@babylonjs/loaders`, 모델이 있을 때만 받음)입니다.
+- 피규어 게임(`pages/skirmish`, `#/skirmish`, 규칙 `docs/skirmish-rules.md`)은 비밀번호 가림막 뒤에 있습니다(`lib/gate.js`에 해시만, 비밀번호를 저장소에 적지 않음). 규칙은 `model/skirmish.js`의 순수 함수, 조작은 DOM 육각 판, 3D 판(색 막대)은 `widgets/battle-stage`의 `showBoard`이고, 3D 모델은 `public/models/<인물 slug>/`에 glTF(`.glb`·`.gltf`)를 넣으면 `pnpm models`(dev·build가 먼저 실행)가 `model/models.generated.js`를 만들어 자동으로 바뀝니다(`@babylonjs/loaders`, 모델이 있을 때만 받음, 다른 형식은 glTF로 바꿔 넣음).
 
 ## 3. 설치·개발 명령
 
@@ -48,7 +48,7 @@ pnpm dev   # http://localhost:5173
 | `pnpm typecheck`                    | `tsc` JSDoc 타입 검사                                                                      |
 | `pnpm test` / `pnpm test:coverage`  | 단위 테스트(자동 플레이 100판 난이도 포함) / 커버리지 기준(로직 계층 80%, 전체 기준선)     |
 | `pnpm build`                        | 앱 + 백오피스(`dist/backoffice`, 따로 빌드) + Storybook(`dist/storybook`)                  |
-| `pnpm size`                         | 첫 화면 JS 115 kB, CSS 12 kB, 전장 3D 270 kB·피규어 3D 240 kB, 백오피스 JS 100 kB·CSS 7 kB |
+| `pnpm size`                         | 첫 화면 JS 115 kB, CSS 12 kB, 전장 3D 280 kB·피규어 3D 245 kB, 백오피스 JS 100 kB·CSS 7 kB |
 | `pnpm test:e2e`                     | 프로덕션 빌드 E2E(화면·상태별 axe·CSP·오프라인·인트로·INP·프레임·시각 회귀·스토리)         |
 | `pnpm test:visual:update`           | 시각 회귀 기준 이미지를 Playwright Docker 이미지(Linux)에서 다시 만듦                      |
 | `pnpm lhci` / `pnpm lhci:mobile`    | 데스크톱 / 휴대폰(느린 4G·CPU 4배) Lighthouse 기준                                         |
