@@ -51,7 +51,7 @@ describe("createRun", () => {
   it("히든 캐릭터와 함께 시작하면 유신과 영혼의 검을 처음부터 듭니다", () => {
     const run = createRun({ seed: 1, guide: "greek", hidden: true });
     expect(run.deck).toHaveLength(12);
-    expect(run.deck.some((c) => c.id === "yushin")).toBe(true);
+    expect(run.deck.some((c) => c.id === "ryushin")).toBe(true);
     expect(run.armaments).toContain("soul-sword");
     expect(run.armaments).toHaveLength(2);
   });
@@ -75,6 +75,14 @@ const player = () => ({
 // 저장된 판은 "바깥에서 온 값"입니다: 옛 버전일 수도, 지금은 없는 카드를 가리킬 수도, 손으로 고쳤을 수도 있습니다.
 // migrateRun은 옛 모양을 지금 모양으로 옮기고, 이어 둘 수 없으면 null을 돌려줍니다(그러면 처음 화면으로).
 describe("migrateRun", () => {
+  it("히든 카드 id가 yushin이던 옛 저장은 ryushin으로 옮겨 이어 합니다", () => {
+    const run = createRun({ seed: 3, guide: "greek" });
+    run.deck.push({ uid: "c999", id: "yushin", up: false });
+    const moved = migrateRun(JSON.parse(JSON.stringify(run)));
+    expect(moved?.deck.some((card) => card.id === "ryushin")).toBe(true);
+    expect(moved?.deck.some((card) => card.id === "yushin")).toBe(false);
+  });
+
   // 옛 버전(무구가 생기기 전): 유물이던 아이기스·묠니르를 무구로 옮기고, 전투 상태에 새 칸을 채웁니다.
   it("0.2.0 저장을 옮기고, 무기였던 유물은 무구로 바꿉니다", () => {
     const old = { ...createRun({ seed: 9, guide: "greek" }), version: 1, relics: ["aegis", "ankh"] };
@@ -397,7 +405,7 @@ describe("히든 사건 붉은 방", () => {
     // 붉은 방이 열렸던 시드를 찾아, 같은 판에서 유신이 이미 덱에 있으면 열리지 않는지 봅니다.
     const seed = events.indexOf("crimson") + 1;
     const { run, nodeId } = atEvent(seed);
-    run.deck.push({ uid: "y", id: "yushin", up: false });
+    run.deck.push({ uid: "y", id: "ryushin", up: false });
     expect(enterNode(run, nodeId).event).not.toBe("crimson");
   });
 
@@ -441,7 +449,7 @@ describe("히든 사건 붉은 방", () => {
     const maxHp = run.maxHp;
     run = chooseEvent(run, "follow");
     expect(run.maxHp).toBe(maxHp - 10);
-    expect(run.deck.some((c) => c.id === "yushin")).toBe(true);
+    expect(run.deck.some((c) => c.id === "ryushin")).toBe(true);
     expect(run.armaments).toEqual(["mjolnir", "gungnir", "aegis", "soul-sword"]);
   });
 });

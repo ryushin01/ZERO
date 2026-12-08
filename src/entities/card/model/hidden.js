@@ -9,12 +9,12 @@
 /** @type {CardDef[]} */
 export const HIDDEN_CARDS = [
   {
-    id: "yushin",
-    figureSlug: "yushin",
+    id: "ryushin",
+    figureSlug: "ryushin",
     pantheonSlug: null,
     continent: null,
     name: "유신",
-    nameEn: "Yushin",
+    nameEn: "Ryushin",
     epithet: "영혼의 검을 쥔 검은 도포",
     summary:
       "Ark 어디에도 기록되지 않은 검객입니다. 붉은 방에서만 모습을 드러내고, 한 번 베면 적의 무리가 함께 쓰러집니다.",
@@ -45,8 +45,8 @@ export const HIDDEN_CARDS = [
  * @type {Record<string, { src: string, width: number, height: number, position: string, alt: string, credit: string }>}
  */
 export const HIDDEN_ART = {
-  yushin: {
-    src: "/art/hidden/yushin.jpg",
+  ryushin: {
+    src: "/art/hidden/ryushin.jpg",
     width: 462,
     height: 600,
     position: "50% 22%",

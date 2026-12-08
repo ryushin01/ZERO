@@ -12,9 +12,9 @@ import { h, storage } from "#shared/lib/index.js";
 
 /** 고칠 수 있는 항목: [항목, 칸, 이름, 최소, 최대] */
 const ROWS = /** @type {[string, string, string, number, number][]} */ ([
-  ...["god", "hero", "monster", "other", "yushin", "phoenix"].flatMap((kind) =>
+  ...["god", "hero", "monster", "other", "ryushin", "phoenix"].flatMap((kind) =>
     /** @type {[string, string, number, number][]} */ ([
-      ["hp", "체력", 1, kind === "yushin" || kind === "phoenix" ? 60 : 30],
+      ["hp", "체력", 1, kind === "ryushin" || kind === "phoenix" ? 60 : 30],
       ["atk", "공격 주사위", 0, 9],
       ["def", "방어 주사위", 0, 9],
       ["move", "이동", 1, 6],
@@ -32,7 +32,7 @@ const GROUP_LABEL = /** @type {Record<string, string>} */ ({
   hero: "영웅",
   monster: "괴물(우리 편)",
   other: "정령 등",
-  yushin: "유신(혼자 싸우는 절대자)",
+  ryushin: "유신(혼자 싸우는 절대자)",
   phoenix: "불사조의 군주(유신의 소환수)",
   faith: "신앙",
   army: "군단",

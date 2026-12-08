@@ -5,16 +5,17 @@ import { getFigure } from "#entities/figure/index.js";
 import { createRng } from "#shared/lib/index.js";
 
 import { ARMY_POINTS, ARMY_SIZE, equipArmy } from "./army.js";
-import { pointsOf } from "./units.js";
+import { pointsOf, RYUSHIN } from "./units.js";
 
 /**
  * @typedef {{ seed: number, pool: string[], picks: [string[], string[]], done: [boolean, boolean], turn: 0 | 1 }} Draft
  * - pool: 아직 남은 후보(slug) / picks: 두 사람이 뽑은 인물(먼저 뽑은 인물이 지휘관) / done: 그만 뽑기로 했는지 / turn: 지금 뽑을 사람
  */
 
-/** 후보 수와, 그 가운데 신의 수(두 사람 모두 신을 지휘관으로 세울 수 있게) */
-export const DRAFT_POOL = 16;
+/** 후보 수(초월자 유신 한 명을 늘 더해 17명)와, 그 가운데 신의 수(두 사람 모두 신을 지휘관으로 세울 수 있게) */
+export const DRAFT_POOL = 17;
 const DRAFT_GODS = 6;
+const DRAFT_NORMAL = 16;
 /** 뽑는 순서: 1 → 2 → 2 → 1을 되풀이합니다(먼저 뽑는 쪽의 이점을 줄임). */
 const ORDER = /** @type {(0 | 1)[]} */ ([0, 1, 1, 0]);
 
@@ -36,7 +37,8 @@ function settle(draft) {
 }
 
 /**
- * 드래프트를 시작합니다: 신 6명과 그 밖의 인물 10명을 시드로 골라 후보로 둡니다.
+ * 드래프트를 시작합니다: 신 6명과 그 밖의 인물 10명을 시드로 골라 후보로 두고, 초월자 유신을 늘 하나 더합니다.
+ * 유신은 신위를 모두 쓰므로 첫 장으로만 뽑을 수 있고, 뽑으면 그 사람은 더 뽑지 않습니다(불사조의 군주가 곁에 섭니다).
  * @param {number} seed @returns {Draft}
  */
 export function createDraft(seed) {
@@ -50,7 +52,7 @@ export function createDraft(seed) {
   };
   const gods = FIGURE_CARDS.filter((card) => getFigure(card.id)?.kind === "god").map((card) => card.id);
   const others = FIGURE_CARDS.filter((card) => getFigure(card.id)?.kind !== "god").map((card) => card.id);
-  const pool = [...take(gods, DRAFT_GODS), ...take(others, DRAFT_POOL - DRAFT_GODS)];
+  const pool = [...take(gods, DRAFT_GODS), ...take(others, DRAFT_NORMAL - DRAFT_GODS), RYUSHIN];
   return settle({ seed, pool, picks: [[], []], done: [false, false], turn: 0 });
 }
 

@@ -137,7 +137,7 @@ test.describe("운영 백오피스", () => {
     await page.getByRole("button", { name: "저장" }).click();
     await expect(page.getByText(/피규어 게임 수치를 저장했습니다/)).toBeVisible();
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("zero:balance") ?? "null")?.skirmish);
-    expect(saved).toEqual({ yushin: { hp: 40 } });
+    expect(saved).toEqual({ ryushin: { hp: 40 } });
   });
 
   test("피규어 게임 설정: 신의 체력을 고쳐 저장하면 게임의 신 유닛 체력이 바뀌고, 틀린 값은 칸으로 초점이 갑니다", async ({

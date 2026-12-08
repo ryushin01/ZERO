@@ -25,7 +25,26 @@ const pickCheapest = (/** @type {import("./draft.js").Draft} */ draft) => {
 };
 
 describe("군단 드래프트", () => {
-  it("같은 시드면 같은 후보 16명이 나오고, 신이 여섯 들어 있습니다", () => {
+  it("유신은 늘 후보에 있고, 첫 장으로 뽑으면 신위를 모두 써서 그 사람은 더 뽑지 않습니다", () => {
+    let draft = createDraft(11);
+    expect(draft.pool).toContain("ryushin");
+    // 이미 한 명을 뽑은 사람은 신위가 모자라 유신을 뽑을 수 없습니다.
+    const other = /** @type {string} */ (draft.pool.find((slug) => slug !== "ryushin"));
+    const holding = {
+      ...draft,
+      picks: /** @type {[string[], string[]]} */ ([[other], []]),
+      turn: /** @type {const} */ (0),
+    };
+    expect(canPick(holding, "ryushin").ok).toBe(false);
+    draft = pickRecruit(draft, "ryushin");
+    expect(draft.picks[0]).toEqual(["ryushin"]);
+    expect(draft.done[0]).toBe(true);
+    expect(draft.turn).toBe(1);
+    // 유신 군단의 지휘관은 유신이고, 판에는 불사조의 군주가 함께 섭니다.
+    expect(draftArmies(draft)[0]).toEqual([{ slug: "ryushin", leader: true, gear: {} }]);
+  });
+
+  it("같은 시드면 같은 후보 17명(초월자 유신 포함)이 나오고, 신이 여섯 들어 있습니다", () => {
     const draft = createDraft(11);
     expect(draft.pool).toHaveLength(DRAFT_POOL);
     expect(new Set(draft.pool).size).toBe(DRAFT_POOL);

@@ -25,9 +25,9 @@ describe("영역과 계열", () => {
 // 히든 카드는 일반 목록에 넣지 않습니다(도감 진행도·보상에 나오지 않게).
 describe("히든 카드", () => {
   it("유신은 신 카드와 서가 진행도에 들지 않지만 카드로 찾을 수 있습니다", () => {
-    expect(FIGURE_CARDS.some((c) => c.id === "yushin")).toBe(false);
-    expect(getCard("yushin")).toMatchObject({ source: "hidden", rarity: "hidden", cost: 0, retain: true });
-    expect(describeCard(getCard("yushin"))[0]).toContain("모든 적");
+    expect(FIGURE_CARDS.some((c) => c.id === "ryushin")).toBe(false);
+    expect(getCard("ryushin")).toMatchObject({ source: "hidden", rarity: "hidden", cost: 0, retain: true });
+    expect(describeCard(getCard("ryushin"))[0]).toContain("모든 적");
   });
 });
 

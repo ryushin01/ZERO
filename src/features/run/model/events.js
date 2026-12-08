@@ -324,7 +324,7 @@ export const HIDDEN_EVENT = {
   id: "crimson",
   title: "붉은 방",
   en: "THE CRIMSON ROOM",
-  card: "yushin",
+  card: "ryushin",
   text: [
     "서가 사이에 없던 문이 열리고, 온통 붉은 방이 나옵니다. 검은 도포를 입은 사내가 눈을 감은 채 긴 칼에 손을 얹고 서 있습니다.",
     "“기록되지 않은 자는 지워지지도 않지.” 사내의 이름은 Ark 어디에도 없습니다.",
@@ -337,7 +337,7 @@ export const HIDDEN_EVENT = {
       apply(run, { makeCard }) {
         run.maxHp = Math.max(1, run.maxHp - 10);
         run.hp = Math.min(run.hp, run.maxHp);
-        run.deck.push(makeCard("yushin"));
+        run.deck.push(makeCard("ryushin"));
         // 무구 자리(3점)를 넘어도 함께 듭니다.
         if (!run.armaments.includes("soul-sword")) run.armaments.push("soul-sword");
       },

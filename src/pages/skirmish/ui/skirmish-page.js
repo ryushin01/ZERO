@@ -2,7 +2,6 @@
 // 규칙은 model/skirmish.js의 순수 함수가 맡고, 이 파일은 상태를 그리고 누른 것을 규칙 함수로 넘기기만 합니다.
 // 판의 상태는 이 화면의 임시 상태(ui.skirmish)에 두고 브라우저에도 저장해, 새로 고쳐도 이어 둡니다(2인 듀얼과 같은 방식).
 import { ASPECTS, getCard } from "#entities/card/index.js";
-import { getFigure } from "#entities/figure/index.js";
 import { runBot } from "../lib/autoplay.js";
 import { isUnlocked, unlock } from "../lib/gate.js";
 import { recordResult } from "../lib/stats.js";
@@ -60,7 +59,7 @@ import {
   undoMove,
   unitOf,
 } from "../model/skirmish.js";
-import { gearPoints, gearText, KIND_LABEL, pointsOf, YUSHIN } from "../model/units.js";
+import { gearPoints, gearText, KIND_LABEL, kindOf, pointsOf, RYUSHIN } from "../model/units.js";
 import { STORAGE_KEYS } from "#shared/config/index.js";
 import { ELEMENTS, h, randomSeed, srOnly, storage } from "#shared/lib/index.js";
 import { hideBoard, showBoard } from "#widgets/battle-stage/index.js";
@@ -309,9 +308,9 @@ function seat(ctx, side, legend) {
       {
         type: "button",
         class: "button button--quiet",
-        "data-action": "sk-yushin",
+        "data-action": "sk-ryushin",
         "data-side": side,
-        "aria-pressed": army.some((recruit) => recruit.slug === YUSHIN) ? "true" : "false",
+        "aria-pressed": army.some((recruit) => recruit.slug === RYUSHIN) ? "true" : "false",
       },
       "유신으로 혼자 싸우기",
     ),
@@ -441,7 +440,7 @@ const draftOf = (ctx) => ctx.ui.draft ?? null;
 /** 후보 한 명의 소개: 종류·계열·속성·신위, 지휘관이 됐을 때의 권능 @param {string} slug */
 function candidateText(slug) {
   const card = getCard(slug);
-  const kind = getFigure(slug)?.kind ?? "other";
+  const kind = kindOf(slug);
   const aspect = /** @type {keyof typeof ASPECTS} */ (card.aspect);
   return `${KIND_LABEL[kind] ?? "인물"} · ${ASPECTS[aspect]?.label ?? ""} · ${card.element ? ELEMENTS[card.element].label : ""} · 신위 ${pointsOf(slug)} · 권능 ${(POWERS[aspect] ?? POWERS.war).name}`;
 }
@@ -1115,9 +1114,9 @@ export const skirmishPage = {
       const slug = el.dataset.slug;
       editArmy(ctx, Number(el.dataset.side), (army) => army.map((r) => ({ ...r, leader: r.slug === slug })));
     },
-    "sk-yushin"(ctx, el) {
+    "sk-ryushin"(ctx, el) {
       // 군단을 유신 한 명으로 바꿉니다(누르면 다시 추천 군단으로 되돌아가는 것은 아래 버튼이 맡음).
-      editArmy(ctx, Number(el.dataset.side), () => [{ slug: YUSHIN, leader: true, gear: {} }]);
+      editArmy(ctx, Number(el.dataset.side), () => [{ slug: RYUSHIN, leader: true, gear: {} }]);
     },
     "sk-gear"(ctx, el) {
       const slug = /** @type {string} */ (el.dataset.slug);
