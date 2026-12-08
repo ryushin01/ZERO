@@ -63,10 +63,10 @@ export const isRecruit = (slug) =>
 export const YUSHIN = "yushin";
 export const PHOENIX_LORD = "phoenix-lord";
 
-/** 유신: 혼자 여러 신을 상대하는 절대자. 군단의 신위를 모두 써서 다른 유닛은 함께 설 수 없습니다. */
-const YUSHIN_STATS = { hp: 24, atk: 4, def: 3, move: 4 };
-/** 불사조의 군주: 유신 곁에서 시작하는 날아다니는 소환수. 쓰러져도 유신은 지지 않습니다. */
-const PHOENIX_STATS = { hp: 12, atk: 4, def: 1, move: 4 };
+/** 유신: 혼자 여러 신을 상대하는 절대자. 군단의 신위를 모두 써서 다른 유닛은 함께 설 수 없습니다. 백오피스의 밸런스 패치(skirmish.yushin)가 덮습니다. */
+const YUSHIN_STATS = { ...SKIRMISH_DEFAULTS.kinds.yushin, ...BALANCE.skirmish?.yushin };
+/** 불사조의 군주: 유신 곁에서 시작하는 날아다니는 소환수. 쓰러져도 유신은 지지 않습니다. 밸런스 패치는 skirmish.phoenix. */
+const PHOENIX_STATS = { ...SKIRMISH_DEFAULTS.kinds.phoenix, ...BALANCE.skirmish?.phoenix };
 
 /** 그 인물의 신위(점수) @param {string} slug */
 export function pointsOf(slug) {

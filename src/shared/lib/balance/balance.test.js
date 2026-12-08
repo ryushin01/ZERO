@@ -96,6 +96,14 @@ describe("피규어 게임 묶음", () => {
     expect(value.skirmish).toEqual({ god: { hp: 12, move: 4 }, faith: { power: 2 }, army: { points: 30 } });
   });
 
+  it("유신과 불사조의 군주는 체력을 60까지 고칠 수 있고, 일반 종류는 30까지입니다", () => {
+    const ok = parseBalance(file({ yushin: { hp: 50, atk: 5 }, phoenix: { hp: 20, move: 5 } }));
+    expect(ok.errors).toEqual([]);
+    expect(ok.value.skirmish).toEqual({ yushin: { hp: 50, atk: 5 }, phoenix: { hp: 20, move: 5 } });
+    expect(parseBalance(file({ yushin: { hp: 61 } })).errors.join(" ")).toMatch(/1~60 사이의 정수/);
+    expect(parseBalance(file({ god: { hp: 31 } })).errors.join(" ")).toMatch(/1~30 사이의 정수/);
+  });
+
   it("없는 항목·없는 칸·범위 밖의 값은 버리고 이유를 적습니다", () => {
     const { value, errors } = parseBalance(
       file({ dragon: { hp: 3 }, god: { hp: 99 }, hero: { speed: 3 }, army: { points: 5 } }),

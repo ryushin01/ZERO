@@ -24,7 +24,7 @@ import { storage } from "../storage.js";
  * @typedef {{ hp?: [number, number] }} EnemyPatch
  * @typedef {{ value?: number, enabled?: boolean }} BattlefieldPatch
  * @typedef {{ hp?: number, atk?: number, def?: number, move?: number, rally?: number, power?: number, points?: number }} SkirmishPatch
- *   피규어 게임: 종류(god·hero·monster·other)마다 기본 능력치, faith에 독려(rally)·권능(power)의 신앙, army에 군단 신위(points)
+ *   피규어 게임: 종류(god·hero·monster·other)와 유신(yushin)·불사조의 군주(phoenix)마다 기본 능력치, faith에 독려(rally)·권능(power)의 신앙, army에 군단 신위(points)
  * @typedef {{
  *   kind: "zero-balance", version: 1, updatedAt?: string,
  *   cards: Record<string, CardPatch>, armaments: Record<string, ArmamentPatch>,
@@ -275,6 +275,8 @@ const SKIRMISH_FIELDS = /** @type {Record<string, Record<string, [number, number
   hero: { hp: [1, 30], atk: [0, 9], def: [0, 9], move: [1, 6] },
   monster: { hp: [1, 30], atk: [0, 9], def: [0, 9], move: [1, 6] },
   other: { hp: [1, 30], atk: [0, 9], def: [0, 9], move: [1, 6] },
+  yushin: { hp: [1, 60], atk: [0, 9], def: [0, 9], move: [1, 6] },
+  phoenix: { hp: [1, 60], atk: [0, 9], def: [0, 9], move: [1, 6] },
   faith: { rally: [0, 6], power: [0, 6] },
   army: { points: [10, 60] },
 });
