@@ -38,6 +38,24 @@ test("처음 화면에서 들어가면 비밀번호를 묻고, 틀리면 이유�
   await expectAccessible(page);
 });
 
+test("유신으로 혼자 싸우기를 고르면 신위를 모두 쓰고, 판에는 소환수 불사조의 군주와 함께 선다", async ({ page }) => {
+  await enter(page);
+  const seat = page.getByRole("group", { name: "내 군단" });
+  await seat.getByRole("button", { name: "유신으로 혼자 싸우기" }).click();
+  // 유신 한 명만 남고 신위 한도를 모두 씁니다.
+  await expect(seat.getByRole("listitem")).toHaveCount(1);
+  await expect(seat.getByText(/신위 24\/24/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "판 시작" })).toBeEnabled();
+
+  await page.getByRole("button", { name: "판 시작" }).click();
+  const board = page.getByRole("group", { name: /판$/ });
+  await expect(board).toBeVisible();
+  // 내 편 유닛은 유신과 불사조의 군주 둘입니다.
+  await expect(board.getByRole("button", { name: /유신/ })).not.toHaveCount(0);
+  await expect(board.getByRole("button", { name: /불사조의 군주/ })).not.toHaveCount(0);
+  await expectAccessible(page);
+});
+
 test("원정: 군단을 고쳐 판을 시작하고, 키보드로 유닛을 움직인 뒤 차례를 끝낸다 @mobile", async ({ page }) => {
   await enter(page);
   await expectAccessible(page);

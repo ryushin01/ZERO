@@ -12,7 +12,7 @@ import { createRng, elementRate, rateNote, rollWith, withJosa } from "#shared/li
 
 import { cellsOf, getBoard, hasBoard, sizeOf, startCells, terrainAt } from "./boards.js";
 import { cellName, distance, keyOf, lineBetween, neighbors, sameCell } from "./hex.js";
-import { enemyUnit, figureUnit, isNemesisOf, isRecruit } from "./units.js";
+import { enemyUnit, figureUnit, isNemesisOf, isRecruit, PHOENIX_LORD, phoenixUnit, YUSHIN } from "./units.js";
 import { BALANCE } from "#shared/lib/balance/index.js";
 import { SKIRMISH_DEFAULTS } from "#shared/config/index.js";
 
@@ -139,9 +139,16 @@ export function createSkirmish({ seed, mode, boardId, armies, bot = false, scena
       });
   };
   const figures = (/** @type {Recruit[]} */ list, /** @type {0 | 1} */ side) =>
-    list.map((recruit) =>
-      figureUnit(recruit.slug, { uid: `u${(serial += 1)}`, side, leader: Boolean(recruit.leader), gear: recruit.gear }),
-    );
+    list.flatMap((recruit) => {
+      const unit = figureUnit(recruit.slug, {
+        uid: `u${(serial += 1)}`,
+        side,
+        leader: Boolean(recruit.leader),
+        gear: recruit.gear,
+      });
+      // 유신은 전용 소환수 불사조의 군주와 함께 섭니다.
+      return recruit.slug === YUSHIN ? [unit, phoenixUnit({ uid: `u${(serial += 1)}`, side })] : [unit];
+    });
 
   deploy(figures(armies[0], 0), 0);
   if (mode === "versus") deploy(figures(armies[1], 1), 1);
@@ -780,7 +787,11 @@ export function isSkirmishUsable(saved) {
       u &&
       typeof u.uid === "string" &&
       [0, 1].includes(u.side) &&
-      (u.source === "figure" ? isRecruit(u.ref) : u.source === "enemy" && hasEnemy(u.ref)) &&
+      (u.source === "figure"
+        ? isRecruit(u.ref)
+        : u.source === "summon"
+          ? u.ref === PHOENIX_LORD
+          : u.source === "enemy" && hasEnemy(u.ref)) &&
       NUMBER_KEYS.every((key) => Number.isFinite(u[key])) &&
       u.statuses &&
       STATUS_KEYS.every((key) => Number.isFinite(u.statuses[key])) &&

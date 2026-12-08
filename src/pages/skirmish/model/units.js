@@ -13,7 +13,7 @@ import { SKIRMISH_DEFAULTS } from "#shared/config/index.js";
  * @typedef {{ weak: number, vulnerable: number, erosion: number }} Statuses
  * @typedef {{ arm?: string | null, partner?: string | null }} Gear 끼운 무구와 탈것·동반자(인물 slug)
  * @typedef {{
- *   uid: string, side: 0 | 1, source: "figure" | "enemy", ref: string, name: string, kind: Kind | "boss" | "minion",
+ *   uid: string, side: 0 | 1, source: "figure" | "enemy" | "summon", ref: string, name: string, kind: Kind | "boss" | "minion",
  *   leader: boolean, hp: number, maxHp: number, atk: number, def: number, move: number, range: number,
  *   aspect: string | null, element?: import("#shared/lib/rules/element.js").Element | null, flying: boolean, mend: boolean, pierce: number, gear: Gear,
  *   pos: import("./hex.js").Cell, moved: boolean, acted: boolean, ran?: number, blessed?: boolean, warded?: boolean, statuses: Statuses,
@@ -56,10 +56,22 @@ const RANGED = ["번개", "천둥", "활", "궁술", "태양"];
 const SWIFT = ["폭풍", "바람", "전령", "여행"];
 
 /** 피규어가 될 수 있는 인물인지(카드가 있는 인물) @param {unknown} slug */
-export const isRecruit = (slug) => typeof slug === "string" && hasCard(slug) && Boolean(getFigure(slug));
+export const isRecruit = (slug) =>
+  slug === YUSHIN || (typeof slug === "string" && hasCard(slug) && Boolean(getFigure(slug)));
+
+/** 유신(히든 인물)과 그의 전용 소환수 불사조의 군주. 폴더 이름(3D 모델)도 이 값입니다. */
+export const YUSHIN = "yushin";
+export const PHOENIX_LORD = "phoenix-lord";
+
+/** 유신: 혼자 여러 신을 상대하는 절대자. 군단의 신위를 모두 써서 다른 유닛은 함께 설 수 없습니다. */
+const YUSHIN_STATS = { hp: 24, atk: 4, def: 3, move: 4 };
+/** 불사조의 군주: 유신 곁에서 시작하는 날아다니는 소환수. 쓰러져도 유신은 지지 않습니다. */
+const PHOENIX_STATS = { hp: 12, atk: 4, def: 1, move: 4 };
 
 /** 그 인물의 신위(점수) @param {string} slug */
 export function pointsOf(slug) {
+  // 유신은 군단의 신위 한도를 모두 씁니다(밸런스 패치의 한도를 따름).
+  if (slug === YUSHIN) return BALANCE.skirmish?.army?.points ?? SKIRMISH_DEFAULTS.army.points;
   const kind = /** @type {Kind} */ (getFigure(slug)?.kind ?? "god");
   return KIND_BASE[kind].points[TIER[getCard(slug).rarity] ?? 0];
 }
@@ -97,6 +109,18 @@ export function figureUnit(slug, { uid, side, leader = false, gear = {} }) {
   const figure = getFigure(slug);
   const card = getCard(slug);
   const kind = /** @type {Kind} */ (figure?.kind ?? "god");
+  // 유신은 종류·희귀도 계산 없이 정해 둔 능력치로 만듭니다(속성은 히든 카드를 따름).
+  if (slug === YUSHIN)
+    return {
+      ...plainUnit(uid, side, YUSHIN_STATS),
+      source: "figure",
+      ref: slug,
+      name: card.name,
+      kind: "god",
+      leader,
+      aspect: card.aspect,
+      element: card.element,
+    };
   const base = KIND_BASE[kind];
   let { hp, atk, def, move } = base;
   let range = 1;
@@ -168,6 +192,57 @@ export function figureUnit(slug, { uid, side, leader = false, gear = {} }) {
     blessed: false,
     warded: false,
     statuses: { weak: 0, vulnerable: 0, erosion: 0 },
+  };
+}
+
+/**
+ * 능력치만 채운 빈 유닛(소환수·유신처럼 계산하지 않고 정한 값을 쓰는 유닛의 바탕)
+ * @param {string} uid @param {0 | 1} side @param {{ hp: number, atk: number, def: number, move: number }} stats
+ */
+function plainUnit(uid, side, stats) {
+  return {
+    uid,
+    side,
+    source: /** @type {const} */ ("figure"),
+    ref: "",
+    name: "",
+    kind: /** @type {Kind} */ ("god"),
+    leader: false,
+    hp: stats.hp,
+    maxHp: stats.hp,
+    atk: stats.atk,
+    def: stats.def,
+    move: stats.move,
+    range: 1,
+    aspect: null,
+    flying: false,
+    mend: false,
+    pierce: 0,
+    gear: {},
+    pos: { c: 0, r: 0 },
+    moved: false,
+    acted: false,
+    ran: 0,
+    blessed: false,
+    warded: false,
+    statuses: { weak: 0, vulnerable: 0, erosion: 0 },
+  };
+}
+
+/**
+ * 불사조의 군주(유신의 소환수). 날아서 물을 평지처럼 지나고, 불 속성입니다.
+ * @param {{ uid: string, side: 0 | 1 }} options
+ * @returns {Unit}
+ */
+export function phoenixUnit({ uid, side }) {
+  return {
+    ...plainUnit(uid, side, PHOENIX_STATS),
+    source: "summon",
+    ref: PHOENIX_LORD,
+    name: "불사조의 군주",
+    kind: "monster",
+    element: "fire",
+    flying: true,
   };
 }
 
