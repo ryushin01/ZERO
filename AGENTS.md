@@ -69,7 +69,7 @@ pnpm dev   # http://localhost:5173
 - 패치(morph)가 모르는 요소·속성은 지워지므로 효과는 본문 밖 층이나 Web Animations API로 줍니다. 목록 항목은 `data-key`로 짝짓습니다.
 - 난수는 `shared/lib/rng.js`의 `rollWith`, 동작 줄이기 감지는 `shared/lib/motion.js`의 `prefersReducedMotion`을 씁니다. 저장된 판·듀얼은 `migrateRun`·`isRunUsable`·`isDuelUsable`로 확인합니다.
 - 버그를 고치면 고치기 전에 실패하는 테스트를 함께 넣습니다.
-- 실행 소스의 줄별 설명 주석은 `docs/development.md`의 「주석」 규칙을 따릅니다(JSDoc 타입 태그는 지우지 않음, 주석만 고친 PR은 빌드 결과물이 그대로인지 확인).
+- 실행 소스의 설명 주석은 `docs/development.md`의 「주석」 규칙을 따릅니다(새 주석은 의미 있는 줄에만, 데이터·생성 파일은 맨 위 설명만, 기존 주석은 그대로, JSDoc 타입 태그는 지우지 않음, 주석만 고친 PR은 빌드 결과물이 그대로인지 확인).
 - **타입: JSDoc + `tsc --checkJs`.** 표준과 다른 점: TypeScript 파일이 없는 순수 자바스크립트라 `tsconfig.json`이 `allowJs`·`checkJs`를 켜고 `strict`는 `false`입니다. `any`·`@ts-ignore`는 피하고, 외부 입력(저장된 판·듀얼, 기록 파일)은 `isRunUsable`·`isDuelUsable` 등으로 검사합니다.
 - **접근성: WCAG 2.2·KWCAG 2.2**(`docs/accessibility.md`). 네이티브 요소 우선(`<button type="button">`, `<dialog>`), 텍스트 대비 4.5:1 이상, 키보드로 한 판 전체, 초점 표시 유지(`outline: none` 단독 금지), 조작 크기 24px 이상, 입력 레이블과 오류 연결, 전투 기록 등 바뀌는 안내는 `shared/lib/announce.js`의 `role="status"`, 화면이 바뀌면 `h1`로 초점 이동, 카드 앞면의 접근 가능한 이름. 자동 검사는 axe(Playwright E2E, Storybook addon-a11y)와 Lighthouse 접근성 100점(데스크톱·휴대폰)입니다(JSX가 없어 eslint-plugin-jsx-a11y는 쓰지 않음).
 
