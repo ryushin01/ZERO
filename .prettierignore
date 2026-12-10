@@ -12,3 +12,7 @@ public
 docs/credits.md
 src/app/styles/fonts/zero-serif*
 src/entities/armament/data
+
+# 이 Mac의 도구가 만드는 캐시(git에는 .git/info/exclude로만 빠져 있음)
+.impeccable
+.playwright-mcp
