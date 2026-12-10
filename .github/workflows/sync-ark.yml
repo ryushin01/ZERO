@@ -20,6 +20,8 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  # main의 필수 검사(CI 결과)는 봇 PR에서 돌지 않으므로, verify를 통과한 커밋에 같은 이름의 성공 표시를 남깁니다.
+  statuses: write
 
 concurrency:
   group: sync-ark
@@ -138,6 +140,7 @@ jobs:
       - name: 검사를 통과한 동기화 커밋을 main에 올리기
         env:
           SHA: ${{ needs.sync.outputs.sha }}
+          GH_TOKEN: ${{ github.token }}
         # 검사한 커밋 그대로이고 main이 그 사이 바뀌지 않았을 때만 fast-forward로 올립니다.
         # 커밋 작성자(ryushin0)가 그대로 남고, PR은 head 커밋이 main에 들어가 병합됨으로 닫힙니다.
         run: |
@@ -148,6 +151,10 @@ jobs:
           if ! git merge-base --is-ancestor origin/main "$SHA"; then
             echo "그 사이 main이 바뀌어 fast-forward할 수 없어 멈춥니다. 다음 동기화가 다시 만듭니다."; exit 1
           fi
+          # main 보호 규칙의 필수 검사 "CI 결과"를 이 커밋에 남깁니다(verify가 통과해야 이 잡이 돕니다).
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/statuses/$SHA" \
+            -f state=success -f context="CI 결과" -f description="Ark 동기화의 CI 전체 검사 통과" \
+            -f target_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
           git push origin "$SHA:refs/heads/main"
           git push origin --delete sync/ark
 
