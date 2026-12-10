@@ -1,8 +1,7 @@
 import baseFile from "../../config/balance.json" with { type: "json" };
 import { STORAGE_KEYS } from "../../config/index.js";
 
-import { renameLegacyIds } from "../legacy-id.js";
-import { storage } from "../storage.js";
+import { renameLegacyIds, storage } from "../storage.js";
 
 /**
  * 게임 수치 덮어쓰기(밸런스 패치).
