@@ -1,6 +1,7 @@
 import baseFile from "../../config/balance.json" with { type: "json" };
 import { STORAGE_KEYS } from "../../config/index.js";
 
+import { renameLegacyIds } from "../legacy-id.js";
 import { storage } from "../storage.js";
 
 /**
@@ -337,7 +338,8 @@ export const FILE_BALANCE = parseBalance(baseFile).value;
 // 브라우저에 저장된 백오피스 패치. 없거나 망가졌으면 빈 패치
 /** @returns {Balance} */
 export function readStoredBalance() {
-  const saved = storage.read(STORAGE_KEYS.balance, null);
+  // 옛 패치의 skirmish.yushin 칸은 없는 칸으로 버려지므로 새 이름(ryushin)으로 옮겨 읽습니다.
+  const saved = renameLegacyIds(storage.read(STORAGE_KEYS.balance, null));
   return saved === null ? emptyBalance() : parseBalance(saved).value;
 }
 

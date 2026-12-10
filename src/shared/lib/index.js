@@ -12,5 +12,6 @@ export { lazyModule } from "./defer/lazy.js";
 export { prefersReducedMotion } from "./motion.js";
 export { morphChildren } from "./morph.js";
 export { createRng, randomSeed, rollWith } from "./rng.js";
+export { renameLegacyIds } from "./legacy-id.js";
 export { storage } from "./storage.js";
 export { withJosa } from "./josa.js";

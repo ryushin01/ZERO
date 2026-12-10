@@ -1,8 +1,8 @@
 // 밸런스 패치(shared/lib/balance) 테스트. 백오피스가 만든 패치 파일은 "바깥에서 온 값"이라 모양을 검사한 뒤에만 씁니다.
 // parseBalance: 검사해 { value(쓸 수 있는 부분), errors(버린 이유) }를 돌려줌 / mergeBalance: 패치 둘을 겹침
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { BALANCE_KIND, emptyBalance, mergeBalance, parseBalance } from "./index.js";
+import { BALANCE_KIND, emptyBalance, mergeBalance, parseBalance, readStoredBalance } from "./index.js";
 
 // 테스트용 패치 파일을 만드는 도우미: 종류 표시와 버전을 붙입니다.
 const file = (patch) => ({ kind: BALANCE_KIND, version: 1, ...patch });
@@ -120,5 +120,16 @@ describe("피규어 게임 묶음", () => {
     const above = parseBalance(file({ god: { atk: 4 }, hero: { def: 3 } })).value;
     expect(mergeBalance(below, above).skirmish).toEqual({ god: { hp: 12, atk: 4 }, hero: { def: 3 } });
     expect(emptyBalance().skirmish).toEqual({});
+  });
+
+  // 히든 인물 id가 yushin에서 ryushin으로 바뀌기 전에 백오피스에서 저장한 패치도 버리지 않고 새 칸으로 읽어야 합니다.
+  it("브라우저에 저장된 옛 패치의 yushin 칸을 ryushin으로 읽습니다", () => {
+    const saved = JSON.stringify(file({ yushin: { hp: 50 } }));
+    vi.stubGlobal("window", { localStorage: { getItem: () => saved } });
+    try {
+      expect(readStoredBalance().skirmish).toEqual({ ryushin: { hp: 50 } });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

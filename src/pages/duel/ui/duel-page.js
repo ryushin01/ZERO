@@ -16,7 +16,7 @@ import {
 } from "../model/duel.js";
 import { duelRealm, duelStageEvents } from "../model/stage-events.js";
 import { STORAGE_KEYS } from "#shared/config/index.js";
-import { h, randomSeed, storage, svg, withJosa } from "#shared/lib/index.js";
+import { h, randomSeed, renameLegacyIds, storage, svg, withJosa } from "#shared/lib/index.js";
 import { hideStage, playStage, showStage } from "#widgets/battle-stage/index.js";
 
 import "./duel-page.css";
@@ -38,7 +38,8 @@ const picks = (ctx) => /** @type {[string, string]} */ (ctx.ui.classes ?? DEFAUL
 /** 저장해 둔 듀얼을 읽습니다. 모양이 맞지 않으면 버립니다. @returns {DuelState | null} */
 function savedDuel() {
   // 저장된 듀얼은 바깥에서 온 값이라 isDuelUsable로 검사한 뒤에만 씁니다.
-  const saved = storage.read(STORAGE_KEYS.duel, null);
+  // 히든 카드 id가 바뀌기 전에 저장한 듀얼도 새 id로 옮겨 이어 둡니다.
+  const saved = renameLegacyIds(storage.read(STORAGE_KEYS.duel, null));
   if (!isDuelUsable(saved)) return null;
   // 무구·세력이 생기기 전에 저장한 듀얼이면 빈 칸을 채워 이어 둡니다.
   const duel = migrateDuel(saved);

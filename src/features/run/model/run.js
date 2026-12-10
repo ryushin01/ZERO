@@ -13,7 +13,7 @@ import { figuresOf, getPantheon, PANTHEONS } from "#entities/figure/index.js";
 import { factionStatus, perksOf } from "#entities/faction/index.js";
 import { generateMap, NODE_INFO, reachableNodes } from "#entities/map/index.js";
 import { hasRelic, RELICS } from "#entities/relic/index.js";
-import { createRng, rollWith, withJosa } from "#shared/lib/index.js";
+import { createRng, renameLegacyIds, rollWith, withJosa } from "#shared/lib/index.js";
 
 import { bonusOf, startCombat } from "./combat.js";
 import { EVENTS, getEvent, hasEvent, HIDDEN_EVENT, HIDDEN_EVENT_CHANCE } from "./events.js";
@@ -722,8 +722,7 @@ const COMBAT_PILES = /** @type {const} */ (["draw", "hand", "discard", "exhaust"
 /** @param {any} saved */
 function upgradeRun(saved) {
   // 히든 카드의 id가 yushin에서 ryushin으로 바뀌었습니다. 옛 저장의 덱·손패·보상 속 id를 모두 새 이름으로 바꿉니다.
-  if (JSON.stringify(saved).includes('"yushin"'))
-    saved = JSON.parse(JSON.stringify(saved).replaceAll('"yushin"', '"ryushin"'));
+  saved = renameLegacyIds(saved);
   if (saved.version === RUN_VERSION) {
     // 전장이 생기기 전에 시작한 판도 시드로 전장을 정해 이어 갑니다.
     if (!saved.fields && typeof saved.seed === "number") saved.fields = fieldsFor(saved.seed);

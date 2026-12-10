@@ -57,6 +57,16 @@ describe("recordRun", () => {
     expect(normalizeRecords({ runs: 3, wins: 1, bestFloor: 9 })).toMatchObject({ runs: 3, seen: [], daily: {} });
     expect(normalizeRecords(null)).toEqual(emptyRecords());
   });
+
+  // 히든 카드 id가 yushin에서 ryushin으로 바뀌기 전의 기록도 찾은 목록과 통계를 잃지 않아야 합니다.
+  it("옛 히든 카드 id의 기록을 새 id로 옮깁니다", () => {
+    const records = normalizeRecords({
+      found: ["yushin"],
+      cards: { yushin: { offered: 2, taken: 1, runs: 1, wins: 0 } },
+    });
+    expect(records.found).toEqual(["ryushin"]);
+    expect(records.cards).toEqual({ ryushin: { offered: 2, taken: 1, runs: 1, wins: 0 } });
+  });
 });
 
 // 날짜로 정해지는 판

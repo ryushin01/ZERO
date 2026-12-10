@@ -4,7 +4,8 @@
 // 하는 일: 한 번 방문한 뒤에는 인터넷이 끊겨도 게임이 열리게 합니다.
 // - 설치할 때: 게임·백오피스 문서와 모든 화면의 코드·CSS·첫 화면 글꼴을 미리 받아 둡니다(PRECACHE).
 // - 문서 요청: 네트워크 먼저, 끊겼으면 받아 둔 문서.
-// - 코드·그림·글꼴: 받아 둔 것 먼저, 없으면 받아서 넣어 둡니다(이름에 해시가 있거나 내용이 바뀌지 않는 파일).
+// - 해시가 붙은 코드·CSS·글꼴(/assets/): 받아 둔 것 먼저, 없으면 받아서 넣어 둡니다(이름이 같으면 내용도 같음).
+// - 해시 없는 그림·아이콘·매니페스트: 받아 둔 것을 먼저 보여 주고, 뒤에서 새로 받아 갈아 둡니다(다음 방문에 반영).
 // - 바깥 주소(Sentry 등)와 Storybook, GET이 아닌 요청은 건드리지 않습니다.
 //
 // 서비스 워커 안에서는 window가 없고 self가 전역입니다. 화면(DOM)을 만질 수 없고, 이벤트로만 움직입니다.
@@ -59,6 +60,21 @@ async function cacheFirst(request) {
   return response;
 }
 
+/**
+ * 받아 둔 것을 바로 돌려주고, 뒤에서 새로 받아 갈아 둡니다(stale-while-revalidate).
+ * 해시 없는 파일은 같은 주소로 내용이 바뀔 수 있어, 받아 둔 것만 계속 쓰면 그림을 고쳐도 영영 옛 것이 보입니다.
+ */
+function staleWhileRevalidate(event) {
+  const { request } = event;
+  const refresh = fetch(request).then(async (response) => {
+    if (response.ok) await (await caches.open(RUNTIME)).put(request, response.clone());
+    return response;
+  });
+  // 받아 둔 것을 돌려준 뒤에도 새로 받기가 끝날 때까지 워커가 멈추지 않게 합니다. 끊겼을 때의 실패는 삼킵니다.
+  event.waitUntil(refresh.catch(() => undefined));
+  return caches.match(request, MATCH).then((cached) => cached ?? refresh);
+}
+
 /** 네트워크 먼저. 끊겼으면 받아 둔 문서를 돌려줍니다. */
 async function networkFirst(request, fallbackUrl) {
   try {
@@ -92,11 +108,13 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 바뀌지 않는 파일: 해시가 붙은 묶음, 그림, 아이콘
-  if (
-    /^\/(assets|backoffice\/assets|illust|art)\//.test(url.pathname) ||
-    /\.(svg|png|webmanifest)$/.test(url.pathname)
-  ) {
+  // 바뀌지 않는 파일: 해시가 붙은 묶음
+  if (/^\/(assets|backoffice\/assets)\//.test(url.pathname)) {
     event.respondWith(cacheFirst(request));
+    return;
+  }
+  // 같은 주소로 바뀔 수 있는 파일: 그림, 아이콘, 매니페스트
+  if (/^\/(illust|art)\//.test(url.pathname) || /\.(svg|png|webmanifest)$/.test(url.pathname)) {
+    event.respondWith(staleWhileRevalidate(event));
   }
 });

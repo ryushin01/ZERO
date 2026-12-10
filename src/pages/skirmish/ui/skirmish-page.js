@@ -61,7 +61,7 @@ import {
 } from "../model/skirmish.js";
 import { gearPoints, gearText, KIND_LABEL, kindOf, pointsOf, RYUSHIN } from "../model/units.js";
 import { STORAGE_KEYS } from "#shared/config/index.js";
-import { ELEMENTS, h, randomSeed, srOnly, storage } from "#shared/lib/index.js";
+import { ELEMENTS, h, randomSeed, renameLegacyIds, srOnly, storage } from "#shared/lib/index.js";
 import { hideBoard, showBoard } from "#widgets/battle-stage/index.js";
 import "./skirmish-page.css";
 
@@ -107,7 +107,8 @@ const armyOf = (ctx, side) => ctx.ui.armies?.[side] ?? recommendArmy(pantheonsOf
 
 /** 저장해 둔 판을 읽습니다. 모양이 맞지 않으면 버립니다. @returns {State | null} */
 function savedSkirmish() {
-  const saved = storage.read(STORAGE_KEYS.skirmish, null);
+  // 히든 인물 id가 바뀌기 전에 저장한 판도 유닛을 새 id로 옮겨 이어 둡니다.
+  const saved = renameLegacyIds(storage.read(STORAGE_KEYS.skirmish, null));
   // 봇의 차례에 저장됐다면(창을 닫았던 경우 등) 봇이 마저 둡니다.
   return isSkirmishUsable(saved) ? runBot(saved) : null;
 }
