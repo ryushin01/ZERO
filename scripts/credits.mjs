@@ -106,6 +106,28 @@ export async function renderCredits() {
     return `| ${cell(name)} | ${cell(a.title)}${a.date ? ` (${cell(a.date)})` : ""} | ${artist(a.artist)} | ${license(a)} | [Wikimedia Commons](${a.page}) |`;
   });
 
+  // ⑥ 교체 그림(art/custom): 옆 JSON에 출처를 적지 않았으면 허락을 받아 실은 그림으로 적습니다.
+  const { scanCustom } = await import("./custom-art.mjs");
+  const customRows = scanCustom().map(({ key, meta }) => {
+    const [kind, id] = key.split(":");
+    const name = `${KIND[kind]} ${subject[kind]?.get(id) ?? id}`;
+    const source = meta.source ? `[원본](${meta.source})` : "";
+    return `| ${cell(name)} | ${cell(meta.title)} | ${cell(meta.artist ?? "작가")} | ${cell(meta.license ?? "허락을 받아 실은 그림")} | ${source} |`;
+  });
+  // 교체 그림이 없으면 절을 만들지 않습니다.
+  const customSection = customRows.length
+    ? [
+        `## 교체 그림 (${customRows.length}점)`,
+        "",
+        "같은 대상의 Commons 그림 대신 쓰는 그림입니다(`art/custom/`, `pnpm art`).",
+        "",
+        "| 대상 | 작품 | 저작자 | 사용 허락 | 원본 |",
+        "| --- | --- | --- | --- | --- |",
+        ...customRows,
+        "",
+      ]
+    : [];
+
   // 문서 한 편을 줄 목록으로 만들고 줄바꿈으로 잇습니다. ...rows 는 표의 내용 줄을 그 자리에 펼쳐 넣습니다.
   return [
     "# 출처",
@@ -122,6 +144,7 @@ export async function renderCredits() {
     "| --- | --- | --- | --- | --- |",
     ...illustrationRows,
     "",
+    ...customSection,
     `## Ark 소장 그림 (${artRows.length}점)`,
     "",
     "카드 상세의 'Ark 소장 자료'입니다. [Ark](https://ark-ryushin01.ryushin01.workers.dev)가 Wikimedia Commons에서 고른 자료를 그대로 받아 씁니다.",

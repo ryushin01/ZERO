@@ -1,4 +1,4 @@
-import { artworkAttrs, fileAttrs } from "#shared/ui/artwork/index.js";
+import { artworkAttrs, fileAttrs, hasArtwork } from "#shared/ui/artwork/index.js";
 
 import { HIDDEN_ART } from "../model/hidden.js";
 
@@ -11,11 +11,11 @@ import { HIDDEN_ART } from "../model/hidden.js";
  * @returns {import("#shared/ui/artwork/index.js").ArtworkAttrs}
  */
 export function cardArt(card, options) {
-  // 히든 카드면 따로 둔 그림 파일을 씁니다.
-  const hidden = HIDDEN_ART[card.id];
-  if (hidden) return fileAttrs(hidden, options);
   // 그림 목록(artworks.json)의 열쇠. 인물 카드는 "figure:제우스slug", 기본 카드는 "card:quill" 모양입니다.
   const key = card.figureSlug ? `figure:${card.figureSlug}` : `card:${card.id}`;
+  // 히든 카드면 따로 둔 그림 파일을 씁니다. 단, art/custom에 교체 그림을 넣었으면 그것이 먼저입니다.
+  const hidden = HIDDEN_ART[card.id];
+  if (hidden && !hasArtwork(key)) return fileAttrs(hidden, options);
 
   // 그림이 아직 없는 새 카드(예: Ark 동기화로 막 늘어난 신)는 서가 그림으로 둡니다.
   return artworkAttrs(key, options) ?? artworkAttrs("card:shelf", options);

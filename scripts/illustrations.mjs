@@ -31,7 +31,7 @@ const OUT = join(root, "public/illust");
 
 // 만들 크기 두 가지. 칸의 뜻: [폴더, sips로 줄이는 방식, 크기, WebP 품질]
 // -Z 800: 긴 변을 800px로 / --resampleWidth 480: 너비를 480px로
-const SIZES = /** @type {const} */ ([
+export const SIZES = /** @type {const} */ ([
   ["l", "-Z", 800, 70],
   ["s", "--resampleWidth", 480, 64],
 ]);
@@ -166,7 +166,7 @@ async function describe(files) {
 
 /** @param {string} file */
 // 그림의 [너비, 높이]. sips -g 로 물어 나온 글에서 숫자를 꺼냅니다.
-function sizeOf(file) {
+export function sizeOf(file) {
   const out = execFileSync("sips", ["-g", "pixelWidth", "-g", "pixelHeight", file]).toString();
   return [Number(out.match(/pixelWidth: (\d+)/)[1]), Number(out.match(/pixelHeight: (\d+)/)[1])];
 }
@@ -174,7 +174,7 @@ function sizeOf(file) {
 // sips로 PNG로 바꾸며 줄이고, cwebp로 WebP를 만듭니다. 결과의 [너비, 높이]를 돌려줍니다.
 // sips는 작은 그림을 키우기도 하므로, 원본보다 크게 만들지 않도록 크기를 원본에 맞춰 줄입니다.
 // cap: 작은 그림이 큰 그림보다 넓어지지 않게 하는 상한
-function encode(source, target, how, size, quality, work, cap = Infinity) {
+export function encode(source, target, how, size, quality, work, cap = Infinity) {
   const png = join(work, "resized.png");
   const [w, h] = sizeOf(source);
   const limit = how === "-Z" ? Math.min(size, Math.max(w, h)) : Math.min(size, w, cap);
@@ -203,7 +203,7 @@ function encode(source, target, how, size, quality, work, cap = Infinity) {
  */
 // 그림의 초점을 macOS Vision(얼굴·눈길 찾기)으로 찾습니다. macOS가 아니거나 swift가 없으면 빈 Map입니다.
 // 돌려주는 값: 파일 경로 → "x% y%"
-function findFocus(files) {
+export function findFocus(files) {
   // focus.swift는 "파일<탭>초점"을 한 줄씩 찍습니다. 그것을 [파일, 초점] 쌍으로 나눠 Map에 담습니다.
   if (process.platform !== "darwin" || files.length === 0) return new Map();
   try {

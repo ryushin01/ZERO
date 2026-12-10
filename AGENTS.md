@@ -34,7 +34,7 @@ pnpm dev   # http://localhost:5173
 ```
 
 - 환경 변수(이름만, `.env.example`): `VITE_SENTRY_DSN`, `VITE_RELEASE`(선택). 도구용: `ARK_DIR`(Ark 저장소 위치, 기본 `../Ark`), `SYNC_SUMMARY`, `BASE_URL`(`pnpm screenshots`).
-- 자료 명령: `pnpm sync:ark`(Ark에서 가져오기), `pnpm illustrations`(Commons 그림 받기·초점 찾기, macOS `sips`·`cwebp` 필요), `pnpm fonts`(화면 글자를 바꾼 뒤, fontTools 필요. 주석은 세지 않음), `pnpm credits`(출처 목록 `docs/credits.md`), `pnpm docs:counts`(문서 속 수량), `pnpm legends`, `pnpm screenshots`.
+- 자료 명령: `pnpm sync:ark`(Ark에서 가져오기), `pnpm illustrations`(Commons 그림 받기·초점 찾기, macOS `sips`·`cwebp` 필요), `pnpm art`(교체 그림 `art/custom/` 반영, dev·build가 먼저 실행, `docs/assets.md`), `pnpm fonts`(화면 글자를 바꾼 뒤, fontTools 필요. 주석은 세지 않음), `pnpm credits`(출처 목록 `docs/credits.md`), `pnpm docs:counts`(문서 속 수량), `pnpm legends`, `pnpm screenshots`.
 
 ## 4. 검사·테스트 명령
 
