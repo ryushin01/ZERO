@@ -1,4 +1,5 @@
 import { getCard, hasCard } from "#entities/card/index.js";
+import { renameLegacyIds } from "#shared/lib/index.js";
 
 import { dailyKey } from "./daily.js";
 import { clampOblivion, OBLIVION_MAX } from "./oblivion.js";
@@ -84,6 +85,8 @@ function normalizeCardStats(saved) {
 export function normalizeRecords(saved) {
   const base = emptyRecords();
   if (!saved || typeof saved !== "object") return base;
+  // 히든 카드 id가 바뀌기 전의 찾은 목록·카드 통계도 새 id로 이어 갑니다(옛 id는 hasCard에서 버려짐).
+  saved = renameLegacyIds(saved);
   return {
     runs: Number(saved.runs) || 0,
     wins: Number(saved.wins) || 0,

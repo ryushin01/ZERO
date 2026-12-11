@@ -97,4 +97,21 @@ test.describe("서비스 워커", () => {
       .poll(() => page.evaluate(() => caches.keys().then((names) => names.filter((n) => n.startsWith("zero-shell-")))))
       .toHaveLength(1);
   });
+
+  test("이름에 해시가 없는 그림은 받아 둔 것을 먼저 보여 주고, 뒤에서 새 것으로 갈아 둡니다", async ({ page }) => {
+    await page.goto("/");
+    await waitForWorker(page);
+    // 그림을 고쳐 다시 배포하기 전에 받아 둔 옛 그림을 흉내 냅니다(같은 주소, 다른 내용).
+    const path = "/art/achilles.jpg";
+    await page.evaluate(
+      (url) => caches.open("zero-runtime").then((cache) => cache.put(url, new Response("old-art"))),
+      path,
+    );
+    // 이번 요청은 받아 둔 옛 그림이 바로 나옵니다(끊겨도 열리게).
+    expect(await page.evaluate((url) => fetch(url).then((r) => r.text()), path)).toBe("old-art");
+    // 뒤에서 새로 받아 둔 덕에, 저장소에는 곧 서버의 지금 그림이 들어갑니다.
+    await expect
+      .poll(() => page.evaluate((url) => caches.match(url).then((r) => r?.headers.get("content-type") ?? null), path))
+      .toContain("image/");
+  });
 });

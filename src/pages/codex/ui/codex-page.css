@@ -141,7 +141,7 @@
 
 /* 카드 더 보기: 목록 아래 가운데. .button의 display가 hidden 속성을 덮지 않게 따로 숨김 */
 .codex__more {
-  display: flex; /* 가운데 정렬을 margin auto로 하려고 블록 흐름으로 */
+  display: flex; /* .button의 inline-flex를 블록 수준 flex로 바꿔 margin auto로 가운데에 둠 */
   margin: 32px auto 0; /* 위 간격, 좌우 auto로 가운데 */
 }
 
