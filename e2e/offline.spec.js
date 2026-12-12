@@ -253,6 +253,7 @@ test.describe("오프라인", () => {
       "#/world",
       "#/duels",
       "#/skirmish",
+      "#/assets",
       "#/data",
       "#/없는",
     ]) {

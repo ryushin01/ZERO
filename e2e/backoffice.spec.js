@@ -183,6 +183,18 @@ test.describe("운영 백오피스", () => {
     await expect(page).toHaveTitle("전장·괴물·보스 — ZERO 백오피스");
   });
 
+  // 교체 현황: 바꾸고 싶은 대상을 찾으면 art/custom에 넣을 파일 이름이 보이고, 육각 칸 모델 12종이 보입니다.
+  test("교체 현황: 대상을 찾으면 넣을 파일 이름과 지금 그림이 보입니다", async ({ page }) => {
+    await enter(page);
+    await page.goto("/backoffice/#/assets");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Assets");
+    await page.getByLabel("이름·아이디로 찾기").fill("제우스");
+    const row = page.getByRole("row", { name: /^제우스 / });
+    await expect(row).toContainText("art/custom/figure-zeus.png");
+    await expect(row).toContainText(/기본 그림|교체 그림/);
+    await expect(page.getByRole("region", { name: "육각 칸 모델 표" }).getByRole("row")).toHaveCount(13);
+  });
+
   // 화면마다 문서 제목(<title>)이 다르고 axe를 통과합니다.
   test("화면마다 고유한 제목이 있고 axe 위반이 없습니다", async ({ page }) => {
     await enter(page);
@@ -194,6 +206,7 @@ test.describe("운영 백오피스", () => {
       "#/world": "전장·괴물·보스",
       "#/duels": "2인 듀얼 현황",
       "#/skirmish": "피규어 게임 설정",
+      "#/assets": "교체 현황",
       "#/data": "데이터",
     };
     for (const [hash, title] of Object.entries(titles)) {
