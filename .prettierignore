@@ -16,3 +16,5 @@ src/entities/armament/data
 # 이 Mac의 도구가 만드는 캐시(git에는 .git/info/exclude로만 빠져 있음)
 .impeccable
 .playwright-mcp
+# pnpm models가 만드는 목록(모양을 바꾸면 scripts/models.test.js가 실패)
+src/widgets/battle-stage/model/models.generated.js

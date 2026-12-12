@@ -5,7 +5,7 @@
  *
  * 모델은 받침 위에 서도록 발이 원점(0, 0, 0)에 오고 위쪽이 +Y이면 됩니다. 크기는 그릴 때 인물의 키(종류)에 맞춰 줄이거나 늘립니다.
  */
-import { GENERATED_MODELS } from "./models.generated.js";
+import { GENERATED_MODELS, GENERATED_TILES } from "./models.generated.js";
 
 export const FIGURE_MODELS = /** @type {Record<string, string>} */ (GENERATED_MODELS);
 
@@ -15,3 +15,17 @@ export const FIGURE_MODELS = /** @type {Record<string, string>} */ (GENERATED_MO
  * @param {Record<string, string>} [models] 바꿔 넣을 목록(테스트용)
  */
 export const modelUrl = (ref, models = FIGURE_MODELS) => (ref && models[ref] ? `/models/${models[ref]}` : null);
+
+/**
+ * 육각 칸 모델 목록. 지형 이름 → `public/tiles/` 안의 파일 경로. `public/tiles/<지형>/`에 glTF를 넣으면 그 지형의 칸이
+ * 육각기둥 대신 모델로 바뀝니다(지형: plain, forest, water, high, wall, shrine, rift, lava, swamp, void, snare, spring).
+ *
+ * 모델은 바닥이 y = 0, 칸의 가운데가 원점이면 됩니다. 마주 보는 평평한 변 사이를 칸 간격에 맞추고, 꼭짓점 방향은 그릴 때 맞춥니다(`docs/assets.md`).
+ */
+export const TILE_MODELS = /** @type {Record<string, string>} */ (GENERATED_TILES);
+
+/**
+ * 그 지형의 칸 모델 주소(없으면 null)
+ * @param {string} terrain 지형 이름 @param {Record<string, string>} [tiles] 바꿔 넣을 목록(테스트용)
+ */
+export const tileUrl = (terrain, tiles = TILE_MODELS) => (tiles[terrain] ? `/tiles/${tiles[terrain]}` : null);

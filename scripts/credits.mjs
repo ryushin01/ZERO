@@ -6,7 +6,7 @@
 // 게임 그림(scripts/illustrations/credits.json), Ark 소장 그림(art.json), 무구의 고증 자료(sources)와 Ark 유물의 출전(lore.json),
 // 전장의 소개 자료(source)가 바뀌면 다시 만들어야 하며, `pnpm illustrations`와 `pnpm sync:ark`도 끝에서 이 목록을 다시 씁니다.
 // 데이터와 목록이 어긋나면 credits.test.js가 실패합니다.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -128,6 +128,35 @@ export async function renderCredits() {
       ]
     : [];
 
+  // ⑦ 3D 모델(public/models/<인물>/, public/tiles/<지형>/): 폴더의 credit.json을 읽습니다. 폴더째 바꿔 넣으면 출처도 함께 바뀝니다.
+  const modelRows = [
+    ["public/models", "인물"],
+    ["public/tiles", "육각 칸"],
+  ].flatMap(([dir, kind]) =>
+    existsSync(join(root, dir))
+      ? readdirSync(join(root, dir), { withFileTypes: true })
+          .filter((entry) => entry.isDirectory() && existsSync(join(root, dir, entry.name, "credit.json")))
+          .toSorted((a, b) => a.name.localeCompare(b.name))
+          .map((entry) => {
+            const m = readJson(`${dir}/${entry.name}/credit.json`);
+            const note = m.note ? ` (${cell(m.note)})` : "";
+            return `| ${kind} ${cell(entry.name)} | ${cell(m.title)}${note} | ${cell(m.artist)} | ${cell(m.license)} | ${m.source ? `[원본](${m.source})` : ""} |`;
+          })
+      : [],
+  );
+  const modelSection = modelRows.length
+    ? [
+        `## 3D 모델 (${modelRows.length}점)`,
+        "",
+        "피규어 게임의 3D 판에 쓰는 모델입니다(`docs/assets.md`).",
+        "",
+        "| 대상 | 모델 | 저작자 | 사용 허락 | 원본 |",
+        "| --- | --- | --- | --- | --- |",
+        ...modelRows,
+        "",
+      ]
+    : [];
+
   // 문서 한 편을 줄 목록으로 만들고 줄바꿈으로 잇습니다. ...rows 는 표의 내용 줄을 그 자리에 펼쳐 넣습니다.
   return [
     "# 출처",
@@ -145,6 +174,7 @@ export async function renderCredits() {
     ...illustrationRows,
     "",
     ...customSection,
+    ...modelSection,
     `## Ark 소장 그림 (${artRows.length}점)`,
     "",
     "카드 상세의 'Ark 소장 자료'입니다. [Ark](https://ark-ryushin01.ryushin01.workers.dev)가 Wikimedia Commons에서 고른 자료를 그대로 받아 씁니다.",

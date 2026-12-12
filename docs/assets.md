@@ -28,4 +28,15 @@
 
 ## 3D 모델 (피규어 게임)
 
-- 인물: `public/models/<인물 slug>/`에 glTF(`.glb` 또는 `.gltf`)를 넣습니다. 발이 원점, 위쪽이 +Y. 자세한 내용은 `src/widgets/battle-stage/model/models.js`.
+`pnpm models`(dev·build가 먼저 실행)가 폴더를 훑어 `src/widgets/battle-stage/model/models.generated.js`를 씁니다. 모델이 없는 인물·지형은 색 막대·육각기둥으로 그립니다.
+
+- 인물: `public/models/<인물 slug>/`에 glTF(`.glb` 또는 `.gltf`)를 넣습니다. 발이 원점, 위쪽이 +Y. 크기는 종류(신이 가장 큼)에 맞춰 줄이거나 늘립니다.
+- 육각 칸: `public/tiles/<지형>/`에 glTF를 넣습니다. 지형은 `plain`(평지), `forest`(숲), `water`(물), `high`(높은 곳), `wall`(벽), `shrine`(신전), `rift`(공허의 균열), `lava`(용암), `swamp`(늪), `void`(공허), `snare`(덫), `spring`(샘)입니다.
+  - 바닥이 y = 0, 칸 가운데가 원점이면 됩니다. 마주 보는 평평한 변 사이를 칸 간격에 맞춰 줄이고, 뾰족한 꼭짓점이 ±X 쪽이면 30도 돌려 판과 같은 방향으로 둡니다.
+  - 유닛은 칸 가운데 위에서 아래로 쏜 광선이 닿는 높이(언덕 꼭대기, 성 안뜰 등)에 섭니다.
+  - 이동 가능·공격 대상·선택 표시는 칸 위의 육각 테두리로 보입니다.
+- 텍스처는 파일 안에 넣는 것(`.glb`)을 권합니다. 금속 재질은 판이 만든 하늘·바닥 반사 환경과 판 뒤쪽 위의 점광원으로 광이 납니다.
+- 폴더에 `credit.json`(`title`·`artist`·`license`·`source`·`note`)을 두면 `pnpm credits`가 출처 목록의 「3D 모델」 절에 넣습니다.
+- 크기 예산: 육각 칸 모델 전체 1.5 MB(`pnpm size`).
+
+지금 칸 모델은 [Kenney Hexagon Kit](https://kenney.nl/assets/hexagon-kit)(CC0)을 유광 금속(금속성 0.85·거칠기 0.3)으로 바꾼 것입니다. 텍스처를 흑백으로 바꾸고 지형마다 짙은 금속 색(평지 건메탈, 숲 에메랄드, 물 코발트, 높은 곳 청동, 벽 흑철, 신전 금, 균열 보라, 용암 진홍, 늪 올리브, 공허 흑자색, 덫 은, 샘 청록)을 곱했습니다.

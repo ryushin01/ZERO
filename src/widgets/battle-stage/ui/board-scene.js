@@ -7,7 +7,7 @@
  *   받침으로 편을 가릅니다(1번 편은 둥근 금빛, 2번 편은 네모난 붉은빛). 지휘관은 머리에 흰 덮개를 씁니다.
  * - 나중에 3D 모델을 받으면 막대를 만드는 makeBar만 바꾸면 됩니다.
  */
-import "@babylonjs/core/Culling/ray.js";
+import { Ray } from "@babylonjs/core/Culling/ray.js";
 import { Engine } from "@babylonjs/core/Engines/engine.js";
 import { Scene } from "@babylonjs/core/scene.js";
 import { TargetCamera } from "@babylonjs/core/Cameras/targetCamera.js";
@@ -15,8 +15,10 @@ import { Color3, Color4 } from "@babylonjs/core/Maths/math.color.js";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector.js";
 import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder.js";
 import { CreateCylinder } from "@babylonjs/core/Meshes/Builders/cylinderBuilder.js";
+import { CreateTorus } from "@babylonjs/core/Meshes/Builders/torusBuilder.js";
+import { TransformNode } from "@babylonjs/core/Meshes/transformNode.js";
 import { ShaderMaterial } from "@babylonjs/core/Materials/shaderMaterial.js";
-import { modelUrl } from "../model/models.js";
+import { modelUrl, tileUrl } from "../model/models.js";
 import { BOARD_FRAGMENT, BOARD_VERTEX } from "./shaders.js";
 
 /**
@@ -25,7 +27,6 @@ import { BOARD_FRAGMENT, BOARD_VERTEX } from "./shaders.js";
  * @typedef {{ uid: string, ref: string, c: number, r: number, side: 0 | 1, hue: number, tall: number, leader: boolean, hp: number }} BarLook
  * @typedef {{ id: string, cols: number, rows: number, tiles: TileLook[], bars: BarLook[] }} BoardLook
  * @typedef {[number, number, number]} Rgb
- * @typedef {import("@babylonjs/core/Meshes/transformNode.js").TransformNode} TransformNode
  */
 
 /** 육각 칸의 줄 간격(가로 폭 1일 때 √3/2) */
@@ -120,9 +121,17 @@ export function createBoardScene(canvas, { onPick }) {
   const tiles = new Map();
   /**
    * @typedef {import("@babylonjs/core/Meshes/mesh.js").Mesh} Mesh
-   * @type {Map<string, { root: Mesh, bar: Mesh, cap: Mesh | null, goal: Vector3, model: TransformNode | null }>}
+   * @type {Map<string, { root: Mesh, bar: Mesh, cap: Mesh | null, goal: Vector3, model: TransformNode | null, cell: string }>}
    */
   const bars = new Map();
+  /** 칸 모델(public/tiles)로 그린 칸: 칸 열쇠 → 모델을 담은 노드 @type {Map<string, TransformNode>} */
+  const tileModels = new Map();
+  /** 칸 모델의 윗면 높이(가운데에 위에서 쏜 광선이 닿은 곳). 유닛이 이 높이에 섭니다. @type {Map<string, number>} */
+  const tops = new Map();
+  /** 칸 모델 위의 표시 테두리(이동 가능·공격 대상·선택). 모델은 색을 섞을 수 없어 테두리로 보입니다. @type {Map<string, Mesh>} */
+  const rings = new Map();
+  /** 칸마다 지금 표시 @type {Map<string, string>} */
+  const marks = new Map();
   let boardId = "";
   let cols = 1;
   let rows = 1;
@@ -153,6 +162,11 @@ export function createBoardScene(canvas, { onPick }) {
   function buildTiles(look) {
     for (const mesh of tiles.values()) mesh.dispose();
     tiles.clear();
+    for (const node of [...tileModels.values(), ...rings.values()]) node.dispose();
+    tileModels.clear();
+    rings.clear();
+    tops.clear();
+    marks.clear();
     for (const entry of bars.values()) entry.root.dispose();
     bars.clear();
     boardId = look.id;
@@ -167,8 +181,77 @@ export function createBoardScene(canvas, { onPick }) {
       mesh.position.set(x, height / 2, z);
       mesh.metadata = { key: tile.key };
       tiles.set(tile.key, mesh);
+      // 이 지형의 칸 모델이 있으면 받아서 육각기둥과 바꿉니다. 받는 동안·받지 못하면 육각기둥 그대로 둡니다.
+      const url = tileUrl(tile.terrain);
+      if (url) placeTile(tile.key, x, z, url, look.id);
     }
     frame();
+  }
+
+  /**
+   * 칸 모델 하나를 칸 자리에 놓습니다.
+   * @param {string} key @param {number} x @param {number} z @param {string} url @param {string} id 받기 시작할 때의 판
+   */
+  function placeTile(key, x, z, url, id) {
+    void import("./model-loader.js")
+      .then(({ loadModel }) => loadModel(scene, url))
+      .then((node) => {
+        const model = /** @type {TransformNode} */ (node);
+        const column = tiles.get(key);
+        // 그사이 판이 바뀌었으면 버립니다.
+        if (boardId !== id || !column || column.isDisposed()) {
+          model.dispose();
+          return;
+        }
+        // glTF의 뿌리 노드는 좌표계를 바꾸려고 회전을 쓰므로, 빈 노드(holder)에 담아 옮기고 돌립니다.
+        const holder = new TransformNode(`h${key}`, scene);
+        model.parent = holder;
+        const { min, max } = model.getHierarchyBoundingVectors();
+        // 마주 보는 평평한 변 사이를 칸 간격(1)에 맞춥니다. 뾰족한 꼭짓점이 ±X 쪽인 모델은 30도 돌려 ±Z 쪽으로 둡니다.
+        // 0.97: 칸 사이에 가는 이음매를 남겨 육각 칸 경계가 보이게 합니다.
+        const scale = 0.97 / Math.max(0.001, Math.min(max.x - min.x, max.z - min.z));
+        if (max.x - min.x > max.z - min.z) holder.rotation.y = Math.PI / 6;
+        holder.scaling.setAll(scale);
+        // 바닥이 판(y = 0)에 닿게 놓습니다.
+        holder.position.set(x, -min.y * scale, z);
+        const meshes = model.getChildMeshes();
+        for (const mesh of meshes) mesh.metadata = { key };
+        column.isVisible = false;
+        tileModels.set(key, holder);
+        // 가운데에 위에서 광선을 쏘아 윗면 높이를 잽니다(언덕이면 언덕 꼭대기, 성이면 안뜰).
+        holder.computeWorldMatrix(true);
+        for (const mesh of meshes) mesh.computeWorldMatrix(true);
+        const hit = scene.pickWithRay(new Ray(new Vector3(x, 20, z), new Vector3(0, -1, 0), 40), (mesh) =>
+          meshes.includes(mesh),
+        );
+        tops.set(key, hit?.pickedPoint?.y ?? 0.12);
+        // 이 칸에 선 유닛을 새 높이로 올리고, 지금 표시를 테두리로 다시 그립니다.
+        for (const entry of bars.values()) if (entry.cell === key) entry.goal.y = tops.get(key) + 0.035;
+        paintRing(key, x, z);
+        warming.push(...meshes);
+        dirty = true;
+      })
+      .catch(() => undefined);
+  }
+
+  /** 칸 모델 위의 표시 테두리를 지금 표시에 맞춥니다(표시가 없으면 숨김). @param {string} key @param {number} x @param {number} z */
+  function paintRing(key, x, z) {
+    const mark = MARK[marks.get(key) ?? ""];
+    let ring = rings.get(key);
+    if (!mark) {
+      ring?.setEnabled(false);
+      return;
+    }
+    if (!ring) {
+      // 옆면이 6개인 고리 = 육각 테두리. 30도 돌려 칸과 같은 방향으로 둡니다.
+      ring = CreateTorus(`r${key}`, { diameter: 0.86, thickness: 0.06, tessellation: 6 }, scene);
+      ring.rotation.y = Math.PI / 6;
+      ring.position.set(x, (tops.get(key) ?? 0.12) + 0.03, z);
+      ring.metadata = { key };
+      rings.set(key, ring);
+    }
+    ring.material = materialOf(mark.rgb);
+    ring.setEnabled(true);
   }
 
   /** 막대 하나(받침 + 기둥 + 지휘관 덮개). 3D 모델을 받으면 이 함수만 바꿉니다. @param {BarLook} look */
@@ -188,8 +271,8 @@ export function createBoardScene(canvas, { onPick }) {
       cap.parent = root;
       cap.material = materialOf([0.96, 0.94, 0.88]);
     }
-    /** @type {{ root: Mesh, bar: Mesh, cap: Mesh | null, goal: Vector3, model: TransformNode | null }} */
-    const entry = { root, bar, cap, goal: new Vector3(), model: null };
+    /** @type {{ root: Mesh, bar: Mesh, cap: Mesh | null, goal: Vector3, model: TransformNode | null, cell: string }} */
+    const entry = { root, bar, cap, goal: new Vector3(), model: null, cell: "" };
     // 3D 모델이 있는 인물은 모델을 받아 막대와 바꿉니다. 받는 동안·받지 못하면 막대 그대로 둡니다.
     const url = modelUrl(look.ref);
     if (url)
@@ -218,8 +301,9 @@ export function createBoardScene(canvas, { onPick }) {
     return entry;
   }
 
-  /** 그 칸의 윗면 높이 @param {BoardLook} look @param {number} c @param {number} r */
-  const topOf = (look, c, r) => TERRAIN[look.tiles[r * look.cols + c]?.terrain]?.height ?? 0.12;
+  /** 그 칸의 윗면 높이(칸 모델이 있으면 잰 높이) @param {BoardLook} look @param {number} c @param {number} r */
+  const topOf = (look, c, r) =>
+    tops.get(`${c},${r}`) ?? TERRAIN[look.tiles[r * look.cols + c]?.terrain]?.height ?? 0.12;
 
   return {
     engine,
@@ -229,6 +313,13 @@ export function createBoardScene(canvas, { onPick }) {
       for (const tile of look.tiles) {
         const mesh = tiles.get(tile.key);
         if (!mesh) continue;
+        marks.set(tile.key, tile.mark);
+        // 칸 모델로 그린 칸은 색 대신 테두리로 표시합니다.
+        if (tileModels.has(tile.key)) {
+          const { x, z } = spot(tile.c, tile.r);
+          paintRing(tile.key, x, z);
+          continue;
+        }
         const base = (TERRAIN[tile.terrain] ?? TERRAIN.plain).rgb;
         const mark = MARK[tile.mark];
         mesh.material = materialOf(
@@ -250,6 +341,7 @@ export function createBoardScene(canvas, { onPick }) {
           bars.set(bar.uid, entry);
         }
         const { x, z } = spot(bar.c, bar.r);
+        entry.cell = `${bar.c},${bar.r}`;
         entry.goal.set(x, topOf(look, bar.c, bar.r) + 0.035, z);
         // 새로 놓은 막대는 바로 그 자리에, 있던 막대는 그리는 동안 조금씩 옮깁니다.
         if (fresh) entry.root.position.copyFrom(entry.goal);
