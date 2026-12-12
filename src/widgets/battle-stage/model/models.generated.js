@@ -1,3 +1,18 @@
-// 자동 생성 파일입니다. 직접 고치지 않고 public/models/<인물 slug>/ 에 glTF를 넣은 뒤 pnpm models를 실행합니다.
+// 자동 생성 파일입니다. 직접 고치지 않고 public/models/<인물 slug>/ 나 public/tiles/<지형>/ 에 glTF를 넣은 뒤 pnpm models를 실행합니다.
 // 인물 slug → public/models/ 안의 파일 경로
 export const GENERATED_MODELS = {};
+// 지형 → public/tiles/ 안의 파일 경로
+export const GENERATED_TILES = {
+  "forest": "forest/grass-forest.glb",
+  "high": "high/grass-hill.glb",
+  "lava": "lava/stone-rocks.glb",
+  "plain": "plain/grass.glb",
+  "rift": "rift/stone.glb",
+  "shrine": "shrine/building-castle.glb",
+  "snare": "snare/sand-rocks.glb",
+  "spring": "spring/water-island.glb",
+  "swamp": "swamp/water-rocks.glb",
+  "void": "void/stone.glb",
+  "wall": "wall/stone-mountain.glb",
+  "water": "water/water.glb"
+};

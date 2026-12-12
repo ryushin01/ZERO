@@ -685,6 +685,25 @@ ZERO가 쓰는 외부 자료의 전체 목록입니다. 화면에는 출처를 �
 | 기본 카드 필봉 | Still Life with a Skull and a Writing Quill (1628) | Pieter Claesz | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Still_Life_with_a_Skull_and_a_Writing_Quill_MET_DP145929.jpg) |
 | 무구 영혼의 검 | Standing Man with Ceremonial Sword, Joseon dynasty, Honolulu Museum of Art (19 th century) | Anonymous Unknown author | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Standing_Man_with_Ceremonial_Sword,_Joseon_dynasty,_Honolulu_Museum_of_Art.jpg) |
 
+## 3D 모델 (12점)
+
+피규어 게임의 3D 판에 쓰는 모델입니다(`docs/assets.md`).
+
+| 대상 | 모델 | 저작자 | 사용 허락 | 원본 |
+| --- | --- | --- | --- | --- |
+| 육각 칸 forest | grass-forest (Hexagon Kit) (텍스처를 파일 안에 넣고 유광 금속 재질로 바꿈) | Kenney | CC0 1.0 | [원본](https://kenney.nl/assets/hexagon-kit) |
+| 육각 칸 high | grass-hill (Hexagon Kit) (텍스처를 파일 안에 넣고 유광 금속 재질로 바꿈) | Kenney | CC0 1.0 | [원본](https://kenney.nl/assets/hexagon-kit) |
+| 육각 칸 lava | stone-rocks (Hexagon Kit) (텍스처를 파일 안에 넣고 유광 금속 재질로 바꾸고 지형에 맞게 색을 물들임) | Kenney | CC0 1.0 | [원본](https://kenney.nl/assets/hexagon-kit) |
+| 육각 칸 plain | grass (Hexagon Kit) (텍스처를 파일 안에 넣고 유광 금속 재질로 바꿈) | Kenney | CC0 1.0 | [원본](https://kenney.nl/assets/hexagon-kit) |
+| 육각 칸 rift | stone (Hexagon Kit) (텍스처를 파일 안에 넣고 유광 금속 재질로 바꾸고 지형에 맞게 색을 물들임) | Kenney | CC0 1.0 | [원본](https://kenney.nl/assets/hexagon-kit) |
+| 육각 칸 shrine | building-castle (Hexagon Kit) (텍스처를 파일 안에 넣고 유광 금속 재질로 바꿈) | Kenney | CC0 1.0 | [원본](https://kenney.nl/assets/hexagon-kit) |
+| 육각 칸 snare | sand-rocks (Hexagon Kit) (텍스처를 파일 안에 넣고 유광 금속 재질로 바꿈) | Kenney | CC0 1.0 | [원본](https://kenney.nl/assets/hexagon-kit) |
+| 육각 칸 spring | water-island (Hexagon Kit) (텍스처를 파일 안에 넣고 유광 금속 재질로 바꿈) | Kenney | CC0 1.0 | [원본](https://kenney.nl/assets/hexagon-kit) |
+| 육각 칸 swamp | water-rocks (Hexagon Kit) (텍스처를 파일 안에 넣고 유광 금속 재질로 바꾸고 지형에 맞게 색을 물들임) | Kenney | CC0 1.0 | [원본](https://kenney.nl/assets/hexagon-kit) |
+| 육각 칸 void | stone (Hexagon Kit) (텍스처를 파일 안에 넣고 유광 금속 재질로 바꾸고 지형에 맞게 색을 물들임) | Kenney | CC0 1.0 | [원본](https://kenney.nl/assets/hexagon-kit) |
+| 육각 칸 wall | stone-mountain (Hexagon Kit) (텍스처를 파일 안에 넣고 유광 금속 재질로 바꿈) | Kenney | CC0 1.0 | [원본](https://kenney.nl/assets/hexagon-kit) |
+| 육각 칸 water | water (Hexagon Kit) (텍스처를 파일 안에 넣고 유광 금속 재질로 바꿈) | Kenney | CC0 1.0 | [원본](https://kenney.nl/assets/hexagon-kit) |
+
 ## Ark 소장 그림 (475점)
 
 카드 상세의 'Ark 소장 자료'입니다. [Ark](https://ark-ryushin01.ryushin01.workers.dev)가 Wikimedia Commons에서 고른 자료를 그대로 받아 씁니다.

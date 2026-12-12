@@ -1,14 +1,42 @@
 /**
- * 3D 모델(glTF) 읽기. 이 파일과 glTF 로더(@babylonjs/loaders)는 모델이 있는 인물을 처음 그릴 때만 받는 묶음이 됩니다.
- * 같은 모델은 한 번만 받아(AssetContainer) 유닛마다 복제해 씁니다.
+ * 3D 모델(glTF) 읽기. 이 파일과 glTF 로더(@babylonjs/loaders)는 모델이 있는 인물·칸을 처음 그릴 때만 받는 묶음이 됩니다.
+ * 같은 모델은 한 번만 받아(AssetContainer) 유닛·칸마다 복제해 씁니다.
  */
 import "@babylonjs/loaders/glTF/2.0/index.js";
 import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight.js";
+import { PointLight } from "@babylonjs/core/Lights/pointLight.js";
 import { LoadAssetContainerAsync } from "@babylonjs/core/Loading/sceneLoader.js";
+import { RawCubeTexture } from "@babylonjs/core/Materials/Textures/rawCubeTexture.js";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector.js";
 
 /** @type {Map<string, Promise<import("@babylonjs/core/assetContainer.js").AssetContainer>>} */
 const containers = new Map();
+
+/** 반사 환경 한 면의 크기(픽셀). 흐린 그라데이션이라 작아도 됩니다. */
+const SKY = 32;
+
+/**
+ * 위는 밝고 아래로 갈수록 어두운 큐브 텍스처(+x, -x, +y, -y, +z, -z 순서의 여섯 면).
+ * @param {import("@babylonjs/core/scene.js").Scene} scene
+ */
+function gradientSky(scene) {
+  // 높이(-1 바닥 ~ 1 하늘)에 따른 색: 바닥 먹색 → 지평선 회색 → 하늘 따뜻한 흰색
+  const shade = (/** @type {number} */ y) => {
+    const t = (y + 1) / 2;
+    return [40 + 215 * t ** 1.4, 38 + 210 * t ** 1.5, 44 + 190 * t ** 1.7].map(Math.round);
+  };
+  const face = (/** @type {(v: number) => number} */ heightAt) => {
+    const data = new Uint8Array(SKY * SKY * 4);
+    for (let row = 0; row < SKY; row++) {
+      const [r, g, b] = shade(heightAt(row / (SKY - 1)));
+      for (let col = 0; col < SKY; col++) data.set([r, g, b, 255], (row * SKY + col) * 4);
+    }
+    return data;
+  };
+  // 옆면은 윗줄(row 0)이 하늘, 아랫줄이 바닥입니다.
+  const side = face((v) => 1 - 2 * v);
+  return new RawCubeTexture(scene, [side, side, face(() => 1), face(() => -1), side, side], SKY);
+}
 
 /**
  * 모델 하나를 장면에 복제해 그 뿌리(root) 노드를 돌려줍니다.
@@ -17,6 +45,12 @@ const containers = new Map();
 export async function loadModel(scene, url) {
   // 판의 칸은 빛이 필요 없는 셰이더로 그리지만, 모델의 재질(PBR)은 빛이 있어야 보입니다. 처음 모델을 받을 때 하늘빛 하나를 켭니다.
   if (!scene.lights.length) new HemisphericLight("sky-light", new Vector3(-0.4, 1, -0.5), scene).intensity = 1.2;
+  // 금속 재질(유광 칸 등)은 주변이 비쳐야 광이 납니다. 바깥 파일 없이 만든 하늘·바닥 그라데이션을 반사 환경으로 씁니다.
+  if (!scene.environmentTexture) {
+    scene.environmentTexture = gradientSky(scene);
+    // 판 뒤쪽 위의 점광원: 카메라와 거울 각도인 칸에 반짝이는 하이라이트를 만들어 유광이 드러나게 합니다.
+    new PointLight("gloss-light", new Vector3(1.5, 10, 8), scene).intensity = 30;
+  }
   if (!containers.has(url)) containers.set(url, LoadAssetContainerAsync(url, scene));
   const container = await /** @type {Promise<import("@babylonjs/core/assetContainer.js").AssetContainer>} */ (
     containers.get(url)

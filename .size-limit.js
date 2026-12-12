@@ -1,7 +1,7 @@
 // 크기 예산(pnpm size). 빌드 결과물이 정한 크기를 넘으면 실패해, 모르는 사이에 무거워지는 것을 막습니다.
 // 화면별 코드 분할 뒤에는 첫 화면이 한 파일이 아니므로, 빌드 매니페스트(dist/.vite/manifest.json)에서
 // 진입 묶음과 그것이 정적으로 가져오는 묶음을 모두 모아 합친 크기를 잽니다. (다른 화면은 들어갈 때 받으므로 뺌)
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 
 // 게임 빌드의 매니페스트 위치
 const MANIFEST = "dist/.vite/manifest.json";
@@ -70,6 +70,13 @@ function battleStage(scene = "widgets/battle-stage/ui/scene.js") {
   return [...reach(stage)].filter((key) => !loaded.has(key)).map((key) => `dist/${manifest[key].file}`);
 }
 
+// 육각 칸 모델(public/tiles/<지형>/*.glb): 3D 판에 들어갈 때 받는 파일 전부. 칸 모델이 없으면 빈 목록입니다.
+const tiles = existsSync("dist/tiles")
+  ? readdirSync("dist/tiles", { recursive: true, encoding: "utf8" })
+      .filter((file) => /\.(glb|gltf|bin|png|jpe?g|webp)$/i.test(file))
+      .map((file) => `dist/tiles/${file}`)
+  : [];
+
 // 구조 분해: 돌려받은 객체에서 js와 css를 꺼냅니다.
 const { js, css } = firstScreen();
 
@@ -92,4 +99,16 @@ export default [
     gzip: true,
     limit: "245 kB",
   },
+  // 서버가 glb를 압축해 보내지 않을 수 있으므로 압축하지 않은 파일 크기로 잽니다.
+  ...(tiles.length
+    ? [
+        {
+          name: "피규어 게임 육각 칸 모델 (판에 들어갈 때 받음)",
+          path: tiles,
+          gzip: false,
+          brotli: false,
+          limit: "1.5 MB",
+        },
+      ]
+    : []),
 ];
