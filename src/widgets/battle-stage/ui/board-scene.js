@@ -203,7 +203,7 @@ export function createBoardScene(canvas, { onPick }) {
    */
   function placeTile(key, x, z, url, id) {
     void import("./model-loader.js")
-      .then(({ loadModel }) => loadModel(scene, url))
+      .then(({ loadModel }) => loadModel(scene, url, { instanced: true }))
       .then((node) => {
         const model = /** @type {TransformNode} */ (node);
         const column = tiles.get(key);
