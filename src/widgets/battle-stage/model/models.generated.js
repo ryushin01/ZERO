@@ -7,12 +7,12 @@ export const GENERATED_TILES = {
   "high": "high/grass-hill.glb",
   "lava": "lava/stone-rocks.glb",
   "plain": "plain/grass.glb",
-  "rift": "rift/stone.glb",
+  "rift": "rift/stone-hill.glb",
   "shrine": "shrine/building-castle.glb",
   "snare": "snare/sand-rocks.glb",
   "spring": "spring/water-island.glb",
   "swamp": "swamp/water-rocks.glb",
-  "void": "void/stone.glb",
+  "void": "void/water.glb",
   "wall": "wall/stone-mountain.glb",
   "water": "water/water.glb"
 };
