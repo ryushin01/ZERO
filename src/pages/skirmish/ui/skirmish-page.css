@@ -231,6 +231,12 @@ body[data-board="3d"] .sk-stage {
 
   /* 버튼 자체를 육각형으로 잘라, 모서리를 눌러도 이웃 칸이 눌리지 않게 합니다. 이 배경이 칸의 테두리가 됩니다. */
   background: var(--line);
+
+  /* 지형별 금속 색(평지 기본값). 아래 지형 규칙이 바꿉니다. */
+  --metal-hi: #4f5865;
+  --metal: #394049;
+  --metal-lo: #24282d;
+
   color: #f4eedf;
   font: inherit;
   cursor: pointer;
@@ -243,52 +249,76 @@ body[data-board="3d"] .sk-stage {
   inset: 1px;
   display: grid;
   place-items: center;
-  background: #3a3f3a;
+
+  /* 3D 판의 유광 금속 칸과 같은 색: 비스듬한 그라데이션으로 금속 광택을 냅니다. 가장 밝은 끝에서도 글자 대비 5:1 이상입니다. */
+  background: linear-gradient(135deg, var(--metal-hi) 0%, var(--metal) 50%, var(--metal-lo) 100%);
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 
-.sk-hex[data-terrain="forest"] .sk-hex__face {
-  background: #2c4a31;
+.sk-hex[data-terrain="forest"] {
+  --metal-hi: #145f3e;
+  --metal: #0e442d;
+  --metal-lo: #092b1c;
 }
 
-.sk-hex[data-terrain="water"] .sk-hex__face {
-  background: #21435f;
+.sk-hex[data-terrain="water"] {
+  --metal-hi: #163a8c;
+  --metal: #102a65;
+  --metal-lo: #0a1a3f;
 }
 
-.sk-hex[data-terrain="high"] .sk-hex__face {
-  background: #5c5241;
+.sk-hex[data-terrain="high"] {
+  --metal-hi: #784c24;
+  --metal: #56371a;
+  --metal-lo: #362210;
 }
 
-.sk-hex[data-terrain="wall"] .sk-hex__face {
-  background: #17171a;
+.sk-hex[data-terrain="wall"] {
+  --metal-hi: #34343c;
+  --metal: #25252b;
+  --metal-lo: #17171b;
 }
 
-.sk-hex[data-terrain="shrine"] .sk-hex__face {
-  background: #6b5a25;
+.sk-hex[data-terrain="shrine"] {
+  --metal-hi: #6e5117;
+  --metal: #4f3a11;
+  --metal-lo: #32250a;
 }
 
-.sk-hex[data-terrain="rift"] .sk-hex__face {
-  background: #46275c;
+.sk-hex[data-terrain="rift"] {
+  --metal-hi: #5a238c;
+  --metal: #411965;
+  --metal-lo: #28103f;
 }
 
-.sk-hex[data-terrain="lava"] .sk-hex__face {
-  background: #742f17;
+.sk-hex[data-terrain="lava"] {
+  --metal-hi: #961616;
+  --metal: #6c1010;
+  --metal-lo: #440a0a;
 }
 
-.sk-hex[data-terrain="swamp"] .sk-hex__face {
-  background: #3d4a2a;
+.sk-hex[data-terrain="swamp"] {
+  --metal-hi: #4b5523;
+  --metal: #363d19;
+  --metal-lo: #222610;
 }
 
-.sk-hex[data-terrain="void"] .sk-hex__face {
-  background: #0b0b12;
+.sk-hex[data-terrain="void"] {
+  --metal-hi: #1e162d;
+  --metal: #161020;
+  --metal-lo: #0e0a14;
 }
 
-.sk-hex[data-terrain="snare"] .sk-hex__face {
-  background: #4b6170;
+.sk-hex[data-terrain="snare"] {
+  --metal-hi: #55575c;
+  --metal: #3d3f43;
+  --metal-lo: #26272a;
 }
 
-.sk-hex[data-terrain="spring"] .sk-hex__face {
-  background: #2f5f5a;
+.sk-hex[data-terrain="spring"] {
+  --metal-hi: #105e62;
+  --metal: #0c4447;
+  --metal-lo: #072a2c;
 }
 
 /* 표시: 테두리 색을 바꾸고 두껍게(안쪽 면을 더 들임). 점·가위표 글자와 함께 써서 색만으로 알리지 않습니다. */

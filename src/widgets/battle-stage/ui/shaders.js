@@ -147,20 +147,38 @@ attribute vec3 normal;
 uniform mat4 world;
 uniform mat4 worldViewProjection;
 varying vec3 vNormal;
+varying vec3 vWorld;
 void main() {
   vNormal = mat3(world) * normal;
+  vWorld = (world * vec4(position, 1.0)).xyz;
   gl_Position = worldViewProjection * vec4(position, 1.0);
 }
 `;
 
-/** 판의 색: 한 가지 색에 빛을 받는 쪽은 밝게, 등진 쪽은 어둡게만 입힙니다(그림자·무늬 없음). */
+/**
+ * 판의 색. gloss 0: 한 가지 색에 빛을 받는 쪽은 밝게, 등진 쪽은 어둡게만 입힙니다(표시 테두리).
+ * gloss 1: 유광 금속. 하늘·바닥 그라데이션이 비친 색에 자기 색을 곱하고, 판 뒤쪽 위 점광원의 하이라이트를 더합니다
+ * (칸 모델의 반사 환경·점광원과 같은 자리라 막대와 칸의 광택이 어울림).
+ */
 export const BOARD_FRAGMENT = /* glsl */ `
 precision highp float;
 uniform vec3 color;
+uniform float gloss;
+uniform vec3 cameraPosition;
 varying vec3 vNormal;
+varying vec3 vWorld;
 void main() {
   vec3 n = normalize(vNormal);
   float lit = max(dot(n, normalize(vec3(-0.45, 0.8, -0.4))), 0.0);
-  gl_FragColor = vec4(color * (0.45 + 0.5 * lit + 0.1 * n.y), 1.0);
+  vec3 matte = color * (0.45 + 0.5 * lit + 0.1 * n.y);
+  vec3 v = normalize(cameraPosition - vWorld);
+  vec3 r = reflect(-v, n);
+  // 비친 방향이 위로 갈수록 밝은 하늘, 아래로 갈수록 어두운 바닥
+  vec3 env = mix(vec3(0.42, 0.4, 0.44), vec3(1.0, 0.97, 0.9), pow(clamp(r.y * 0.5 + 0.5, 0.0, 1.0), 1.5));
+  vec3 toLight = normalize(vec3(1.5, 10.0, 8.0) - vWorld);
+  float spec = pow(max(dot(r, toLight), 0.0), 48.0);
+  // 바탕색을 조금 남겨(color * 0.3) 옆면도 유닛 색으로 알아볼 수 있게 합니다.
+  vec3 metal = color * env * 0.95 + vec3(spec * 0.7) + color * 0.3;
+  gl_FragColor = vec4(mix(matte, metal, gloss), 1.0);
 }
 `;
