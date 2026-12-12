@@ -14,6 +14,7 @@ const observable = () => {
 const fake = {
   engine: { onContextLostObservable: observable(), onContextRestoredObservable: observable() },
   setRealm: vi.fn(),
+  setFoes: vi.fn(),
   play: vi.fn(),
   resume: vi.fn(),
   pause: vi.fn(),
@@ -110,6 +111,18 @@ describe("3D 층", () => {
     expect(canvas?.dataset.stageRealm).toBe("outer");
     expect(fake.setRealm).toHaveBeenCalledWith("outer");
     expect(fake.resume).toHaveBeenCalled();
+  });
+
+  // 괴물 모델(public/enemies)을 세울 수 있게 전투의 괴물들을 장면에 넘깁니다. 듀얼처럼 괴물이 없으면 빈 목록입니다.
+  it("전투의 괴물 목록을 장면에 넘기고, 괴물이 없는 화면에서는 비웁니다", async () => {
+    stubWebGL(true);
+    const { showStage } = await load();
+    const foes = [{ id: "hydra", down: false, boss: false }];
+    showStage({ realm: "sanctuary", motion: "on", foes });
+    await settle();
+    expect(fake.setFoes).toHaveBeenLastCalledWith(foes);
+    showStage({ realm: "sanctuary", motion: "on" });
+    expect(fake.setFoes).toHaveBeenLastCalledWith([]);
   });
 
   // 연출 이벤트를 장면에 넘기고 횟수를 캔버스에 적습니다(E2E가 그 속성을 봄). 떠난 뒤에는 넘기지 않습니다.
