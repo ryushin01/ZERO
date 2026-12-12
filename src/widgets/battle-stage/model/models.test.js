@@ -1,7 +1,9 @@
 // 3D 모델 목록: 목록에 있는 인물만 모델 주소가 나오고, 나머지는 색 막대로 그립니다(null).
 import { describe, expect, it } from "vitest";
 
-import { FIGURE_MODELS, modelUrl, TILE_MODELS, tileUrl } from "./models.js";
+import { ENEMIES } from "#entities/enemy/index.js";
+
+import { ENEMY_MODELS, enemyUrl, FIGURE_MODELS, modelUrl, TILE_MODELS, tileUrl } from "./models.js";
 
 describe("피규어 3D 모델 목록", () => {
   it("목록에 있는 인물은 public/models/ 안의 주소를, 없는 인물은 null을 돌려줍니다", () => {
@@ -40,6 +42,23 @@ describe("육각 칸 모델 목록", () => {
     ];
     for (const [terrain, file] of Object.entries(TILE_MODELS)) {
       expect(terrains).toContain(terrain);
+      expect(file).toMatch(/^[^/]+\/.+\.(glb|gltf)$/i);
+    }
+  });
+});
+
+describe("괴물 모델 목록", () => {
+  it("목록에 있는 괴물은 public/enemies/ 안의 주소를, 없는 괴물은 null을 돌려줍니다", () => {
+    const enemies = { hydra: "hydra/hydra.glb" };
+    expect(enemyUrl("hydra", enemies)).toBe("/enemies/hydra/hydra.glb");
+    expect(enemyUrl("cerberus", enemies)).toBeNull();
+  });
+
+  // 폴더 이름 오타(게임에 없는 괴물)를 바로 알립니다.
+  it("목록의 괴물은 게임에 있는 괴물 id이고, 파일은 폴더 안의 glTF입니다", () => {
+    const ids = new Set(ENEMIES.map((enemy) => enemy.id));
+    for (const [id, file] of Object.entries(ENEMY_MODELS)) {
+      expect(ids.has(id), `${id}는 게임에 없는 괴물입니다`).toBe(true);
       expect(file).toMatch(/^[^/]+\/.+\.(glb|gltf)$/i);
     }
   });

@@ -18,11 +18,14 @@ import { Mesh } from "@babylonjs/core/Meshes/mesh.js";
 import { CreateSphere } from "@babylonjs/core/Meshes/Builders/sphereBuilder.js";
 import { CreateGround } from "@babylonjs/core/Meshes/Builders/groundBuilder.js";
 import { CreatePlane } from "@babylonjs/core/Meshes/Builders/planeBuilder.js";
+import { TransformNode } from "@babylonjs/core/Meshes/transformNode.js";
 import { ShaderMaterial } from "@babylonjs/core/Materials/shaderMaterial.js";
 import { RawTexture } from "@babylonjs/core/Materials/Textures/rawTexture.js";
 import { ParticleSystem } from "@babylonjs/core/Particles/particleSystem.js";
 
 import { positionOf, shakeOf } from "../model/events.js";
+import { planFoes } from "../model/foes.js";
+import { enemyUrl } from "../model/models.js";
 import { LOOKS, MAX_SKY } from "../model/looks.js";
 import { QUALITY_LEVELS, nextQuality } from "../model/quality.js";
 import { BEAM_FRAGMENT, BEAM_VERTEX, GROUND_FRAGMENT, GROUND_VERTEX, SKY_FRAGMENT, SKY_VERTEX } from "./shaders.js";
@@ -31,6 +34,7 @@ import { BEAM_FRAGMENT, BEAM_VERTEX, GROUND_FRAGMENT, GROUND_VERTEX, SKY_FRAGMEN
  * @typedef {import("../model/looks.js").StageRealm} StageRealm
  * @typedef {import("../model/events.js").StageEvent} StageEvent
  * @typedef {import("../model/quality.js").QualityState} QualityState
+ * @typedef {import("../model/foes.js").Foe} Foe
  */
 
 // 카메라의 자리와 바라보는 곳. Vector3(x, y, z)는 3차원 좌표입니다(x 좌우, y 위아래, z 앞뒤).
@@ -232,6 +236,45 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
   beamMat.dispose();
   let nextBeam = 0;
 
+  // 괴물 모델(public/enemies): 줄의 순서마다 { 괴물 id, 줄의 괴물 수, 받는 차례 번호, 놓인 노드 }. 모델이 없는 괴물은 비워 둡니다.
+  /** @type {({ id: string, of: number, token: number, node: TransformNode | null } | undefined)[]} */
+  const foes = [];
+  let foeToken = 0;
+
+  /**
+   * 그 순서의 괴물 모델을 받아 괴물 카드 뒤쪽 멀리, 안개 속에 크게 솟은 실루엣으로 세웁니다.
+   * 가로 순서는 연출(positionOf)의 먼 쪽 줄과 같아, 맞을 때 터지는 불꽃이 그 괴물 앞에 보입니다.
+   * @param {Foe} foe @param {number} slot @param {number} of @param {string} url
+   */
+  function placeFoe(foe, slot, of, url) {
+    const token = ++foeToken;
+    foes[slot] = { id: foe.id, of, token, node: null };
+    void import("./model-loader.js")
+      .then(({ loadModel }) => loadModel(scene, url))
+      .then((node) => {
+        const model = /** @type {TransformNode} */ (node);
+        // 그사이 다른 전투로 바뀌었거나 쓰러졌으면 버립니다.
+        if (foes[slot]?.token !== token) {
+          model.dispose();
+          return;
+        }
+        const holder = new TransformNode(`foe-${slot}`, scene);
+        model.parent = holder;
+        const { min, max } = model.getHierarchyBoundingVectors();
+        // 키: 보통 4.6, 우두머리 6. 가까이 세우면 화면 아래의 사서 정보와 겹치므로 멀리 크게 둡니다.
+        // 옆으로 넓은 모델은 폭 4(우두머리 5)를 넘지 않게 폭 기준으로 줄입니다(화면을 덮지 않게).
+        const wide = Math.max(max.x - min.x, max.z - min.z, 0.001);
+        const scale = Math.min((foe.boss ? 6 : 4.6) / Math.max(0.001, max.y - min.y), (foe.boss ? 5 : 4) / wide);
+        holder.scaling.setAll(scale);
+        const [x] = positionOf({ lane: "far", slot, of });
+        // z 10: 연출(z 4)보다 멀어 원근만큼 가로를 벌려(×1.4) 같은 줄에 보이게 합니다. 발은 땅(y = 0)에 닿게.
+        holder.position.set(x * 1.4, -min.y * scale, 10);
+        for (const mesh of holder.getChildMeshes()) mesh.isPickable = false;
+        foes[slot].node = holder;
+      })
+      .catch(() => undefined);
+  }
+
   // 장면이 기억하는 값: 흐른 시간, 번쩍임 세기, 흔들림 세기, 번쩍임 색, 지금 영역의 분위기, 품질
   let time = 0;
   let flash = 0;
@@ -396,6 +439,18 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
       if (LOOKS[next] === look) return;
       look = LOOKS[next];
       applyLook();
+    },
+    // 전투의 괴물들을 세웁니다. 모델이 없는 괴물은 건너뛰고, 쓰러진 괴물은 치웁니다. 같은 괴물은 다시 받지 않습니다.
+    /** @param {Foe[]} list */
+    setFoes(list) {
+      const { remove, place } = planFoes(foes, list, (id) => enemyUrl(id) !== null);
+      for (const slot of remove) {
+        foes[slot]?.node?.dispose();
+        foes[slot] = undefined;
+      }
+      foes.length = list.length;
+      for (const slot of place)
+        placeFoe(list[slot], slot, list.length, /** @type {string} */ (enemyUrl(list[slot].id)));
     },
     // 이벤트를 차례로 조금씩(90ms 간격) 띄워 겹치지 않게 보여 줍니다.
     /** @param {StageEvent[]} events */

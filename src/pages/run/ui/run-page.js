@@ -1,4 +1,5 @@
 import { realmOfAct } from "#entities/battlefield/index.js";
+import { getEnemy } from "#entities/enemy/index.js";
 import { ACT_INFO } from "#entities/map/index.js";
 import { hideStage, playStage, showStage } from "#widgets/battle-stage/index.js";
 
@@ -41,7 +42,14 @@ function stageBattle(ctx) {
   const run = /** @type {NonNullable<Ctx["run"]>} */ (ctx.run);
   const combat = run.combat;
   const realm = run.rift ? "rift" : realmOfAct(run.act);
-  if (combat && showStage({ realm, motion: ctx.settings.motion })) playStage(combatStageEvents(lastCombat, combat));
+  // 괴물 모델(public/enemies)이 있는 괴물은 먼 쪽 줄에 섭니다. 쓰러지면(체력 0) 치웁니다.
+  const foes = (combat?.enemies ?? []).map((e) => ({
+    id: e.id,
+    down: e.hp <= 0,
+    boss: getEnemy(e.id)?.tier === "boss",
+  }));
+  if (combat && showStage({ realm, motion: ctx.settings.motion, foes }))
+    playStage(combatStageEvents(lastCombat, combat));
   lastCombat = combat;
 }
 

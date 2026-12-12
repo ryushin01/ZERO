@@ -19,6 +19,7 @@ import "./battle-stage.css";
  * @typedef {import("../model/events.js").StageEvent} StageEvent
  * @typedef {ReturnType<typeof import("./scene.js").createBattleScene>} BattleScene
  * @typedef {"loading" | "running" | "paused" | "lost" | "off"} StageState
+ * @typedef {import("../model/foes.js").Foe} Foe
  */
 
 // 아래는 이 모듈이 기억하는 상태입니다(모듈 변수: 앱 전체에 하나뿐).
@@ -38,6 +39,8 @@ let lost = false;
 let played = 0;
 /** @type {StageRealm} */
 let realm = "sanctuary";
+/** 지금 전투의 괴물들(모델이 있는 괴물만 3D로 섬) @type {Foe[]} */
+let foes = [];
 
 // 지금 상태를 canvas와 <body>에 적습니다. <body data-stage="3d">일 때 CSS가 본문 배경을 비쳐 보이게 합니다.
 /** @param {StageState} state */
@@ -128,16 +131,17 @@ function listen() {
 
 /**
  * 전장 3D 배경을 켭니다. 켜지 못하면 false를 돌려주고 2D 화면 그대로 둡니다.
- * @param {{ realm: StageRealm, motion: string }} options
+ * @param {{ realm: StageRealm, motion: string, foes?: Foe[] }} options foes: 먼 쪽 줄에 세울 괴물(없으면 비움)
  * @returns {boolean}
  */
 // `realm: next`: 받은 realm을 next라는 이름으로 씁니다(모듈 변수 realm과 이름이 겹치지 않게).
-export function showStage({ realm: next, motion }) {
+export function showStage({ realm: next, motion, foes: list = [] }) {
   if (broken || !canUseStage({ motion, reduced: prefersReducedMotion(), webgl: hasWebGL })) {
     hideStage();
     return false;
   }
   if (isStageRealm(next)) realm = next;
+  foes = list;
   active = true;
   listen();
   const el = ensureCanvas();
@@ -145,12 +149,14 @@ export function showStage({ realm: next, motion }) {
   // 이미 장면이 있으면 영역만 바꾸고, 없으면 받기 시작합니다.
   if (scene) {
     scene.setRealm(realm);
+    scene.setFoes(foes);
     sync();
   } else {
     mark("loading");
     void load().then((s) => {
       if (!s) return;
       s.setRealm(realm);
+      s.setFoes(foes);
       sync();
     });
   }

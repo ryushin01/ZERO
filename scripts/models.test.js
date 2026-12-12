@@ -5,7 +5,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { OUTPUT, pickModel, render, scanModels, TILES_DIR } from "./models.mjs";
+import { ENEMIES_DIR, OUTPUT, pickModel, render, scanModels, TILES_DIR } from "./models.mjs";
 
 describe("3D 모델 목록", () => {
   it("폴더 안에 .glb가 있으면 그것을, 없으면 .gltf를 고르고, glTF가 없으면 null입니다", () => {
@@ -33,7 +33,7 @@ describe("3D 모델 목록", () => {
     expect(scanModels(join(tmpdir(), "models-없는-폴더"))).toEqual({});
   });
 
-  it("생성된 목록이 public/models/·public/tiles/ 와 같습니다. 다르면 pnpm models로 고칩니다", () => {
-    expect(readFileSync(OUTPUT, "utf8")).toBe(render(scanModels(), scanModels(TILES_DIR)));
+  it("생성된 목록이 public/models/·public/tiles/·public/enemies/ 와 같습니다. 다르면 pnpm models로 고칩니다", () => {
+    expect(readFileSync(OUTPUT, "utf8")).toBe(render(scanModels(), scanModels(TILES_DIR), scanModels(ENEMIES_DIR)));
   });
 });
