@@ -7,7 +7,10 @@ import { HemisphericLight } from "@babylonjs/core/Lights/hemisphericLight.js";
 import { PointLight } from "@babylonjs/core/Lights/pointLight.js";
 import { LoadAssetContainerAsync } from "@babylonjs/core/Loading/sceneLoader.js";
 import { RawCubeTexture } from "@babylonjs/core/Materials/Textures/rawCubeTexture.js";
-import { Vector3 } from "@babylonjs/core/Maths/math.vector.js";
+import { Quaternion, Vector3 } from "@babylonjs/core/Maths/math.vector.js";
+import { Mesh } from "@babylonjs/core/Meshes/mesh.js";
+import { TransformNode } from "@babylonjs/core/Meshes/transformNode.js";
+import "@babylonjs/core/Meshes/instancedMesh.js";
 
 /** @type {Map<string, Promise<import("@babylonjs/core/assetContainer.js").AssetContainer>>} */
 const containers = new Map();
@@ -38,11 +41,16 @@ function gradientSky(scene) {
   return new RawCubeTexture(scene, [side, side, face(() => 1), face(() => -1), side, side], SKY);
 }
 
+/** 인스턴스의 원본: 모델 주소 → 장면 원점에 숨겨 둔 복제본 하나 @type {Map<string, Promise<import("@babylonjs/core/node.js").Node>>} */
+const masters = new Map();
+
 /**
- * 모델 하나를 장면에 복제해 그 뿌리(root) 노드를 돌려줍니다.
- * @param {import("@babylonjs/core/scene.js").Scene} scene @param {string} url
+ * 모델 하나를 장면에 놓고 그 뿌리(root) 노드를 돌려줍니다.
+ * instanced: 같은 모델을 여러 번 놓을 때(육각 칸) 숨긴 원본의 인스턴스로 만들어, 같은 모델을 한 번에 그립니다.
+ * 인물처럼 따로 움직일 수 있는 모델은 복제본을 씁니다.
+ * @param {import("@babylonjs/core/scene.js").Scene} scene @param {string} url @param {{ instanced?: boolean }} [options]
  */
-export async function loadModel(scene, url) {
+export async function loadModel(scene, url, { instanced = false } = {}) {
   // glb 안에 든 텍스처를 blob: 주소의 <img>로 풀면 운영 CSP(img-src 'self' data:)에 막힙니다.
   // ImageBitmap으로 바로 풀게 해 주소를 만들지 않습니다(이 판의 엔진에만 적용).
   scene.getEngine()._features.forceBitmapOverHTMLImageElement = true;
@@ -59,6 +67,27 @@ export async function loadModel(scene, url) {
     containers.get(url)
   );
   // 복제본(clone): 받은 원본은 장면에 넣지 않으므로, 원본에 기대는 인스턴스가 아니라 복제본을 만듭니다.
-  const entries = container.instantiateModelsToScene(undefined, false, { doNotInstantiate: true });
-  return /** @type {import("@babylonjs/core/node.js").Node} */ (entries.rootNodes[0]);
+  const copy = () =>
+    /** @type {import("@babylonjs/core/node.js").Node} */ (
+      container.instantiateModelsToScene(undefined, false, { doNotInstantiate: true }).rootNodes[0]
+    );
+  if (!instanced) return copy();
+  // 원본은 처음 한 번만 만들어 원점에 두고 숨깁니다(숨겨도 인스턴스는 그려짐). 옮기면 인스턴스 자리가 어긋나므로 그대로 둡니다.
+  if (!masters.has(url)) {
+    const master = copy();
+    for (const mesh of master.getChildMeshes()) mesh.isVisible = false;
+    masters.set(url, Promise.resolve(master));
+  }
+  const master = await /** @type {Promise<import("@babylonjs/core/node.js").Node>} */ (masters.get(url));
+  const root = new TransformNode(`${url}#${master.getChildMeshes().length}`, scene);
+  for (const mesh of master.getChildMeshes()) {
+    if (!(mesh instanceof Mesh) || !mesh.geometry) continue;
+    const instance = mesh.createInstance(`${mesh.name}+`);
+    // 원본 조각의 월드 변환(glTF의 좌표계 바꾸기 포함)을 그대로 옮겨, 새 뿌리 아래에서 원본과 같은 모양이 되게 합니다.
+    mesh
+      .computeWorldMatrix(true)
+      .decompose(instance.scaling, (instance.rotationQuaternion ??= new Quaternion()), instance.position);
+    instance.parent = root;
+  }
+  return root;
 }
