@@ -43,6 +43,9 @@ function gradientSky(scene) {
  * @param {import("@babylonjs/core/scene.js").Scene} scene @param {string} url
  */
 export async function loadModel(scene, url) {
+  // glb 안에 든 텍스처를 blob: 주소의 <img>로 풀면 운영 CSP(img-src 'self' data:)에 막힙니다.
+  // ImageBitmap으로 바로 풀게 해 주소를 만들지 않습니다(이 판의 엔진에만 적용).
+  scene.getEngine()._features.forceBitmapOverHTMLImageElement = true;
   // 판의 칸은 빛이 필요 없는 셰이더로 그리지만, 모델의 재질(PBR)은 빛이 있어야 보입니다. 처음 모델을 받을 때 하늘빛 하나를 켭니다.
   if (!scene.lights.length) new HemisphericLight("sky-light", new Vector3(-0.4, 1, -0.5), scene).intensity = 1.2;
   // 금속 재질(유광 칸 등)은 주변이 비쳐야 광이 납니다. 바깥 파일 없이 만든 하늘·바닥 그라데이션을 반사 환경으로 씁니다.

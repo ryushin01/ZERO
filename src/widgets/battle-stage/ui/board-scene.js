@@ -139,6 +139,10 @@ export function createBoardScene(canvas, { onPick }) {
   let dirty = true;
   /** 받았지만 재질(셰이더)이 아직 준비되지 않은 모델 조각. 준비될 때까지는 쉬지 않고 그립니다. @type {import("@babylonjs/core/Meshes/abstractMesh.js").AbstractMesh[]} */
   let warming = [];
+  /** 재질 준비를 기다리는 끝 시각. 텍스처를 받지 못해 끝내 준비되지 않으면 이때 그만 기다립니다. */
+  let warmUntil = 0;
+  /** 모델이 준비되면 숨길 육각기둥: 칸 열쇠 → 그 칸 모델의 조각. 준비 전에는 육각기둥이 보여 판이 비지 않습니다. @type {Map<string, import("@babylonjs/core/Meshes/abstractMesh.js").AbstractMesh[]>} */
+  const hiding = new Map();
 
   /** 칸의 가운데 자리(x는 오른쪽, z는 화면 안쪽). 홀수 줄은 반 칸 오른쪽으로 밀립니다. @param {number} c @param {number} r */
   const spot = (c, r) => ({ x: c + (r % 2) * 0.5 - cols / 2 + 0.25, z: ((rows - 1) / 2 - r) * ROW });
@@ -164,6 +168,7 @@ export function createBoardScene(canvas, { onPick }) {
     tiles.clear();
     for (const node of [...tileModels.values(), ...rings.values()]) node.dispose();
     tileModels.clear();
+    hiding.clear();
     rings.clear();
     tops.clear();
     marks.clear();
@@ -216,7 +221,7 @@ export function createBoardScene(canvas, { onPick }) {
         holder.position.set(x, -min.y * scale, z);
         const meshes = model.getChildMeshes();
         for (const mesh of meshes) mesh.metadata = { key };
-        column.isVisible = false;
+        hiding.set(key, meshes);
         tileModels.set(key, holder);
         // 가운데에 위에서 광선을 쏘아 윗면 높이를 잽니다(언덕이면 언덕 꼭대기, 성이면 안뜰).
         holder.computeWorldMatrix(true);
@@ -229,6 +234,7 @@ export function createBoardScene(canvas, { onPick }) {
         for (const entry of bars.values()) if (entry.cell === key) entry.goal.y = tops.get(key) + 0.035;
         paintRing(key, x, z);
         warming.push(...meshes);
+        warmUntil = performance.now() + 10000;
         dirty = true;
       })
       .catch(() => undefined);
@@ -380,6 +386,18 @@ export function createBoardScene(canvas, { onPick }) {
         // 모델의 재질은 처음 그릴 때 셰이더를 만들므로, 다 준비될 때까지 그립니다.
         if (warming.length) {
           warming = warming.filter((mesh) => !mesh.isDisposed() && !mesh.isReady(true));
+          // 칸 모델이 다 준비된 칸만 육각기둥을 숨깁니다.
+          for (const [key, meshes] of hiding) {
+            if (!meshes.every((mesh) => mesh.isDisposed() || mesh.isReady(true))) continue;
+            const column = tiles.get(key);
+            if (column) column.isVisible = false;
+            hiding.delete(key);
+          }
+          // 오래 준비되지 않으면(텍스처를 받지 못함 등) 그만 기다리고 육각기둥을 그대로 둡니다.
+          if (performance.now() > warmUntil) {
+            warming = [];
+            hiding.clear();
+          }
           dirty = true;
         }
         if (!dirty) return;

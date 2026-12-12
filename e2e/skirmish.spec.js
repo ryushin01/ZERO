@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 
 import { expect, test } from "@playwright/test";
 
-import { expectAccessible, goOffline } from "./helpers.js";
+import { expectAccessible, goOffline, productionHeaders } from "./helpers.js";
 
 // 코드에 적힌 해시를 그대로 읽어 "이미 문을 연 브라우저"를 만듭니다. (비밀번호 자체는 저장소 어디에도 없음)
 const PASS_HASH = /PASS_HASH = "([0-9a-f]{64})"/.exec(readFileSync("src/pages/skirmish/lib/gate.js", "utf8"))?.[1];
@@ -353,6 +353,34 @@ test.describe("3D 판(색 막대)", () => {
     // 판을 떠나면 3D 판을 숨깁니다.
     await page.goto("/#/");
     await expect(canvas).toHaveAttribute("data-board-state", "off");
+  });
+
+  // glb 안의 텍스처를 blob: 주소로 풀면 운영 CSP(img-src 'self' data:)에 막혀 3D 판이 검게 됐습니다(2026-12-13 운영에서 발견).
+  test("운영과 같은 CSP에서 육각 칸 모델(텍스처 포함)을 받아도 위반이 없다", async ({ page }) => {
+    const headers = productionHeaders("/");
+    await page.route(
+      (url) => url.pathname === "/" || url.pathname === "/index.html",
+      async (route) => {
+        const response = await route.fetch();
+        await route.fulfill({ response, headers: { ...response.headers(), ...headers } });
+      },
+    );
+    await page.addInitScript(() => {
+      /** @type {string[]} */
+      const found = [];
+      Object.defineProperty(window, "__cspViolations", { value: found });
+      document.addEventListener("securitypolicyviolation", (event) =>
+        found.push(`${event.violatedDirective} ${event.blockedURI}`),
+      );
+    });
+    await enter(page);
+    const tile = page.waitForResponse((response) => response.url().includes("/tiles/"));
+    await page.getByRole("button", { name: "판 시작" }).click();
+    await expect(page.locator("canvas.skirmish-board")).toHaveAttribute("data-board-state", "running");
+    expect((await tile).status()).toBe(200);
+    // 칸 모델의 텍스처를 풀 시간을 줍니다.
+    await page.waitForTimeout(2000);
+    expect(await page.evaluate(() => /** @type {any} */ (window).__cspViolations)).toEqual([]);
   });
 
   test("동작 줄이기에서는 3D 판 없이 DOM 판만으로 둔다", async ({ page }) => {
