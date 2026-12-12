@@ -31,20 +31,20 @@ import { BOARD_FRAGMENT, BOARD_VERTEX } from "./shaders.js";
 
 /** 육각 칸의 줄 간격(가로 폭 1일 때 √3/2) */
 const ROW = 0.866;
-/** 지형마다 색과 높이 */
+/** 지형마다 색과 높이. 색은 칸 모델(public/tiles)의 금속 색과 같습니다(모델이 없거나 받는 동안 보이는 육각기둥). */
 const TERRAIN = /** @type {Record<string, { rgb: Rgb, height: number }>} */ ({
-  plain: { rgb: [0.34, 0.36, 0.33], height: 0.12 },
-  forest: { rgb: [0.2, 0.4, 0.24], height: 0.2 },
-  water: { rgb: [0.16, 0.36, 0.55], height: 0.05 },
-  high: { rgb: [0.5, 0.44, 0.33], height: 0.45 },
-  wall: { rgb: [0.13, 0.13, 0.15], height: 0.95 },
-  shrine: { rgb: [0.72, 0.6, 0.28], height: 0.24 },
-  rift: { rgb: [0.38, 0.2, 0.52], height: 0.08 },
-  lava: { rgb: [0.75, 0.3, 0.12], height: 0.08 },
-  swamp: { rgb: [0.3, 0.36, 0.2], height: 0.06 },
-  void: { rgb: [0.06, 0.06, 0.1], height: 0.01 },
-  snare: { rgb: [0.55, 0.68, 0.76], height: 0.1 },
-  spring: { rgb: [0.25, 0.55, 0.52], height: 0.1 },
+  plain: { rgb: [0.35, 0.38, 0.44], height: 0.12 },
+  forest: { rgb: [0.08, 0.37, 0.24], height: 0.2 },
+  water: { rgb: [0.09, 0.23, 0.55], height: 0.05 },
+  high: { rgb: [0.59, 0.37, 0.18], height: 0.45 },
+  wall: { rgb: [0.2, 0.2, 0.24], height: 0.95 },
+  shrine: { rgb: [0.75, 0.55, 0.16], height: 0.24 },
+  rift: { rgb: [0.35, 0.14, 0.55], height: 0.08 },
+  lava: { rgb: [0.59, 0.09, 0.09], height: 0.08 },
+  swamp: { rgb: [0.29, 0.33, 0.14], height: 0.06 },
+  void: { rgb: [0.12, 0.09, 0.18], height: 0.01 },
+  snare: { rgb: [0.67, 0.69, 0.73], height: 0.1 },
+  spring: { rgb: [0.08, 0.45, 0.47], height: 0.1 },
 });
 /** 표시마다 섞을 색과 비율 */
 const MARK = /** @type {Record<string, { rgb: Rgb, mix: number }>} */ ({
@@ -100,18 +100,22 @@ export function createBoardScene(canvas, { onPick }) {
 
   /** 같은 색은 재질 하나를 함께 씁니다. @type {Map<string, ShaderMaterial>} */
   const materials = new Map();
-  /** @param {Rgb} rgb */
-  const materialOf = (rgb) => {
-    const name = rgb.map((v) => v.toFixed(2)).join(",");
+  /** @param {Rgb} rgb @param {number} [gloss] 광택(유광 금속은 1, 빛만 받는 무광 표시 테두리는 0) */
+  const materialOf = (rgb, gloss = 1) => {
+    const name = `${rgb.map((v) => v.toFixed(2)).join(",")}/${gloss}`;
     let mat = materials.get(name);
     if (!mat) {
       mat = new ShaderMaterial(
         `m${name}`,
         scene,
         { vertexSource: BOARD_VERTEX, fragmentSource: BOARD_FRAGMENT },
-        { attributes: ["position", "normal"], uniforms: ["world", "worldViewProjection", "color"] },
+        {
+          attributes: ["position", "normal"],
+          uniforms: ["world", "worldViewProjection", "color", "gloss", "cameraPosition"],
+        },
       );
       mat.setColor3("color", new Color3(rgb[0], rgb[1], rgb[2]));
+      mat.setFloat("gloss", gloss);
       materials.set(name, mat);
     }
     return mat;
@@ -256,7 +260,8 @@ export function createBoardScene(canvas, { onPick }) {
       ring.metadata = { key };
       rings.set(key, ring);
     }
-    ring.material = materialOf(mark.rgb);
+    // 테두리는 광택 없이 또렷하게 둡니다(금속 칸 위에서 잘 보이게).
+    ring.material = materialOf(mark.rgb, 0);
     ring.setEnabled(true);
   }
 
