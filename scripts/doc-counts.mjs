@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 // 수량을 고쳐 쓰는 문서
-export const DOC_FILES = ["README.md", "docs/card-rules.md", "docs/development.md"];
+export const DOC_FILES = ["README.md", "docs/card-rules.md", "docs/DEVELOPMENT.md"];
 
 // 표시를 찾는 정규식. 괄호 1: 수량 이름(영문), 괄호 2: 지금 적힌 숫자. g: 문서 안의 모든 표시를 찾습니다.
 const MARK = /<!--count:([a-zA-Z]+)-->(\d+)<!--\/count-->/g;

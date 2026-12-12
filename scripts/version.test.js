@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-// ZERO의 버전은 1.2.3으로 고정합니다. 기능이 바뀌어도 버전은 올리지 않습니다. (docs/development.md의 '버전')
+// ZERO의 버전은 1.2.3으로 고정합니다. 기능이 바뀌어도 버전은 올리지 않습니다. (docs/DEVELOPMENT.md의 '버전')
 const FIXED = "1.2.3";
 
 /** @param {string} path */
