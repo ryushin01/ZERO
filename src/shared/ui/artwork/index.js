@@ -37,6 +37,13 @@ export const SMALL_WIDTH = 480;
 /** @param {string} key */
 export const hasArtwork = (key) => Object.hasOwn(CUSTOM, key) || Object.hasOwn(DATA, key);
 
+/**
+ * 그 대상의 그림이 어디서 왔는지: 교체 그림(art/custom), Commons 그림, 없음(null). 백오피스 「교체 현황」이 씁니다.
+ * @param {string} key @returns {"custom" | "commons" | null}
+ */
+export const artworkSource = (key) =>
+  Object.hasOwn(CUSTOM, key) ? "custom" : Object.hasOwn(DATA, key) ? "commons" : null;
+
 /** @param {string} key */
 // 이 그림이 Ark 소장 그림과 같은 파일인지 (카드 상세에서 같은 그림을 두 번 보이지 않으려고)
 // 교체 그림은 Ark 그림과 다른 파일이므로 늘 false입니다.

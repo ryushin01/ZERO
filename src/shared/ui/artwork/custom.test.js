@@ -6,7 +6,7 @@ vi.mock("./artworks.custom.json", () => ({
   default: { "figure:odin": [600, 800, "50% 20%", "abc123"], "figure:ryushin": [400, 300, "50% 50%", "def456"] },
 }));
 
-const { artworkAttrs, hasArtwork, isArkArtwork, SMALL_WIDTH } = await import("./index.js");
+const { artworkAttrs, artworkSource, hasArtwork, isArkArtwork, SMALL_WIDTH } = await import("./index.js");
 
 describe("교체 그림", () => {
   it("Commons 그림이 있는 대상도 교체 그림을 먼저 쓰고, 파일 이름에 원본 해시를 붙입니다", () => {
@@ -26,5 +26,13 @@ describe("교체 그림", () => {
 
   it("교체 그림이 없는 대상은 지금처럼 Commons 그림을 씁니다", () => {
     expect(artworkAttrs("enemy:hydra")?.src).toBe("/illust/l/enemy-hydra.webp");
+  });
+});
+
+describe("그림 출처", () => {
+  it("교체 그림이 있으면 custom, Commons 그림만 있으면 commons, 둘 다 없으면 null입니다", () => {
+    expect(artworkSource("figure:odin")).toBe("custom");
+    expect(artworkSource("enemy:hydra")).toBe("commons");
+    expect(artworkSource("figure:nobody")).toBeNull();
   });
 });

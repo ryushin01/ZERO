@@ -1022,6 +1022,11 @@
   letter-spacing: 1px;
 }
 
+/* 표·목록 뒤에 이어지는 소제목(교체 현황 등)은 앞 내용과 띄웁니다. */
+.section > :is(.table-wrap, p, ul, nav) + .panel__title {
+  margin-top: 48px;
+}
+
 /* 효과 목록 */
 .effects {
   margin: 0;

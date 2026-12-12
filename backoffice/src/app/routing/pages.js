@@ -1,4 +1,5 @@
 import { armamentEditorPage, armamentsPage } from "#bo/pages/armaments/index.js";
+import { assetsPage } from "#bo/pages/assets/index.js";
 import { cardEditorPage, cardsPage } from "#bo/pages/cards/index.js";
 import { dailyPage } from "#bo/pages/daily/index.js";
 import { dashboardPage } from "#bo/pages/dashboard/index.js";
@@ -27,6 +28,7 @@ export const PAGES = {
   world: worldPage,
   duels: duelsPage,
   skirmish: skirmishPage,
+  assets: assetsPage,
   data: dataPage,
   "not-found": notFoundPage,
 };
