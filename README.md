@@ -8,7 +8,7 @@
 
 **[바로 플레이하기](https://zero-ryushin01.pages.dev/)** · [운영 백오피스 데모](https://zero-ryushin01.pages.dev/backoffice/) · [Storybook](https://zero-ryushin01.pages.dev/storybook/index.html) · 설치 없이 브라우저에서 키보드나 마우스, 터치로 플레이합니다.
 
-> **프로젝트 상태:** 프레임워크 없이 순수 자바스크립트로 만든 **포트폴리오 프로젝트**입니다. 신·영웅·몬스터와 신화 계열, 유물, 탈것·동반자 짝은 Ark의 기록을 그대로 가져오고 매일 자동으로 맞춥니다([Ark 동기화](docs/development.md#ark-데이터-동기화)). Ark에 아직 없던 전설의 영웅은 위키백과로 확인해 ZERO가 먼저 더한 뒤 Ark로 옮겼습니다. 카드·괴물·전장·무구 그림은 그 신화를 그린 옛 회화·판화·삽화를 Wikimedia Commons의 퍼블릭 도메인·CC 자료에서 골라 썼고, 출처는 [README의 출처](#출처)에 모았습니다. 진행 상황은 브라우저에만 저장합니다.
+> **프로젝트 상태:** 프레임워크 없이 순수 자바스크립트로 만든 **포트폴리오 프로젝트**입니다. 신·영웅·몬스터와 신화 계열, 유물, 탈것·동반자 짝은 Ark의 기록을 그대로 가져오고 매일 자동으로 맞춥니다([Ark 동기화](docs/DEVELOPMENT.md#ark-데이터-동기화)). Ark에 아직 없던 전설의 영웅은 위키백과로 확인해 ZERO가 먼저 더한 뒤 Ark로 옮겼습니다. 카드·괴물·전장·무구 그림은 그 신화를 그린 옛 회화·판화·삽화를 Wikimedia Commons의 퍼블릭 도메인·CC 자료에서 골라 썼고, 출처는 [README의 출처](#출처)에 모았습니다. 진행 상황은 브라우저에만 저장합니다.
 
 ## 목차
 
@@ -176,7 +176,7 @@ src/
 
 | 문서                                                                                        | 내용                                                                                                                                                                        |
 | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [개발 가이드](docs/development.md)                                                          | 구조 규칙, 렌더링 방식, 그림 받기, 데이터 동기화·전설 확장, 검사                                                                                                            |
+| [개발 가이드](docs/DEVELOPMENT.md)                                                          | 구조 규칙, 렌더링 방식, 그림 받기, 데이터 동기화·전설 확장, 검사                                                                                                            |
 | [아키텍처](docs/ARCHITECTURE.md) · [ADR](docs/adr/001-프레임워크-없는-순수-자바스크립트.md) | 화면 축, FSD 계층, 실행 구조, 밸런스 반영 흐름, 기술 선택 이유                                                                                                              |
 | [배포](DEPLOYMENT.md) · [운영 매뉴얼](docs/RUNBOOK.md)                                      | Cloudflare Pages 배포·롤백, 장애 대응                                                                                                                                       |
 | [로드맵](ROADMAP.md) · [보안 정책](SECURITY.md)                                             | 지나온 단계와 다음 후보, 취약점 제보 방법                                                                                                                                   |
@@ -200,7 +200,7 @@ src/
 | Cinzel         | 입장 인트로 문구                          | 500             | Natanael Gama                                        | SIL OFL 1.1                           | [Fontsource](https://fontsource.org/fonts/cinzel)                                                                      |
 | JetBrains Mono | 입장 인트로 ENTER·소리·건너뛰기           | 400·500         | JetBrains, Philipp Nurullin, Konstantin Bulenkov     | SIL OFL 1.1                           | [Fontsource](https://fontsource.org/fonts/jetbrains-mono)                                                              |
 
-모든 글꼴을 저장소(또는 Fontsource 패키지)에서 같은 사이트로 제공합니다(외부 글꼴 CDN 없음). 백오피스의 한글은 운영체제의 고딕 글꼴(Apple SD Gothic Neo, 맑은 고딕 등)로 이어 씁니다. 마루 부리는 화면에 쓰는 글자만 담은 작은 파일을 먼저 받고, 나머지 글자는 글자 묶음별 조각으로 나눠 그 글자를 쓸 때만 받습니다. OFL 예약 이름 때문에 줄인 파일의 글꼴 이름은 `ZeroSerif`입니다([개발 가이드](docs/development.md#글꼴)). 라이선스 전문은 `scripts/fonts/maruburi/OFL.txt`에 있습니다.
+모든 글꼴을 저장소(또는 Fontsource 패키지)에서 같은 사이트로 제공합니다(외부 글꼴 CDN 없음). 백오피스의 한글은 운영체제의 고딕 글꼴(Apple SD Gothic Neo, 맑은 고딕 등)로 이어 씁니다. 마루 부리는 화면에 쓰는 글자만 담은 작은 파일을 먼저 받고, 나머지 글자는 글자 묶음별 조각으로 나눠 그 글자를 쓸 때만 받습니다. OFL 예약 이름 때문에 줄인 파일의 글꼴 이름은 `ZeroSerif`입니다([개발 가이드](docs/DEVELOPMENT.md#글꼴)). 라이선스 전문은 `scripts/fonts/maruburi/OFL.txt`에 있습니다.
 
 ## 출처
 

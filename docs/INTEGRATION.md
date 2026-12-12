@@ -4,11 +4,11 @@ ZERO는 서버·계정·DB가 없는 정적 사이트라 실행 중에는 바깥
 
 | 상대                        | 방향           | 언제                                   | 실행 중 요청          | 자세한 곳                                                           |
 | --------------------------- | -------------- | -------------------------------------- | --------------------- | ------------------------------------------------------------------- |
-| Ark 저장소(`ryushin01/Ark`) | Ark → ZERO     | 매일 새벽 4시(KST) 또는 손으로         | 없음                  | 아래 「Ark」, [개발 가이드](development.md#ark-데이터-동기화)       |
+| Ark 저장소(`ryushin01/Ark`) | Ark → ZERO     | 매일 새벽 4시(KST) 또는 손으로         | 없음                  | 아래 「Ark」, [개발 가이드](DEVELOPMENT.md#ark-데이터-동기화)       |
 | Ark 사이트                  | ZERO → Ark     | 카드 상세의 「Ark에서 읽기」 링크      | 링크뿐                | `shared/config`의 `ARK_URL`                                         |
-| Wikimedia Commons           | Commons → ZERO | `pnpm illustrations`를 돌릴 때         | 없음                  | [개발 가이드](development.md#그림)                                  |
-| 위키백과                    | ZERO → 위키    | 전설 확장 만들 때 확인, 카드 상세 링크 | 링크뿐                | [개발 가이드](development.md#전설-확장-데이터)                      |
-| Sentry                      | ZERO → Sentry  | DSN이 있는 배포에서 오류가 났을 때     | 오류 내용만           | [개발 가이드](development.md#모니터링), [보안 정책](../SECURITY.md) |
+| Wikimedia Commons           | Commons → ZERO | `pnpm illustrations`를 돌릴 때         | 없음                  | [개발 가이드](DEVELOPMENT.md#그림)                                  |
+| 위키백과                    | ZERO → 위키    | 전설 확장 만들 때 확인, 카드 상세 링크 | 링크뿐                | [개발 가이드](DEVELOPMENT.md#전설-확장-데이터)                      |
+| Sentry                      | ZERO → Sentry  | DSN이 있는 배포에서 오류가 났을 때     | 오류 내용만           | [개발 가이드](DEVELOPMENT.md#모니터링), [보안 정책](../SECURITY.md) |
 | Cloudflare Pages            | ZERO → Pages   | `main`에 올라갈 때                     | —                     | [배포](../DEPLOYMENT.md)                                            |
 | 운영 백오피스 ↔ 게임        | 같은 출처      | 백오피스에서 값을 고칠 때              | 없음(브라우저 저장소) | 아래 「백오피스와 게임」                                            |
 
