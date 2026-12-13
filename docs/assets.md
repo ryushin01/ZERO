@@ -30,12 +30,13 @@
 
 `pnpm models`(dev·build가 먼저 실행)가 폴더를 훑어 `src/widgets/battle-stage/model/models.generated.js`를 씁니다. 모델이 없는 인물·지형은 색 막대·육각기둥으로 그립니다.
 
-- 인물: `public/models/<인물 slug>/`에 glTF(`.glb` 또는 `.gltf`)를 넣습니다. 발이 원점, 위쪽이 +Y. 크기는 종류(신이 가장 큼)에 맞춰 줄이거나 늘립니다.
+- 인물: `public/models/<인물 slug>/`에 glTF(`.glb` 또는 `.gltf`)를 넣습니다. 발이 원점, 위쪽이 +Y, 앞쪽이 glTF 기본 방향(+Z)이면 됩니다. 크기는 종류(신이 가장 큼)에 맞춰 줄이거나 늘리고, 옆으로 긴 모델은 칸 폭을 넘지 않게 줄입니다. 두 편이 서로 마주 보게 돌려 세웁니다.
 - 육각 칸: `public/tiles/<지형>/`에 glTF를 넣습니다. 지형은 `plain`(평지), `forest`(숲), `water`(물), `high`(높은 곳), `wall`(벽), `shrine`(신전), `rift`(공허의 균열), `lava`(용암), `swamp`(늪), `void`(공허), `snare`(얽힘), `spring`(샘)입니다.
   - 바닥이 y = 0, 칸 가운데가 원점이면 됩니다. 마주 보는 평평한 변 사이를 칸 간격에 맞춰 줄이고, 뾰족한 꼭짓점이 ±X 쪽이면 30도 돌려 판과 같은 방향으로 둡니다.
   - 유닛은 칸 가운데 위에서 아래로 쏜 광선이 닿는 높이(언덕 꼭대기, 성 안뜰 등)에 섭니다.
   - 이동 가능·공격 대상·선택 표시는 칸 위의 육각 테두리로 보입니다.
-- 괴물(카드 전투 배경): `public/enemies/<괴물 id>/`에 glTF를 넣으면 전투에서 그 괴물이 괴물 카드 뒤쪽 멀리, 안개 속 실루엣으로 섭니다(키 4.6, 우두머리 6, 넓은 모델은 폭 4·5로 줄임). 발이 원점, 위쪽이 +Y, 앞쪽이 glTF 기본 방향(+Z)이면 카메라를 봅니다. 쓰러지면 사라지고, 모델이 없는 괴물은 지금처럼 그림만 보입니다. 괴물 id는 `src/entities/enemy/model/enemies.js`의 `id`이며, 게임에 없는 id면 `models.test.js`가 실패합니다.
+- 괴물(카드 전투 배경): `public/enemies/<괴물 id>/`에 glTF를 넣으면 전투에서 그 괴물이 괴물 카드 뒤쪽 멀리, 안개 속 실루엣으로 섭니다(키 4.6, 우두머리 6, 넓은 모델은 폭 4·5로 줄임). 발이 원점, 위쪽이 +Y, 앞쪽이 glTF 기본 방향(+Z)이면 반 바퀴 돌려 카메라(사서) 쪽을 보게 세웁니다. 맞으면 옆으로 흔들리고, 쓰러지면 땅으로 가라앉아 사라집니다. 쓰러지면 사라지고, 모델이 없는 괴물은 지금처럼 그림만 보입니다. 괴물 id는 `src/entities/enemy/model/enemies.js`의 `id`이며, 게임에 없는 id면 `models.test.js`가 실패합니다.
+- 애니메이션: 모델에 든 애니메이션을 이름으로 골라 재생합니다(없는 동작은 하지 않음). 대기 `idle·stand·breath·wait·rest`(반복), 이동 `walk·run·move·jog`(피규어가 칸을 옮기는 동안 반복), 피격 `hit·hurt·damage·impact·flinch`(한 번), 쓰러짐 `death·die·dead·defeat`(한 번, 끝나면 치움). 이름에 낱말이 들어 있으면 되고 대소문자는 가리지 않습니다(예: `Armature|Idle_01`). 규칙은 `src/widgets/battle-stage/model/motion.js`.
 - 텍스처는 파일 안에 넣는 것(`.glb`)을 권합니다. 금속 재질은 판이 만든 하늘·바닥 반사 환경과 판 뒤쪽 위의 점광원으로 광이 납니다.
 - 폴더에 `credit.json`(`title`·`artist`·`license`·`source`·`note`)을 두면 `pnpm credits`가 출처 목록의 「3D 모델」 절에 넣습니다.
 - 크기 예산: 육각 칸 모델 전체 1.5 MB(`pnpm size`).

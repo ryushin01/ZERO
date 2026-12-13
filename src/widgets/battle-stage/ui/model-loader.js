@@ -45,10 +45,14 @@ function gradientSky(scene) {
 const masters = new Map();
 
 /**
- * 모델 하나를 장면에 놓고 그 뿌리(root) 노드를 돌려줍니다.
+ * 모델 하나를 장면에 놓고 그 뿌리(root) 노드와 애니메이션 묶음을 돌려줍니다(애니메이션은 멈춘 채로 받음).
  * instanced: 같은 모델을 여러 번 놓을 때(육각 칸) 숨긴 원본의 인스턴스로 만들어, 같은 모델을 한 번에 그립니다.
  * 인물처럼 따로 움직일 수 있는 모델은 복제본을 씁니다.
  * @param {import("@babylonjs/core/scene.js").Scene} scene @param {string} url @param {{ instanced?: boolean }} [options]
+ */
+/**
+ * @typedef {{ root: import("@babylonjs/core/node.js").Node, animations: import("@babylonjs/core/Animations/animationGroup.js").AnimationGroup[] }} LoadedModel
+ * @returns {Promise<LoadedModel>}
  */
 export async function loadModel(scene, url, { instanced = false } = {}) {
   // glb 안에 든 텍스처를 blob: 주소의 <img>로 풀면 운영 CSP(img-src 'self' data:)에 막힙니다.
@@ -67,14 +71,19 @@ export async function loadModel(scene, url, { instanced = false } = {}) {
     containers.get(url)
   );
   // 복제본(clone): 받은 원본은 장면에 넣지 않으므로, 원본에 기대는 인스턴스가 아니라 복제본을 만듭니다.
-  const copy = () =>
-    /** @type {import("@babylonjs/core/node.js").Node} */ (
-      container.instantiateModelsToScene(undefined, false, { doNotInstantiate: true }).rootNodes[0]
-    );
+  const copy = () => {
+    const entries = container.instantiateModelsToScene(undefined, false, { doNotInstantiate: true });
+    // glTF 로더는 첫 애니메이션을 바로 재생하므로 멈춰 두고, 어떤 동작을 할지는 부르는 쪽이 고릅니다.
+    for (const group of entries.animationGroups) group.stop();
+    return {
+      root: /** @type {import("@babylonjs/core/node.js").Node} */ (entries.rootNodes[0]),
+      animations: entries.animationGroups,
+    };
+  };
   if (!instanced) return copy();
   // 원본은 처음 한 번만 만들어 원점에 두고 숨깁니다(숨겨도 인스턴스는 그려짐). 옮기면 인스턴스 자리가 어긋나므로 그대로 둡니다.
   if (!masters.has(url)) {
-    const master = copy();
+    const { root: master } = copy();
     for (const mesh of master.getChildMeshes()) mesh.isVisible = false;
     masters.set(url, Promise.resolve(master));
   }
@@ -89,5 +98,5 @@ export async function loadModel(scene, url, { instanced = false } = {}) {
       .decompose(instance.scaling, (instance.rotationQuaternion ??= new Quaternion()), instance.position);
     instance.parent = root;
   }
-  return root;
+  return { root, animations: [] };
 }
