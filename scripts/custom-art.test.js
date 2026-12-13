@@ -66,3 +66,12 @@ describe("커밋된 교체 그림", () => {
     }
   });
 });
+
+describe("모듈 순환", () => {
+  // illustrations.mjs는 끝에서 credits.mjs → custom-art.mjs를 부릅니다. custom-art.mjs가 맨 위에서 illustrations.mjs를 가져오면
+  // 아직 실행 중인 illustrations.mjs를 서로 기다려 멈춥니다(pnpm illustrations·Ark 동기화가 종료 코드 13으로 끝남, 2026-12-13 발견).
+  it("custom-art.mjs는 illustrations.mjs를 맨 위에서 가져오지 않습니다(쓸 때만 import())", () => {
+    const source = readFileSync(new URL("./custom-art.mjs", import.meta.url), "utf8");
+    expect(source).not.toMatch(/^import [^;]*from "\.\/illustrations\.mjs";/m);
+  });
+});

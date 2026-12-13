@@ -13,8 +13,6 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { encode, findFocus, SIZES, sizeOf } from "./illustrations.mjs";
-
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const SOURCE_DIR = join(root, "art/custom");
 export const OUT = join(root, "public/illust/custom");
@@ -87,6 +85,9 @@ export function scanCustom(dir = SOURCE_DIR, known = null) {
 
 // 전체 흐름: 목록 → 바뀐 그림만 줄이기 → 초점 → 그림 표 쓰기 → 쓰지 않는 옛 파일 지우기
 async function main() {
+  // 변환 함수는 실행할 때만 가져옵니다. 맨 위에서 가져오면 illustrations.mjs → credits.mjs → 이 파일 → illustrations.mjs로
+  // 순환해, 실행 중인 illustrations.mjs를 서로 기다리다 멈춥니다.
+  const { encode, findFocus, SIZES, sizeOf } = await import("./illustrations.mjs");
   const entries = scanCustom(SOURCE_DIR, existsSync(SOURCE_DIR) ? await knownKeys() : null);
   const old = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, "utf8")) : {};
   /** @type {Record<string, [number, number, string, string]>} */

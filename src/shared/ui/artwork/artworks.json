@@ -672,5 +672,7 @@
   "arm:tizona-and-colada": [800, 538, "49% 26%"],
   "card:shelf": [759, 800, "48% 37%"],
   "card:quill": [800, 539, "55% 60%"],
-  "arm:soul-sword": [413, 800, "55% 45%"]
+  "arm:soul-sword": [413, 800, "55% 45%"],
+  "arm:cauldron-of-the-dagda": [800, 574, "52% 29%"],
+  "arm:blowgun-of-the-hero-twins": [800, 768, "49% 28%"]
 }

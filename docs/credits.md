@@ -4,7 +4,7 @@ ZERO가 쓰는 외부 자료의 전체 목록입니다. 화면에는 출처를 �
 
 > 이 파일은 `pnpm credits`가 데이터에서 만듭니다. 직접 고치지 말고 데이터를 고친 뒤 다시 만드세요.
 
-## 카드·괴물·전장·무구 그림 (674점)
+## 카드·괴물·전장·무구 그림 (676점)
 
 게임 화면의 그림입니다. 그 신화를 그린 옛 회화·판화·삽화와 박물관 소장품을 Wikimedia Commons에서 골라 `pnpm illustrations`로 받아 줄였습니다(`scripts/illustrations/picks.json`). CC BY-SA 그림을 줄인 파일은 같은 라이선스를 따릅니다.
 
@@ -684,6 +684,8 @@ ZERO가 쓰는 외부 자료의 전체 목록입니다. 화면에는 출처를 �
 | 기본 카드 서가 | Book shelf with music writings (1725) | Giuseppe Maria Crespi | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Giuseppe_Maria_Crespi_-_Buchregal_mit_Musikschriften_1725-30.jpeg) |
 | 기본 카드 필봉 | Still Life with a Skull and a Writing Quill (1628) | Pieter Claesz | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Still_Life_with_a_Skull_and_a_Writing_Quill_MET_DP145929.jpg) |
 | 무구 영혼의 검 | Standing Man with Ceremonial Sword, Joseon dynasty, Honolulu Museum of Art (19 th century) | Anonymous Unknown author | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Standing_Man_with_Ceremonial_Sword,_Joseon_dynasty,_Honolulu_Museum_of_Art.jpg) |
+| 무구 다그다의 가마솥 | Gundestrup cauldron - F.I.4277 (1977-01-01) | Nationalmuseet, Lennart Larsen | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gundestrup_cauldron_-_F.I.4277.jpg) |
+| 무구 쌍둥이 영웅의 바람총 | Hunahpú and Xbalanqué shooting their blowguns, Yucatan, Mexico (Hunahpú e Xbalanqué disparando sus cerbatanas) (2016) | Instituto Nacional de Antropología e Historia, México | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Hunahp%C3%BA_and_Xbalanqu%C3%A9_shooting_their_blowguns,_Yucatan,_Mexico_(Hunahp%C3%BA_e_Xbalanqu%C3%A9_disparando_sus_cerbatanas).jpg) |
 
 ## 3D 모델 (12점)
 
