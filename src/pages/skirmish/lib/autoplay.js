@@ -1,5 +1,6 @@
 // 자동 플레이 봇. 사람 대신 판을 끝까지 둡니다. 테스트가 "어떤 군단·어떤 판에서도 규칙이 깨지지 않는지"와
 // 난이도(승률)를 보는 데 씁니다. 사람보다 서툴게 둡니다: 가까운 적에게 다가가 치기만 합니다.
+import { cardFor, playCard } from "../model/cards.js";
 import { distance } from "../model/hex.js";
 import { activePower, canPower, powerTargets, usePower } from "../model/powers.js";
 import {
@@ -61,7 +62,9 @@ export function botTurn(prev) {
   for (const pick of order) {
     if (state.commands < 1 || !foes().length) break;
     const unit = unitOf(state, pick.uid);
-    if (!unit) continue;
+    // 명령 카드 덱이면 손에 그 유닛의 카드나 전술이 있을 때만 깨웁니다.
+    if (!unit || !cardFor(state, unit)) continue;
+    playCard(state, unit);
     state.commands -= 1;
     state.acting = unit.uid;
     actAlone(state, unit);

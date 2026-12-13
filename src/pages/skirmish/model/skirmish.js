@@ -11,6 +11,18 @@ import { ENCOUNTERS, hasEnemy } from "#entities/enemy/index.js";
 import { createRng, elementRate, rateNote, rollWith, withJosa } from "#shared/lib/index.js";
 
 import { cellsOf, getBoard, hasBoard, sizeOf, startCells, terrainAt } from "./boards.js";
+import {
+  buildPile,
+  canWakeAny,
+  cardFor,
+  cardName,
+  drawCards,
+  playCard,
+  returnCard,
+  TACTIC,
+  usesCards,
+} from "./cards.js";
+import { isHostile, swingOf } from "./swing.js";
 import { cellName, distance, keyOf, lineBetween, neighbors, sameCell } from "./hex.js";
 import { enemyUnit, figureUnit, isNemesisOf, isRecruit, PHOENIX_LORD, phoenixUnit, RYUSHIN } from "./units.js";
 import { BALANCE } from "#shared/lib/balance/index.js";
@@ -26,10 +38,11 @@ import { SKIRMISH_DEFAULTS } from "#shared/config/index.js";
  *   version: 1, seed: number, rng: number, mode: "expedition" | "versus", boardId: string,
  *   round: number, maxRounds: number, active: 0 | 1, phase: "handoff" | "play" | "over", winner: 0 | 1 | null,
  *   commands: number, units: Unit[], shrines: Record<string, 0 | 1>, serial: number, log: LogEntry[],
- *   faith?: [number, number],
+ *   faith?: [number, number], cards?: [import("./cards.js").Pile | null, import("./cards.js").Pile | null] | null,
  *   waiting?: number, acting?: string | null, bot?: boolean, scenario?: Scenario,
- *   undo?: { uid: string, pos: Cell, acting: string | null, text: string },
+ *   undo?: { uid: string, pos: Cell, acting: string | null, text: string, card?: string | null },
  * }} SkirmishState
+ * - cards: 명령 카드 덱(선택 규칙, cards.js). 편마다 더미, 괴물 편은 null
  * - undo: 바로 앞의 이동을 되돌릴 때 쓸 이전 자리(이동한 뒤 다른 일이 없을 때만 씀)
  * - commands: 이번 차례에 남은 명령 / shrines: 신전 칸(열쇠 "열,줄")을 차지한 쪽 / serial: 새 유닛에 붙일 번호
  */
@@ -116,12 +129,13 @@ function enemyArmy(board, rng) {
 
 /**
  * 판을 시작합니다. 원정이면 armies[0]만 쓰고 괴물 군단을 자동으로 세웁니다.
- * @param {{ seed: number, mode: "expedition" | "versus", boardId: string, armies: Recruit[][], bot?: boolean, scenario?: Scenario }} options
+ * @param {{ seed: number, mode: "expedition" | "versus", boardId: string, armies: Recruit[][], bot?: boolean, scenario?: Scenario, cards?: boolean }} options
+ * - cards: 명령 카드 덱을 씁니다(유닛을 깨울 때 그 유닛의 카드나 전술을 냄)
  * - scenario: 원정의 시나리오(기본 괴물 사냥)
  * - bot: 2인 대전에서 플레이어 2 자리에 봇을 앉힙니다(넘기기 화면 없이 바로 시작)
  * @returns {SkirmishState}
  */
-export function createSkirmish({ seed, mode, boardId, armies, bot = false, scenario = "hunt" }) {
+export function createSkirmish({ seed, mode, boardId, armies, bot = false, scenario = "hunt", cards = false }) {
   const board = getBoard(boardId);
   const rng = createRng(seed);
   /** @type {Unit[]} */
@@ -192,6 +206,12 @@ export function createSkirmish({ seed, mode, boardId, armies, bot = false, scena
       state.shrines[keyOf(cell)] = 0;
   // 기록 회수: 괴물이 모든 신전(기록 조각)을 지키고 있습니다.
   if (state.scenario === "recover") for (const cell of cellsOf(board, "shrine")) state.shrines[keyOf(cell)] = 1;
+  // 명령 카드 덱: 편마다 유닛 카드와 전술로 덱을 만들고 첫 손을 채웁니다(원정의 괴물은 카드를 쓰지 않음).
+  if (cards) {
+    state.cards = [buildPile(state, living(state, 0)), mode === "versus" ? buildPile(state, living(state, 1)) : null];
+    drawCards(state, 0);
+    if (mode === "versus") drawCards(state, 1);
+  }
   state.commands = commandsFor(state, 0);
   // 2인 대전은 유닛 하나씩 번갈아 움직입니다. 기다리는 쪽이 이번 라운드에 쓸 명령을 따로 적어 둡니다.
   if (mode === "versus") state.waiting = commandsFor(state, 1);
@@ -305,14 +325,28 @@ export function canCommand(state, uid) {
     return { ok: false, reason: "한 번에 한 유닛만 움직입니다. 차례를 넘겨 주세요." };
   if (!unit.moved && !unit.acted && state.commands < 1)
     return { ok: false, reason: "명령을 다 썼습니다. 차례를 끝내 주세요." };
+  // 명령 카드 덱: 깨우려면 그 유닛의 카드나 전술 카드가 손에 있어야 합니다.
+  if (!unit.moved && !unit.acted && !cardFor(state, unit))
+    return { ok: false, reason: `${unit.name}의 명령 카드나 전술 카드가 손에 없습니다.` };
   return { ok: true, reason: "" };
 }
 
-/** 유닛을 처음 깨울 때 명령 하나를 씁니다. @param {SkirmishState} state @param {Unit} unit */
+/**
+ * 유닛을 처음 깨울 때 명령 하나를 씁니다(카드 덱이면 카드도 한 장 냄). 낸 카드를 돌려줍니다.
+ * @param {SkirmishState} state @param {Unit} unit @returns {string | null}
+ */
 function spendCommand(state, unit) {
-  if (!unit.moved && !unit.acted) state.commands -= 1;
+  let card = null;
+  if (!unit.moved && !unit.acted) {
+    state.commands -= 1;
+    if (usesCards(state)) card = playCard(state, unit);
+  }
   state.acting = unit.uid;
+  return card;
 }
+
+/** 기록에 덧붙일 "(○○ 카드)" @param {SkirmishState} state @param {string | null} card */
+const cardNote = (state, card) => (card ? ` (${card === TACTIC ? "전술" : cardName(state, card)} 카드)` : "");
 
 /**
  * 유닛을 옮깁니다. 갈 수 없는 칸이거나 이미 움직였으면 상태를 그대로 돌려줍니다.
@@ -326,16 +360,16 @@ export function moveUnit(prev, uid, cell) {
   const state = clone(prev);
   const unit = /** @type {Unit} */ (unitOf(state, uid));
   const acting = state.acting ?? null;
-  spendCommand(state, unit);
+  const card = spendCommand(state, unit);
   // 걸은 거리(직선)를 적어 둡니다. 두 칸 넘게 달려와 치면 돌격이 됩니다.
   unit.ran = distance(unit.pos, cell);
   const from = unit.pos;
   unit.pos = cell;
   unit.moved = true;
-  const text = `${unit.name}: ${cellName(cell)}${terrainNote(state, cell)}로 이동`;
+  const text = `${unit.name}: ${cellName(cell)}${terrainNote(state, cell)}로 이동${cardNote(state, card)}`;
   log(state, text, unit.side);
-  // 되돌리기: 이동에는 주사위가 없으므로, 이동한 뒤 다른 일이 없으면 이전 자리로 돌아갈 수 있습니다.
-  state.undo = { uid, pos: from, acting, text };
+  // 되돌리기: 이동에는 주사위가 없으므로, 이동한 뒤 다른 일이 없으면 이전 자리로 돌아갈 수 있습니다(낸 카드도 돌려받음).
+  state.undo = { uid, pos: from, acting, text, card };
   return state;
 }
 
@@ -361,6 +395,7 @@ export function undoMove(prev) {
   unit.ran = 0;
   unit.moved = false;
   state.commands += 1;
+  if (undo.card) returnCard(state, unit.side, undo.card);
   state.acting = undo.acting;
   state.log = state.log.slice(0, -1);
   delete state.undo;
@@ -467,8 +502,11 @@ function resolveAttack(state, attacker, target) {
   const crits = attack.filter((d) => d === 6).length;
   const hits = attack.filter((d) => d === 4 || d === 5).length;
   const blocks = defense.filter((d) => d >= 5).length;
-  // 치명타는 막을 수 없고, 보통 명중만 막힙니다.
-  const damage = crits + Math.max(0, hits - blocks);
+  // 치명타는 막을 수 없고, 보통 명중만 막힙니다. 무구의 수호가 있으면 남은 피해를 그만큼 막습니다.
+  const raw = crits + Math.max(0, hits - blocks);
+  const guarded = Math.min(raw, target.guard ?? 0);
+  if (guarded) target.guard = (target.guard ?? 0) - guarded;
+  const damage = raw - guarded;
   target.hp = Math.max(0, target.hp - damage);
   // 사(死)의 공격이 들어가면 침식 1
   if (damage > 0 && attacker.aspect === "doom" && target.hp > 0) target.statuses.erosion += 1;
@@ -484,6 +522,7 @@ function resolveAttack(state, attacker, target) {
     rateNote(rate),
     cover ? "숲의 엄폐" : "",
     target.warded ? "방패의 벽" : "",
+    guarded ? `수호로 ${guarded} 막음` : "",
   ].filter(Boolean);
   const result = damage > 0 ? `피해 ${damage}` : "막힘";
   log(
@@ -533,6 +572,92 @@ export function healUnit(prev, uid, targetUid) {
   return state;
 }
 
+/**
+ * 무구 휘두르기를 할 수 있는지와 그 효과·대상. 무구를 든 유닛이, 아직 행동하지 않았고, 신앙이 무구의 에너지 비용만큼 있고,
+ * 쉬는 라운드가 끝났어야 합니다. 적에게 쓰는 효과는 칠 수 있는 적이 있어야 하며, 대상은 지휘관을 먼저, 그다음 체력이 적은 적입니다.
+ * @param {SkirmishState} state @param {string} uid
+ */
+export function canSwing(state, uid) {
+  const unit = unitOf(state, uid);
+  const swing = unit && unit.source === "figure" ? swingOf(unit.gear.arm, unit.ref) : null;
+  /** @param {string} reason */
+  const no = (reason) => ({ ok: false, reason, swing, targets: /** @type {Unit[]} */ ([]) });
+  if (!unit || !swing) return no("휘두를 무구가 없습니다.");
+  const command = canCommand(state, uid);
+  if (!command.ok) return no(command.reason);
+  if (unit.acted) return no(`${withJosa(unit.name, "은/는")} 이번 차례에 이미 행동했습니다.`);
+  if ((unit.armReady ?? 0) > state.round) return no(`무구가 쉬는 중입니다(${unit.armReady}라운드부터).`);
+  if (faithOf(state, unit.side) < swing.cost) return no(`신앙이 ${swing.cost} 있어야 합니다.`);
+  const foes = targetsOf(state, unit).toSorted((a, b) => Number(b.leader) - Number(a.leader) || a.hp - b.hp);
+  const targets = isHostile(swing.kind) ? (swing.all ? foes : foes.slice(0, 1)) : [];
+  if (isHostile(swing.kind) && !targets.length) return no("무구가 닿는 적이 없습니다.");
+  return { ok: true, reason: "", swing, targets };
+}
+
+/**
+ * 무구를 휘두릅니다(행동 하나). 할 수 없으면 상태를 그대로 돌려줍니다.
+ * @param {SkirmishState} prev @param {string} uid
+ */
+export function swingArmament(prev, uid) {
+  const check = canSwing(prev, uid);
+  if (!check.ok || !check.swing) return prev;
+  const { swing } = check;
+  const state = clone(prev);
+  const unit = /** @type {Unit} */ (unitOf(state, uid));
+  const card = spendCommand(state, unit);
+  addFaith(state, unit.side, -swing.cost);
+  // 쉬는 턴을 라운드로 셉니다: 쉬는 턴이 2면 두 라운드 뒤부터 다시 휘두릅니다.
+  unit.armReady = state.round + Math.max(1, swing.cooldown);
+  const targets = check.targets.map((t) => /** @type {Unit} */ (unitOf(state, t.uid)));
+  /** @type {string[]} */
+  const results = [];
+  if (swing.kind === "strike")
+    for (const target of targets) {
+      // 막을 수 있는 명중: 대상이 방어 주사위를 굴려 5 이상마다 하나 막습니다(관통 무구는 방어 주사위 −1).
+      const defense = rollDice(
+        state,
+        Math.max(
+          0,
+          target.def + (target.warded ? 1 : 0) - (target.statuses.vulnerable > 0 ? 1 : 0) - (swing.pierce ? 1 : 0),
+        ),
+      );
+      const raw = Math.max(0, swing.amount - defense.filter((d) => d >= 5).length);
+      const guarded = Math.min(raw, target.guard ?? 0);
+      if (guarded) target.guard = (target.guard ?? 0) - guarded;
+      const damage = raw - guarded;
+      target.hp = Math.max(0, target.hp - damage);
+      if (target.hp === 0) addFaith(state, unit.side, 1);
+      results.push(
+        `${target.name} 방어 [${defense.join(" ")}] — ${damage ? `피해 ${damage}` : "막힘"}${target.hp === 0 ? ", 쓰러짐" : ""}`,
+      );
+    }
+  if (swing.kind === "weak" || swing.kind === "vulnerable" || swing.kind === "erosion")
+    for (const target of targets) {
+      target.statuses[swing.kind] += swing.amount;
+      results.push(target.name);
+    }
+  if (swing.kind === "guard") unit.guard = (unit.guard ?? 0) + swing.amount;
+  if (swing.kind === "mend")
+    for (const ally of living(state, unit.side).filter((a) => distance(a.pos, unit.pos) <= 1))
+      ally.hp = Math.min(ally.maxHp, ally.hp + swing.amount);
+  if (swing.kind === "might") unit.blessed = true;
+  if (swing.kind === "faith") addFaith(state, unit.side, swing.amount);
+  // 명령: 카드 덱이면 카드를 뽑고, 아니면 이번 차례의 명령을 더 받습니다.
+  if (swing.kind === "order") {
+    if (usesCards(state)) drawCards(state, unit.side, swing.amount);
+    else state.commands += swing.amount;
+  }
+  unit.acted = true;
+  unit.moved = true;
+  log(
+    state,
+    `${unit.name}: 무구 휘두르기 — ${swing.label}${results.length ? ` → ${results.join(", ")}` : ""}${cardNote(state, card)}`,
+    unit.side,
+  );
+  checkOver(state);
+  return state;
+}
+
 /** 차례가 시작될 때: 침식으로 체력을 잃고, 움직임 표시를 지우고, 명령을 받습니다. @param {SkirmishState} state @param {0 | 1} side */
 function beginTurn(state, side) {
   for (const unit of living(state, side)) {
@@ -540,6 +665,7 @@ function beginTurn(state, side) {
     unit.acted = false;
     unit.ran = 0;
     unit.warded = false;
+    unit.guard = 0;
     if (unit.statuses.erosion > 0) {
       unit.hp = Math.max(0, unit.hp - 1);
       unit.statuses.erosion -= 1;
@@ -548,6 +674,8 @@ function beginTurn(state, side) {
   }
   state.active = side;
   state.commands = commandsFor(state, side);
+  // 명령 카드 덱: 손을 5장까지 채웁니다.
+  drawCards(state, side);
   // 차례마다 신앙 1, 차지한 신전마다 1을 더 얻습니다.
   addFaith(state, side, 1 + shrinesOf(state, side));
 }
@@ -637,6 +765,22 @@ export function rally(prev) {
   addFaith(state, state.active, -RALLY_COST);
   state.commands += 1;
   log(state, "독려: 명령을 하나 더 받음", state.active);
+  return state;
+}
+
+/**
+ * 명령 카드 한 장을 버리고 신앙 1을 얻습니다(카드 덱). 버릴 카드가 없거나 판이 진행 중이 아니면 그대로 돌려줍니다.
+ * @param {SkirmishState} prev @param {number} index 손에서의 순서
+ */
+export function discardCard(prev, index) {
+  const pile = prev.cards?.[prev.active];
+  if (prev.phase !== "play" || !pile || !pile.hand[index]) return prev;
+  const state = clone(prev);
+  const mine = /** @type {import("./cards.js").Pile} */ (state.cards?.[state.active]);
+  const [card] = mine.hand.splice(index, 1);
+  mine.discard.push(card);
+  addFaith(state, state.active, 1);
+  log(state, `${cardName(state, card)} 카드를 버리고 신앙 1을 얻음`, state.active);
   return state;
 }
 
@@ -739,7 +883,7 @@ export function endSkirmishTurn(prev) {
   state.acting = null;
   /** 그쪽이 더 움직일 수 있는지: 명령이 남았고 아직 쉬는 유닛이 있어야 합니다. */
   const canGo = (/** @type {0 | 1} */ who, /** @type {number} */ left) =>
-    left > 0 && living(state, who).some((unit) => !unit.moved && !unit.acted);
+    left > 0 && living(state, who).some((unit) => !unit.moved && !unit.acted) && canWakeAny(state, who);
   const theirs = state.waiting ?? 0;
   if (canGo(other(side), theirs)) {
     state.waiting = state.commands;
@@ -780,6 +924,17 @@ export function isSkirmishUsable(saved) {
   if (![0, 1].includes(saved.active) || (saved.phase === "over" && ![0, 1].includes(saved.winner))) return false;
   if (![saved.round, saved.maxRounds, saved.commands, saved.rng, saved.serial].every(Number.isFinite)) return false;
   if (!Array.isArray(saved.units) || !Array.isArray(saved.log) || typeof saved.shrines !== "object" || !saved.shrines)
+    return false;
+  // 명령 카드 덱(있을 때만): 편마다 뽑을 더미·손·버린 더미가 글자 배열이어야 합니다.
+  const pileOk = (/** @type {any} */ pile) =>
+    pile === null ||
+    (pile &&
+      ["deck", "hand", "discard"].every((k) => Array.isArray(pile[k]) && pile[k].every((c) => typeof c === "string")));
+  if (
+    saved.cards !== undefined &&
+    saved.cards !== null &&
+    !(Array.isArray(saved.cards) && saved.cards.length === 2 && saved.cards.every(pileOk))
+  )
     return false;
   const board = getBoard(saved.boardId);
   return saved.units.every(
