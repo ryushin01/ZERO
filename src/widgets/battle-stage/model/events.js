@@ -3,17 +3,26 @@
  * 버튼을 누른 쪽이 아니라 상태에서 만들므로, 같은 상태 변화는 누가 보든 같은 연출이 됩니다. (2인 듀얼 양쪽 화면)
  *
  * @typedef {"card" | "hit" | "ward" | "heal" | "armament"} StageEventKind
- * @typedef {{ kind: StageEventKind, lane: "near" | "far", slot: number, of: number, amount: number }} StageEvent
+ * @typedef {{ kind: StageEventKind, lane: "near" | "far", slot: number, of: number, amount: number, ref?: string }} StageEvent
  * lane: 가까운 쪽(사서·플레이어 1) / 먼 쪽(적·플레이어 2), slot·of: 그 줄의 몇 번째(0부터)·모두 몇
+ * ref: 무구 연출이면 그 무구 id(무구 모델을 띄울 때 씀)
  */
 
 /**
  * 이벤트 하나를 만듭니다. 생략한 칸은 기본값으로 채웁니다.
  * @param {StageEventKind} kind @param {StageEvent["lane"]} lane
- * @param {{ slot?: number, of?: number, amount?: number }} [more]
+ * @param {{ slot?: number, of?: number, amount?: number, ref?: string }} [more]
  * @returns {StageEvent}
  */
-export const stageEvent = (kind, lane, { slot = 0, of = 1, amount = 0 } = {}) => ({ kind, lane, slot, of, amount });
+export const stageEvent = (kind, lane, { slot = 0, of = 1, amount = 0, ref } = {}) => ({
+  kind,
+  lane,
+  slot,
+  of,
+  amount,
+  // ref는 있을 때만 넣습니다(다른 연출의 모양은 그대로).
+  ...(ref ? { ref } : {}),
+});
 
 /**
  * 이벤트가 일어나는 자리(장면 좌표). 가까운 줄은 카메라 앞 아래, 먼 줄은 안쪽에 가로로 늘어섭니다.

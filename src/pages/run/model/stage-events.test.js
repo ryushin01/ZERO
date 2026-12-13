@@ -66,6 +66,8 @@ describe("전투의 3D 연출 이벤트", () => {
     const after = useArmament(before, "mjolnir");
     const events = combatStageEvents(before, after);
     expect(kinds(events)).toEqual(["armament:far", "hit:far"]);
+    // 무구 모델(public/arms)을 띄우도록 무구 id를 함께 싣습니다.
+    expect(events[0].ref).toBe("mjolnir");
     expect(events[0].slot).toBe(0);
   });
 

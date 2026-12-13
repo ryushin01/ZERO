@@ -18,14 +18,14 @@ import { CreateCylinder } from "@babylonjs/core/Meshes/Builders/cylinderBuilder.
 import { CreateTorus } from "@babylonjs/core/Meshes/Builders/torusBuilder.js";
 import { TransformNode } from "@babylonjs/core/Meshes/transformNode.js";
 import { ShaderMaterial } from "@babylonjs/core/Materials/shaderMaterial.js";
-import { modelUrl, tileUrl } from "../model/models.js";
+import { armUrl, enemyUrl, modelUrl, tileUrl } from "../model/models.js";
 import { barMotion, startMotion } from "../model/motion.js";
 import { BOARD_FRAGMENT, BOARD_VERTEX } from "./shaders.js";
 
 /**
  * 판이 그릴 정보. 피규어 게임 화면(pages/skirmish)이 만들어 넘깁니다.
  * @typedef {{ key: string, c: number, r: number, terrain: string, mark: string }} TileLook
- * @typedef {{ uid: string, ref: string, c: number, r: number, side: 0 | 1, hue: number, tall: number, leader: boolean, hp: number }} BarLook
+ * @typedef {{ uid: string, ref: string, source?: "figure" | "enemy" | "summon", arm?: string | null, c: number, r: number, side: 0 | 1, hue: number, tall: number, leader: boolean, hp: number }} BarLook
  * @typedef {{ id: string, cols: number, rows: number, tiles: TileLook[], bars: BarLook[] }} BoardLook
  * @typedef {[number, number, number]} Rgb
  */
@@ -308,8 +308,11 @@ export function createBoardScene(canvas, { onPick }) {
     }
     /** @type {BarEntry} */
     const entry = { root, bar, cap, goal: new Vector3(), model: null, cell: "", clips: [], state: null, moving: false };
-    // 3D 모델이 있는 인물은 모델을 받아 막대와 바꿉니다. 받는 동안·받지 못하면 막대 그대로 둡니다.
-    const url = modelUrl(look.ref);
+    // 3D 모델이 있는 인물·괴물은 모델을 받아 막대와 바꿉니다. 받는 동안·받지 못하면 막대 그대로 둡니다.
+    // 원정의 괴물은 카드 전투와 같은 public/enemies 모델을 씁니다.
+    const url = look.source === "enemy" ? enemyUrl(look.ref) : modelUrl(look.ref);
+    // 모델이 없는 유닛은 막대 옆에 무구를 세웁니다(모델이 있으면 모델을 받은 뒤 손에 쥐어 줌).
+    if (!url) placeArm(entry, look, null);
     if (url)
       void import("./model-loader.js")
         .then(({ loadModel }) => loadModel(scene, url))
@@ -341,10 +344,59 @@ export function createBoardScene(canvas, { onPick }) {
           // 모델에 든 대기 동작을 반복합니다(없으면 정지한 채 섬).
           playMotion(entry, entry.moving ? "move" : "idle");
           warming.push(...model.getChildMeshes());
+          placeArm(entry, look, model);
           dirty = true;
         })
         .catch(() => undefined);
     return entry;
+  }
+
+  /**
+   * 유닛이 든 무구의 모델(public/arms)을 놓습니다. 인물 모델에 손 뼈대(이름에 hand가 든 노드, 오른손 먼저)가 있으면 손에 쥐어 주고,
+   * 없으면 받침 옆에 세웁니다. 무구 모델이 없거나 받지 못하면 아무것도 하지 않습니다.
+   * @param {BarEntry} entry @param {BarLook} look @param {TransformNode | null} figure 인물 모델(없으면 막대)
+   */
+  function placeArm(entry, look, figure) {
+    const url = armUrl(look.arm);
+    if (!url) return;
+    void import("./model-loader.js")
+      .then(({ loadModel }) => loadModel(scene, url))
+      .then(({ root: node, animations }) => {
+        const arm = /** @type {TransformNode} */ (node);
+        for (const g of animations) g.dispose();
+        if (entry.root.isDisposed()) {
+          arm.dispose();
+          return;
+        }
+        const holder = new TransformNode(`arm${look.uid}`, scene);
+        arm.parent = holder;
+        const { min, max } = arm.getHierarchyBoundingVectors();
+        // 무구의 길이(가장 긴 변)를 키의 0.6배로 맞춥니다.
+        const size = Math.max(max.x - min.x, max.y - min.y, max.z - min.z, 0.001);
+        const want = (look.tall * 0.6) / size;
+        const nodes = figure ? [...figure.getChildTransformNodes(false), ...figure.getChildMeshes(false)] : [];
+        const hand =
+          nodes.find((n) => /right.?hand|hand.?r(\b|_|$)|r.?hand/i.test(n.name)) ??
+          nodes.find((n) => /hand/i.test(n.name));
+        if (hand) {
+          // 손 노드의 월드 크기만큼 나눠, 손 아래에서도 원하는 크기가 되게 합니다.
+          hand.computeWorldMatrix(true);
+          const s = hand.absoluteScaling;
+          holder.scaling.set(want / (s.x || 1), want / (s.y || 1), want / (s.z || 1));
+          holder.parent = hand;
+        } else {
+          // 받침 앞쪽 옆에 살짝 기울여 세웁니다(카메라 쪽이라 막대·모델에 가리지 않음).
+          holder.scaling.setAll(want);
+          holder.position.set(0.3, 0.035 - min.y * want, -0.22);
+          holder.rotation.z = -0.25;
+          holder.parent = entry.root;
+        }
+        // 무구는 장식이라 누르기 판정에서 뺍니다(칸은 인물·받침으로 고름).
+        for (const mesh of arm.getChildMeshes()) mesh.isPickable = false;
+        warming.push(...arm.getChildMeshes());
+        dirty = true;
+      })
+      .catch(() => undefined);
   }
 
   /** 그 칸의 윗면 높이(칸 모델이 있으면 잰 높이) @param {BoardLook} look @param {number} c @param {number} r */

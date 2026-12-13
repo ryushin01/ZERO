@@ -14,7 +14,7 @@ import { ENEMIES } from "#entities/enemy/index.js";
 import { FIGURES } from "#entities/figure/index.js";
 import { TERRAINS } from "#pages/skirmish/model/terrains.js";
 import { artworkAttrs, artworkSource, fileAttrs } from "#shared/ui/artwork/index.js";
-import { ENEMY_MODELS, FIGURE_MODELS, TILE_MODELS } from "#widgets/battle-stage/model/models.js";
+import { ARM_MODELS, ENEMY_MODELS, FIGURE_MODELS, TILE_MODELS } from "#widgets/battle-stage/model/models.js";
 
 /** 종류의 한글 이름(표의 순서대로) */
 export const ART_KINDS = /** @type {const} */ ([
@@ -89,13 +89,20 @@ export const artSummary = (rows) =>
 
 /**
  * 3D 모델 현황: 육각 칸은 지형 12종마다(모델이 없으면 null = 육각기둥), 인물·괴물은 모델이 있는 것만.
- * @param {{ figures?: Record<string, string>, tiles?: Record<string, string>, enemies?: Record<string, string> }} [lists] 바꿔 넣을 목록(테스트용)
+ * @param {{ figures?: Record<string, string>, tiles?: Record<string, string>, enemies?: Record<string, string>, arms?: Record<string, string> }} [lists] 바꿔 넣을 목록(테스트용)
  */
-export function modelStatus({ figures = FIGURE_MODELS, tiles = TILE_MODELS, enemies = ENEMY_MODELS } = {}) {
+export function modelStatus({
+  figures = FIGURE_MODELS,
+  tiles = TILE_MODELS,
+  enemies = ENEMY_MODELS,
+  arms = ARM_MODELS,
+} = {}) {
   /** @type {Map<string, string>} */
   const figureName = new Map(FIGURES.map((f) => [f.slug, f.name]));
   for (const card of HIDDEN_CARDS) if (card.figureSlug) figureName.set(card.figureSlug, card.name);
   const enemyName = new Map(ENEMIES.map((e) => [e.id, e.name]));
+  const allArms = [...ARMAMENTS, ...HIDDEN_ARMAMENTS];
+  const armName = new Map(allArms.map((a) => [a.id, a.name]));
   return {
     tiles: Object.entries(TERRAINS).map(([terrain, info]) => ({
       terrain,
@@ -106,5 +113,7 @@ export function modelStatus({ figures = FIGURE_MODELS, tiles = TILE_MODELS, enem
     figureTotal: FIGURES.length,
     enemies: Object.entries(enemies).map(([id, file]) => ({ id, name: enemyName.get(id) ?? id, file })),
     enemyTotal: ENEMIES.length,
+    arms: Object.entries(arms).map(([id, file]) => ({ id, name: armName.get(id) ?? id, file })),
+    armTotal: allArms.length,
   };
 }
