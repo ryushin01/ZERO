@@ -221,9 +221,11 @@ export const assetsPage = {
         h(
           "h3",
           { class: "panel__title" },
-          `카드 전투 배경의 괴물 ${count(models.enemies.length)} / ${count(models.enemyTotal)}종`,
+          `괴물(카드 전투 배경·피규어 원정) ${count(models.enemies.length)} / ${count(models.enemyTotal)}종`,
         ),
         modelTable("괴물 모델", models.enemies, "public/enemies"),
+        h("h3", { class: "panel__title" }, `무구 ${count(models.arms.length)} / ${count(models.armTotal)}점`),
+        modelTable("무구 모델", models.arms, "public/arms"),
       ),
     ];
   },
