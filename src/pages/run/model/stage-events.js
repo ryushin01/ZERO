@@ -28,7 +28,8 @@ export function combatStageEvents(prev, next) {
     if (prev.hand.some((c) => !handNow.has(c.uid))) events.push(stageEvent("card", "near"));
     next.armaments.forEach((slot) => {
       const before = prev.armaments.find((s) => s.id === slot.id);
-      if (before && slot.cd > before.cd) events.push(stageEvent("armament", "far", { slot: hitSlot(prev, next), of }));
+      if (before && slot.cd > before.cd)
+        events.push(stageEvent("armament", "far", { slot: hitSlot(prev, next), of, ref: slot.id }));
     });
   }
 

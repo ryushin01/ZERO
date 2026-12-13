@@ -25,7 +25,7 @@ import { ParticleSystem } from "@babylonjs/core/Particles/particleSystem.js";
 
 import { positionOf, shakeOf } from "../model/events.js";
 import { planFoes } from "../model/foes.js";
-import { enemyUrl } from "../model/models.js";
+import { armUrl, enemyUrl } from "../model/models.js";
 import { startMotion } from "../model/motion.js";
 import { LOOKS, MAX_SKY } from "../model/looks.js";
 import { QUALITY_LEVELS, nextQuality } from "../model/quality.js";
@@ -245,6 +245,36 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
    * @type {(FoeEntry | undefined)[]}
    */
   const foes = [];
+  /** 떠오른 무구 모델(무구를 휘두를 때): 다 보여 주면 치웁니다. @type {{ node: TransformNode, t: number, y: number }[]} */
+  const relics = [];
+
+  /**
+   * 무구를 휘두르면 빛줄기 속에 그 무구 모델(public/arms)을 띄웁니다. 천천히 돌며 떠올랐다가 사라집니다. 모델이 없으면 빛줄기만.
+   * @param {StageEvent} event
+   */
+  function showArm(event) {
+    const url = armUrl(event.ref);
+    if (!url) return;
+    const [x, , z] = positionOf(event);
+    void import("./model-loader.js")
+      .then(({ loadModel }) => loadModel(scene, url))
+      .then(({ root: node, animations }) => {
+        for (const g of animations) g.dispose();
+        const arm = /** @type {TransformNode} */ (node);
+        const holder = new TransformNode("relic", scene);
+        arm.parent = holder;
+        const { min, max } = arm.getHierarchyBoundingVectors();
+        // 가장 긴 변을 1.6으로 맞추고 가운데를 빛줄기에 둡니다.
+        const scale = 1.6 / Math.max(max.x - min.x, max.y - min.y, max.z - min.z, 0.001);
+        holder.scaling.setAll(scale);
+        arm.position.set(-(min.x + max.x) / 2, -(min.y + max.y) / 2, -(min.z + max.z) / 2);
+        holder.position.set(x, 1.2, z);
+        for (const mesh of holder.getChildMeshes()) mesh.isPickable = false;
+        relics.push({ node: holder, t: 0, y: 1.2 });
+      })
+      .catch(() => undefined);
+  }
+
   /** 쓰러져 가라앉는 중인 괴물: 다 가라앉으면 치웁니다. @type {{ node: TransformNode, clips: FoeEntry["clips"], t: number }[]} */
   const sinking = [];
   let foeToken = 0;
@@ -396,6 +426,7 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
         break;
       case "armament":
         beam(event, look.accent);
+        showArm(event);
         burst(event, [1, 0.9, 0.6], 90, 5);
         flash = Math.max(flash, 0.05);
         flashColor = c3(look.accent);
@@ -439,6 +470,17 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
       if (!foe?.node || foe.jolt <= 0) continue;
       foe.jolt = Math.max(0, foe.jolt - dt * 2.5);
       foe.node.position.x = foe.x + Math.sin(time * 55) * 0.3 * foe.jolt;
+    }
+    // 떠오른 무구: 1.6초 동안 돌며 떠오르고, 끝 무렵 작아지며 사라집니다.
+    for (let i = relics.length - 1; i >= 0; i -= 1) {
+      const relic = relics[i];
+      relic.t += dt;
+      relic.node.rotation.y += dt * 2.4;
+      relic.node.position.y = relic.y + relic.t * 0.9;
+      if (relic.t > 1.2) relic.node.scaling.scaleInPlace(Math.max(0, 1 - dt * 4));
+      if (relic.t < 1.6) continue;
+      relic.node.dispose();
+      relics.splice(i, 1);
     }
     for (let i = sinking.length - 1; i >= 0; i -= 1) {
       const sink = sinking[i];

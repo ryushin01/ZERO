@@ -40,14 +40,20 @@ describe("그림 미리보기", () => {
 
 describe("모델 현황", () => {
   it("육각 칸은 지형 12종을 모두 보이고, 모델이 없는 지형은 육각기둥(null)입니다", () => {
-    const status = modelStatus({ figures: {}, tiles: { water: "water/water.glb" }, enemies: {} });
+    const status = modelStatus({ figures: {}, tiles: { water: "water/water.glb" }, enemies: {}, arms: {} });
     expect(status.tiles).toHaveLength(12);
     expect(status.tiles.find((t) => t.terrain === "water")?.file).toBe("water/water.glb");
     expect(status.tiles.find((t) => t.terrain === "lava")?.file).toBeNull();
   });
 
   it("인물·괴물은 모델이 있는 것만 이름과 함께 보입니다", () => {
-    const status = modelStatus({ figures: { ryushin: "ryushin/a.glb" }, tiles: {}, enemies: { hydra: "hydra/h.glb" } });
+    const status = modelStatus({
+      figures: { ryushin: "ryushin/a.glb" },
+      tiles: {},
+      enemies: { hydra: "hydra/h.glb" },
+      arms: { mjolnir: "mjolnir/m.glb" },
+    });
+    expect(status.arms).toEqual([{ id: "mjolnir", name: "묠니르", file: "mjolnir/m.glb" }]);
     expect(status.figures).toEqual([{ id: "ryushin", name: "유신", file: "ryushin/a.glb" }]);
     expect(status.enemies[0]).toMatchObject({ id: "hydra", file: "hydra/h.glb" });
     expect(status.enemies[0].name).not.toBe("hydra");
