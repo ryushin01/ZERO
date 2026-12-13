@@ -405,7 +405,45 @@ body[data-board="3d"] .sk-stage {
 }
 
 .sk-panel,
+/* 선택 규칙 칸(체크 칸 + 이름 한 줄, 설명은 아래 줄) */
+.sk-field--check {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 10px;
+}
+
+.sk-field--check input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--signal);
+}
+
+.sk-field--check p {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--fs-s);
+}
+
+/* 명령 카드 손: 카드 이름과 버리기 버튼을 한 줄에 */
+.sk-hand ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-s);
+}
+
+.sk-hand li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .sk-roster,
+.sk-hand,
 .sk-log {
   display: grid;
   gap: 8px;

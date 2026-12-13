@@ -27,6 +27,7 @@ import {
   pickRecruit,
   stopDraft,
 } from "../model/draft.js";
+import { cardName, pileOf, TACTIC } from "../model/cards.js";
 import { cellName, keyOf } from "../model/hex.js";
 import { boardLook, hueOf } from "../model/look.js";
 import { activePower, canPower, POWERS, powerTargets, usePower } from "../model/powers.js";
@@ -36,7 +37,9 @@ import {
   canCommand,
   canUndoMove,
   canRally,
+  canSwing,
   createSkirmish,
+  discardCard,
   endSkirmishTurn,
   faithOf,
   healTargetsOf,
@@ -50,6 +53,7 @@ import {
   RALLY_COST,
   reachable,
   revealSkirmish,
+  swingArmament,
   scenarioOf,
   SCENARIOS,
   SHRINES_TO_WIN,
@@ -399,6 +403,24 @@ function setupView(ctx) {
           board.id,
         ),
         h("p", null, `${board.summary} (${cols}×${rows}칸)`),
+        // 선택 규칙: 명령 카드 덱(docs/skirmish-rules.md 16절)
+        h(
+          "div",
+          { class: "sk-field sk-field--check" },
+          h("input", {
+            type: "checkbox",
+            id: "sk-cards",
+            "data-input": "sk-cards",
+            checked: Boolean(ctx.ui.cards),
+            "aria-describedby": "sk-cards-hint",
+          }),
+          h("label", { for: "sk-cards" }, "명령 카드 덱 쓰기"),
+          h(
+            "p",
+            { id: "sk-cards-hint" },
+            "유닛을 깨울 때마다 그 유닛의 명령 카드나 전술 카드를 냅니다. 차례마다 손을 5장까지 채우고, 버리면 신앙 1을 얻습니다.",
+          ),
+        ),
       ),
       sides.map((side) =>
         seat(
@@ -720,7 +742,70 @@ function unitPanel(state, unit, options) {
           `회복: ${ally.name}(체력 ${ally.hp}/${ally.maxHp})`,
         ),
       ),
+      swingButton(state, unit),
       h("button", { type: "button", class: "button button--quiet", "data-action": "sk-clear" }, "고르기 취소"),
+    ),
+  );
+}
+
+/**
+ * 무구 휘두르기 버튼(무구를 든 유닛만). 못 쓸 때도 초점은 받게 aria-disabled로 두고, 누르면 이유를 읽어 줍니다.
+ * @param {State} state @param {Unit} unit
+ */
+function swingButton(state, unit) {
+  const check = canSwing(state, unit.uid);
+  if (!check.swing) return null;
+  const aim = check.targets.length ? ` → ${check.targets.map((t) => t.name).join(", ")}` : "";
+  return h(
+    "button",
+    {
+      type: "button",
+      class: "button",
+      "data-key": `s-${unit.uid}`,
+      "data-action": "sk-swing",
+      "aria-disabled": check.ok ? null : "true",
+    },
+    `무구 휘두르기: ${check.swing.label}${aim} (신앙 ${check.swing.cost})`,
+  );
+}
+
+/**
+ * 명령 카드 손(카드 덱을 쓰는 판만). 카드마다 버리기 버튼이 있고, 버리면 신앙 1을 얻습니다.
+ * @param {State} state
+ */
+function handView(state) {
+  const pile = pileOf(state, state.active);
+  if (!pile) return null;
+  return h(
+    "section",
+    { class: "sk-hand", "aria-labelledby": "sk-hand-title" },
+    h(
+      "h2",
+      { class: "label", id: "sk-hand-title" },
+      `명령 카드 ${pile.hand.length}장 · 뽑을 더미 ${pile.deck.length} · 버린 더미 ${pile.discard.length}`,
+    ),
+    h(
+      "ul",
+      null,
+      pile.hand.map((card, i) =>
+        h(
+          "li",
+          { "data-key": `${card}-${i}` },
+          h("span", null, card === TACTIC ? "전술(아무 유닛)" : cardName(state, card)),
+          h(
+            "button",
+            {
+              type: "button",
+              class: "button button--quiet",
+              "data-action": "sk-discard",
+              "data-index": String(i),
+              // 화면 낭독기 이름은 보이는 글을 품어야 합니다(음성 명령으로 누를 때 같은 말로 찾게).
+              "aria-label": `${card === TACTIC ? "전술" : cardName(state, card)} 카드 버리기 · 신앙 +1`,
+            },
+            "버리기 · 신앙 +1",
+          ),
+        ),
+      ),
     ),
   );
 }
@@ -859,6 +944,7 @@ function playView(ctx, state) {
         "div",
         { class: "sk-side" },
         unitPanel(state, selected, options),
+        handView(state),
         roster(state, state.active, selected),
         roster(state, state.active === 0 ? 1 : 0, selected),
         h(
@@ -1152,7 +1238,15 @@ export const skirmishPage = {
       const bot = mode === "versus" && Boolean(ctx.ui.bot);
       setSkirmish(
         ctx,
-        createSkirmish({ seed: randomSeed(), mode, boardId: boardIdOf(ctx), armies, bot, scenario: scenarioPick(ctx) }),
+        createSkirmish({
+          seed: randomSeed(),
+          mode,
+          boardId: boardIdOf(ctx),
+          armies,
+          bot,
+          scenario: scenarioPick(ctx),
+          cards: Boolean(ctx.ui.cards),
+        }),
         {
           selected: null,
           cursor: undefined,
@@ -1194,13 +1288,24 @@ export const skirmishPage = {
       const armies = draftArmies(draft);
       // 뽑은 군단을 이 화면의 군단으로 남겨, 「같은 군단으로 다시」에서도 그대로 씁니다.
       const bot = Boolean(ctx.ui.bot);
-      setSkirmish(ctx, createSkirmish({ seed: randomSeed(), mode: "versus", boardId: boardIdOf(ctx), armies, bot }), {
-        draft: null,
-        mode: "versus",
-        armies,
-        selected: null,
-        cursor: undefined,
-      });
+      setSkirmish(
+        ctx,
+        createSkirmish({
+          seed: randomSeed(),
+          mode: "versus",
+          boardId: boardIdOf(ctx),
+          armies,
+          bot,
+          cards: Boolean(ctx.ui.cards),
+        }),
+        {
+          draft: null,
+          mode: "versus",
+          armies,
+          selected: null,
+          cursor: undefined,
+        },
+      );
     },
     "sk-reveal"(ctx) {
       setSkirmish(ctx, revealSkirmish(/** @type {State} */ (stateOf(ctx))), { selected: null, cursor: undefined });
@@ -1261,6 +1366,18 @@ export const skirmishPage = {
       if (key) /** @type {HTMLElement | null} */ (document.querySelector(`[data-cell="${key}"]`))?.focus();
       ctx.announce(unit ? `${unit.name}: ${cellName(unit.pos)}로 되돌림` : "이동을 되돌렸습니다.");
     },
+    "sk-swing"(ctx) {
+      const state = /** @type {State} */ (stateOf(ctx));
+      const selected = selectedOf(ctx, state);
+      if (!selected) return;
+      const check = canSwing(state, selected.uid);
+      if (check.ok) commit(ctx, state, swingArmament(state, selected.uid));
+      else ctx.announce(check.reason);
+    },
+    "sk-discard"(ctx, el) {
+      const state = /** @type {State} */ (stateOf(ctx));
+      commit(ctx, state, discardCard(state, Number(el.dataset.index)));
+    },
     "sk-rally"(ctx) {
       const state = /** @type {State} */ (stateOf(ctx));
       const check = canRally(state);
@@ -1293,6 +1410,7 @@ export const skirmishPage = {
   inputs: {
     "sk-mode": (ctx, el) => ctx.setUi({ mode: el.value }),
     "sk-opponent": (ctx, el) => ctx.setUi({ bot: el.value === "bot" }),
+    "sk-cards": (ctx, el) => ctx.setUi({ cards: el instanceof HTMLInputElement && el.checked }),
     "sk-board": (ctx, el) => ctx.setUi({ boardId: el.value }),
     "sk-scenario": (ctx, el) => ctx.setUi({ scenario: el.value }),
     // 계열을 바꾸면 그 자리의 군단은 새 계열의 추천 군단으로 돌아갑니다.
