@@ -2694,5 +2694,13 @@
   "arm:soul-sword": {
     "file": "Standing Man with Ceremonial Sword, Joseon dynasty, Honolulu Museum of Art.jpg",
     "pos": "55% 45%"
+  },
+  "arm:cauldron-of-the-dagda": {
+    "file": "Gundestrup cauldron - F.I.4277.jpg",
+    "pos": "52% 29%"
+  },
+  "arm:blowgun-of-the-hero-twins": {
+    "file": "Hunahpú and Xbalanqué shooting their blowguns, Yucatan, Mexico (Hunahpú e Xbalanqué disparando sus cerbatanas).jpg",
+    "pos": "49% 28%"
   }
 }

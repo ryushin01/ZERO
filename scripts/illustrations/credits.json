@@ -6064,5 +6064,23 @@
     "date": "19 th century",
     "license": "Public domain",
     "licenseUrl": null
+  },
+  "arm:cauldron-of-the-dagda": {
+    "file": "Gundestrup cauldron - F.I.4277.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Gundestrup_cauldron_-_F.I.4277.jpg",
+    "title": "Gundestrup cauldron - F.I.4277",
+    "artist": "Nationalmuseet, Lennart Larsen",
+    "date": "1977-01-01",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "arm:blowgun-of-the-hero-twins": {
+    "file": "Hunahpú and Xbalanqué shooting their blowguns, Yucatan, Mexico (Hunahpú e Xbalanqué disparando sus cerbatanas).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Hunahp%C3%BA_and_Xbalanqu%C3%A9_shooting_their_blowguns,_Yucatan,_Mexico_(Hunahp%C3%BA_e_Xbalanqu%C3%A9_disparando_sus_cerbatanas).jpg",
+    "title": "Hunahpú and Xbalanqué shooting their blowguns, Yucatan, Mexico (Hunahpú e Xbalanqué disparando sus cerbatanas)",
+    "artist": "Instituto Nacional de Antropología e Historia, México",
+    "date": "2016",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
   }
 }
