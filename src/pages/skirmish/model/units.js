@@ -17,7 +17,9 @@ import { SKIRMISH_DEFAULTS } from "#shared/config/index.js";
  *   leader: boolean, hp: number, maxHp: number, atk: number, def: number, move: number, range: number,
  *   aspect: string | null, element?: import("#shared/lib/rules/element.js").Element | null, flying: boolean, mend: boolean, pierce: number, gear: Gear,
  *   pos: import("./hex.js").Cell, moved: boolean, acted: boolean, ran?: number, blessed?: boolean, warded?: boolean, statuses: Statuses,
+ *   guard?: number, armReady?: number,
  * }} Unit
+ * - guard: 무구 휘두르기의 수호(다음 내 차례까지 그만큼 피해를 막음) / armReady: 무구를 다시 휘두를 수 있는 라운드
  * - source/ref: 어디서 온 유닛인지(인물이면 slug, 괴물이면 괴물 id) / leader: 지휘관(쓰러지면 패배)
  * - atk·def: 굴리는 주사위 수 / move: 한 번에 가는 걸음 / range: 공격이 닿는 거리(1이면 이웃만)
  * - flying: 물을 평지처럼 지남 / mend: 차례가 끝날 때 체력 1 회복 / pierce: 상대의 방어 주사위를 그만큼 줄임
