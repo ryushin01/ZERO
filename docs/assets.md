@@ -39,7 +39,7 @@
 - 무구: `public/arms/<무구 id>/`에 glTF를 넣습니다. 앞쪽 끝(칼끝·창끝)이 +Y이면 됩니다.
   - 피규어 게임: 그 무구를 든 유닛이 인물 키의 0.6배 길이로 듭니다. 인물 모델에 손 뼈대(이름에 `RightHand`·`hand_r`·`hand` 등이 든 노드, 오른손 먼저)가 있으면 손에 쥐어 주고, 없거나 인물이 막대면 받침 앞 옆에 살짝 기울여 세웁니다.
   - 카드 전투: 무구를 휘두르면 빛줄기 속에 그 무구가 돌며 떠올랐다가 1.6초 뒤 사라집니다.
-  - 무구 id는 백오피스 「교체 현황」의 무구 표나 `src/entities/armament/model/armaments.js`의 `id`이며, 게임에 없는 id면 `models.test.js`가 실패합니다. 피규어 게임에서 유닛은 무구를 하나만 듭니다.
+  - 무구 id는 백오피스 「교체 현황」의 무구 표나 `src/entities/armament/model/armaments.js`의 `id`이며, 게임에 없는 id면 `models.test.js`가 실패합니다. 피규어 게임에서 유닛은 무구를 다섯 점까지 들고, 첫째 무구는 인물 모델의 손 노드에 쥐며 나머지(와 손이 없을 때의 첫째)는 받침 둘레에 세웁니다.
 - 애니메이션: 모델에 든 애니메이션을 이름으로 골라 재생합니다(없는 동작은 하지 않음). 대기 `idle·stand·breath·wait·rest`(반복), 이동 `walk·run·move·jog`(피규어가 칸을 옮기는 동안 반복), 피격 `hit·hurt·damage·impact·flinch`(한 번), 쓰러짐 `death·die·dead·defeat`(한 번, 끝나면 치움). 이름에 낱말이 들어 있으면 되고 대소문자는 가리지 않습니다(예: `Armature|Idle_01`). 규칙은 `src/widgets/battle-stage/model/motion.js`.
 - 텍스처는 파일 안에 넣는 것(`.glb`)을 권합니다. 금속 재질은 판이 만든 하늘·바닥 반사 환경과 판 뒤쪽 위의 점광원으로 광이 납니다.
 - 폴더에 `credit.json`(`title`·`artist`·`license`·`source`·`note`)을 두면 `pnpm credits`가 출처 목록의 「3D 모델」 절에 넣습니다.
