@@ -26,6 +26,7 @@ import { ParticleSystem } from "@babylonjs/core/Particles/particleSystem.js";
 import { positionOf, shakeOf } from "../model/events.js";
 import { planFoes } from "../model/foes.js";
 import { enemyUrl } from "../model/models.js";
+import { startMotion } from "../model/motion.js";
 import { LOOKS, MAX_SKY } from "../model/looks.js";
 import { QUALITY_LEVELS, nextQuality } from "../model/quality.js";
 import { BEAM_FRAGMENT, BEAM_VERTEX, GROUND_FRAGMENT, GROUND_VERTEX, SKY_FRAGMENT, SKY_VERTEX } from "./shaders.js";
@@ -236,9 +237,16 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
   beamMat.dispose();
   let nextBeam = 0;
 
-  // 괴물 모델(public/enemies): 줄의 순서마다 { 괴물 id, 줄의 괴물 수, 받는 차례 번호, 놓인 노드 }. 모델이 없는 괴물은 비워 둡니다.
-  /** @type {({ id: string, of: number, token: number, node: TransformNode | null } | undefined)[]} */
+  // 괴물 모델(public/enemies): 줄의 순서마다 { 괴물 id, 줄의 괴물 수, 받는 차례 번호, 놓인 노드, 애니메이션, 가로 자리, 흔들림 }.
+  // 모델이 없는 괴물은 비워 둡니다.
+  /**
+   * @typedef {{ id: string, of: number, token: number, node: TransformNode | null,
+   *   clips: import("@babylonjs/core/Animations/animationGroup.js").AnimationGroup[], x: number, jolt: number }} FoeEntry
+   * @type {(FoeEntry | undefined)[]}
+   */
   const foes = [];
+  /** 쓰러져 가라앉는 중인 괴물: 다 가라앉으면 치웁니다. @type {{ node: TransformNode, clips: FoeEntry["clips"], t: number }[]} */
+  const sinking = [];
   let foeToken = 0;
 
   /**
@@ -248,17 +256,20 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
    */
   function placeFoe(foe, slot, of, url) {
     const token = ++foeToken;
-    foes[slot] = { id: foe.id, of, token, node: null };
+    foes[slot] = { id: foe.id, of, token, node: null, clips: [], x: 0, jolt: 0 };
     void import("./model-loader.js")
       .then(({ loadModel }) => loadModel(scene, url))
-      .then((node) => {
+      .then(({ root: node, animations }) => {
         const model = /** @type {TransformNode} */ (node);
         // 그사이 다른 전투로 바뀌었거나 쓰러졌으면 버립니다.
         if (foes[slot]?.token !== token) {
+          for (const g of animations) g.dispose();
           model.dispose();
           return;
         }
         const holder = new TransformNode(`foe-${slot}`, scene);
+        // glTF의 앞쪽(+Z)은 화면 안쪽이므로 반 바퀴 돌려 카메라(사서) 쪽을 보게 합니다.
+        holder.rotation.y = Math.PI;
         model.parent = holder;
         const { min, max } = model.getHierarchyBoundingVectors();
         // 키: 보통 4.6, 우두머리 6. 가까이 세우면 화면 아래의 사서 정보와 겹치므로 멀리 크게 둡니다.
@@ -271,6 +282,10 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
         holder.position.set(x * 1.4, -min.y * scale, 10);
         for (const mesh of holder.getChildMeshes()) mesh.isPickable = false;
         foes[slot].node = holder;
+        foes[slot].x = x * 1.4;
+        foes[slot].clips = animations;
+        // 모델에 든 대기 동작을 반복합니다(없으면 정지한 채 섬).
+        startMotion(animations, "idle");
       })
       .catch(() => undefined);
   }
@@ -360,6 +375,14 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
         break;
       case "hit":
         burst(event, [1, 0.42, 0.2], 60 + event.amount * 6, 5 + Math.min(4, event.amount * 0.2));
+        // 맞은 괴물 모델은 옆으로 흔들리고, 피격 동작이 있으면 재생합니다.
+        if (event.lane === "far") {
+          const foe = foes[event.slot];
+          if (foe?.node) {
+            foe.jolt = 1;
+            startMotion(foe.clips, "hit");
+          }
+        }
         if (event.lane === "near") {
           flash = Math.max(flash, 0.06);
           flashColor = new Color3(0.6, 0.08, 0.04);
@@ -411,6 +434,22 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
       if (slot.life === 0) slot.mesh.setEnabled(false);
     }
 
+    // 맞은 괴물은 잦아드는 흔들림으로 옆으로 떨고, 쓰러진 괴물은 잠깐 뒤 땅으로 가라앉아 사라집니다.
+    for (const foe of foes) {
+      if (!foe?.node || foe.jolt <= 0) continue;
+      foe.jolt = Math.max(0, foe.jolt - dt * 2.5);
+      foe.node.position.x = foe.x + Math.sin(time * 55) * 0.3 * foe.jolt;
+    }
+    for (let i = sinking.length - 1; i >= 0; i -= 1) {
+      const sink = sinking[i];
+      sink.t += dt;
+      if (sink.t > 0.7) sink.node.position.y -= dt * 2.2;
+      if (sink.t < 3) continue;
+      for (const g of sink.clips) g.dispose();
+      sink.node.dispose();
+      sinking.splice(i, 1);
+    }
+
     // 1초마다 초당 프레임을 재고, 느리면 품질을 낮춥니다.
     fpsTimer += dt;
     if (fpsTimer >= 1) {
@@ -445,8 +484,18 @@ export function createBattleScene(canvas, { realm, quality, onQuality }) {
     setFoes(list) {
       const { remove, place } = planFoes(foes, list, (id) => enemyUrl(id) !== null);
       for (const slot of remove) {
-        foes[slot]?.node?.dispose();
+        const foe = foes[slot];
         foes[slot] = undefined;
+        if (!foe?.node) continue;
+        // 쓰러진 괴물은 쓰러짐 동작(있으면) 뒤에 땅으로 가라앉아 사라집니다. 다른 전투로 바뀐 것이면 바로 치웁니다.
+        if (list[slot]?.down && list[slot].id === foe.id) {
+          const sink = { node: foe.node, clips: foe.clips, t: 0 };
+          sinking.push(sink);
+          startMotion(foe.clips, "death", () => undefined);
+        } else {
+          for (const g of foe.clips) g.dispose();
+          foe.node.dispose();
+        }
       }
       foes.length = list.length;
       for (const slot of place)

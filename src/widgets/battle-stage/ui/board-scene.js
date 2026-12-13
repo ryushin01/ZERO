@@ -19,6 +19,7 @@ import { CreateTorus } from "@babylonjs/core/Meshes/Builders/torusBuilder.js";
 import { TransformNode } from "@babylonjs/core/Meshes/transformNode.js";
 import { ShaderMaterial } from "@babylonjs/core/Materials/shaderMaterial.js";
 import { modelUrl, tileUrl } from "../model/models.js";
+import { barMotion, startMotion } from "../model/motion.js";
 import { BOARD_FRAGMENT, BOARD_VERTEX } from "./shaders.js";
 
 /**
@@ -125,9 +126,32 @@ export function createBoardScene(canvas, { onPick }) {
   const tiles = new Map();
   /**
    * @typedef {import("@babylonjs/core/Meshes/mesh.js").Mesh} Mesh
-   * @type {Map<string, { root: Mesh, bar: Mesh, cap: Mesh | null, goal: Vector3, model: TransformNode | null, cell: string }>}
+   * @typedef {import("@babylonjs/core/Animations/animationGroup.js").AnimationGroup} AnimationGroup
+   * @typedef {{ root: Mesh, bar: Mesh, cap: Mesh | null, goal: Vector3, model: TransformNode | null, cell: string,
+   *   clips: AnimationGroup[], state: import("../model/motion.js").BarState | null, moving: boolean }} BarEntry
+   * clips: 모델의 애니메이션, state: 지난 칸·체력(동작 고르기용), moving: 걷기 동작 중인지
+   * @type {Map<string, BarEntry>}
    */
   const bars = new Map();
+  /**
+   * 모델의 동작 하나를 재생합니다(규칙은 model/motion.js의 startMotion).
+   * @param {BarEntry} entry @param {import("../model/motion.js").MotionKind} kind @param {() => void} [then]
+   */
+  function playMotion(entry, kind, then) {
+    if (startMotion(entry.clips, kind, then)) dirty = true;
+  }
+
+  /** 쓰러지는 동작을 하는 중인 유닛(동작이 끝나면 치움). 이 동안에도 그립니다. @type {Set<BarEntry>} */
+  const dying = new Set();
+
+  /** 유닛 하나를 치웁니다(모델의 애니메이션도 함께). @param {BarEntry} entry */
+  function removeBar(entry) {
+    for (const g of entry.clips) g.dispose();
+    entry.root.dispose();
+    dying.delete(entry);
+    dirty = true;
+  }
+
   /** 칸 모델(public/tiles)로 그린 칸: 칸 열쇠 → 모델을 담은 노드 @type {Map<string, TransformNode>} */
   const tileModels = new Map();
   /** 칸 모델의 윗면 높이(가운데에 위에서 쏜 광선이 닿은 곳). 유닛이 이 높이에 섭니다. @type {Map<string, number>} */
@@ -176,7 +200,7 @@ export function createBoardScene(canvas, { onPick }) {
     rings.clear();
     tops.clear();
     marks.clear();
-    for (const entry of bars.values()) entry.root.dispose();
+    for (const entry of [...bars.values(), ...dying]) removeBar(entry);
     bars.clear();
     boardId = look.id;
     cols = look.cols;
@@ -204,7 +228,7 @@ export function createBoardScene(canvas, { onPick }) {
   function placeTile(key, x, z, url, id) {
     void import("./model-loader.js")
       .then(({ loadModel }) => loadModel(scene, url, { instanced: true }))
-      .then((node) => {
+      .then(({ root: node }) => {
         const model = /** @type {TransformNode} */ (node);
         const column = tiles.get(key);
         // 그사이 판이 바뀌었으면 버립니다.
@@ -282,29 +306,40 @@ export function createBoardScene(canvas, { onPick }) {
       cap.parent = root;
       cap.material = materialOf([0.96, 0.94, 0.88]);
     }
-    /** @type {{ root: Mesh, bar: Mesh, cap: Mesh | null, goal: Vector3, model: TransformNode | null, cell: string }} */
-    const entry = { root, bar, cap, goal: new Vector3(), model: null, cell: "" };
+    /** @type {BarEntry} */
+    const entry = { root, bar, cap, goal: new Vector3(), model: null, cell: "", clips: [], state: null, moving: false };
     // 3D 모델이 있는 인물은 모델을 받아 막대와 바꿉니다. 받는 동안·받지 못하면 막대 그대로 둡니다.
     const url = modelUrl(look.ref);
     if (url)
       void import("./model-loader.js")
         .then(({ loadModel }) => loadModel(scene, url))
-        .then((node) => {
+        .then(({ root: node, animations }) => {
           const model = /** @type {TransformNode} */ (node);
           // 그사이 유닛이 쓰러져 막대를 치웠으면 모델도 버립니다.
           if (root.isDisposed()) {
+            for (const g of animations) g.dispose();
             model.dispose();
             return;
           }
+          // 두 편이 마주 보게 돌립니다. glTF의 앞쪽(+Z)은 판 안쪽이므로 1번 편(왼쪽)은 오른쪽(+X), 2번 편은 왼쪽을 보게 합니다.
+          const facing = new TransformNode(`f${look.uid}`, scene);
+          facing.rotation.y = look.side === 0 ? Math.PI / 2 : -Math.PI / 2;
+          facing.parent = root;
           // 발이 받침 위에 오고, 키가 종류에 맞게(신이 가장 큼) 크기를 맞춥니다.
           const { min, max } = model.getHierarchyBoundingVectors();
-          const scale = look.tall / Math.max(0.001, max.y - min.y);
+          // 옆으로 긴 모델(네발짐승 등)은 칸 폭 1.1을 넘지 않게 줄여 옆 칸을 덮지 않게 합니다.
+          const wide = Math.max(max.x - min.x, max.z - min.z, 0.001);
+          const scale = Math.min(look.tall / Math.max(0.001, max.y - min.y), 1.1 / wide);
           model.scaling.scaleInPlace(scale);
           model.position.y = 0.035 - min.y * scale;
-          model.parent = root;
+          model.parent = facing;
           bar.setEnabled(false);
-          if (cap) cap.position.y = 0.035 + look.tall + 0.05;
+          // 지휘관 덮개는 모델의 실제 키(폭 때문에 줄었을 수 있음) 바로 위에 둡니다.
+          if (cap) cap.position.y = 0.035 + (max.y - min.y) * scale + 0.05;
           entry.model = model;
+          entry.clips = animations;
+          // 모델에 든 대기 동작을 반복합니다(없으면 정지한 채 섬).
+          playMotion(entry, entry.moving ? "move" : "idle");
           warming.push(...model.getChildMeshes());
           dirty = true;
         })
@@ -337,12 +372,13 @@ export function createBoardScene(canvas, { onPick }) {
           mark ? /** @type {Rgb} */ (base.map((v, i) => v + (mark.rgb[i] - v) * mark.mix)) : base,
         );
       }
-      // 쓰러진 유닛의 막대는 치웁니다.
+      // 쓰러진 유닛은 치웁니다. 모델에 쓰러지는 동작이 있으면 그 동작이 끝난 뒤에 치웁니다.
       const alive = new Set(look.bars.map((bar) => bar.uid));
       for (const [uid, entry] of bars) {
         if (alive.has(uid)) continue;
-        entry.root.dispose();
         bars.delete(uid);
+        dying.add(entry);
+        playMotion(entry, "death", () => removeBar(entry));
       }
       for (const bar of look.bars) {
         let entry = bars.get(bar.uid);
@@ -356,6 +392,11 @@ export function createBoardScene(canvas, { onPick }) {
         entry.goal.set(x, topOf(look, bar.c, bar.r) + 0.035, z);
         // 새로 놓은 막대는 바로 그 자리에, 있던 막대는 그리는 동안 조금씩 옮깁니다.
         if (fresh) entry.root.position.copyFrom(entry.goal);
+        // 칸·체력이 바뀐 만큼 모델의 동작을 고릅니다(피격은 한 번, 이동은 도착할 때까지 걷기).
+        const motion = barMotion(entry.state ?? undefined, bar);
+        entry.state = { c: bar.c, r: bar.r, hp: bar.hp };
+        if (motion === "move") entry.moving = true;
+        if (motion) playMotion(entry, motion);
         // 체력이 줄수록 낮아집니다(바닥까지 사라지지는 않게 35%는 남김).
         const height = bar.tall * (0.35 + 0.65 * Math.max(0, bar.hp));
         entry.bar.scaling.y = height;
@@ -384,10 +425,19 @@ export function createBoardScene(canvas, { onPick }) {
       engine.runRenderLoop(() => {
         // 막대를 목표 자리로 조금씩 옮깁니다. 다 왔으면 그리기를 쉽니다.
         for (const entry of bars.values()) {
-          if (Vector3.DistanceSquared(entry.root.position, entry.goal) < 0.0001) continue;
+          if (Vector3.DistanceSquared(entry.root.position, entry.goal) < 0.0001) {
+            // 도착하면 걷기를 멈추고 대기 동작으로 돌아갑니다.
+            if (entry.moving) {
+              entry.moving = false;
+              playMotion(entry, "idle");
+            }
+            continue;
+          }
           Vector3.LerpToRef(entry.root.position, entry.goal, 0.22, entry.root.position);
           dirty = true;
         }
+        // 모델의 애니메이션이 도는 동안은 쉬지 않고 그립니다(모델이 없으면 그대로 쉼).
+        if (dying.size || scene.animationGroups.some((g) => g.isPlaying)) dirty = true;
         // 모델의 재질은 처음 그릴 때 셰이더를 만들므로, 다 준비될 때까지 그립니다.
         if (warming.length) {
           warming = warming.filter((mesh) => !mesh.isDisposed() && !mesh.isReady(true));
