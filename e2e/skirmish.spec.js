@@ -56,6 +56,30 @@ test("유신으로 혼자 싸우기를 고르면 신위를 모두 쓰고, 판에
   await expectAccessible(page);
 });
 
+test("무구 더하기: 유닛에게 무구를 더하고 떼면 신위가 늘고 줄며, 초점이 고르기에 남는다 @mobile", async ({ page }) => {
+  await enter(page);
+  const seat = page.getByRole("group", { name: "내 군단" });
+  await page.getByLabel("신화").selectOption({ label: "그리스 신화" });
+  const points = async () =>
+    Number(/신위 (\d+)\//.exec((await seat.getByText(/· 신위 \d+\/\d+$/).textContent()) ?? "")?.[1]);
+  const before = await points();
+
+  // 첫 유닛(지휘관)의 무구 더하기 고르기에서 궁니르를 고르면, 떼기 버튼이 생기고 신위가 무구만큼 늡니다.
+  const add = seat.getByLabel(/: 무구 더하기 \d\/5$/).first();
+  await add.selectOption("gungnir");
+  const drop = seat.getByRole("button", { name: /: 궁니르 떼기$/ });
+  await expect(drop).toBeVisible();
+  expect(await points()).toBeGreaterThan(before);
+  await expect(seat.getByText(/^직접 짠 군단/)).toBeVisible();
+  await expectAccessible(page);
+
+  // 떼면 버튼이 사라지고 초점은 같은 유닛의 무구 더하기로 옮겨 갑니다.
+  await drop.click();
+  await expect(drop).toHaveCount(0);
+  expect(await points()).toBe(before);
+  await expect(seat.getByLabel(/: 무구 더하기 \d\/5$/).first()).toBeFocused();
+});
+
 test("원정: 군단을 고쳐 판을 시작하고, 키보드로 유닛을 움직인 뒤 차례를 끝낸다 @mobile", async ({ page }) => {
   await enter(page);
   await expectAccessible(page);
