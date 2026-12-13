@@ -10,6 +10,11 @@ import { chromium } from "@playwright/test";
 const BASE = process.env.BASE_URL ?? "http://localhost:4173";
 const OUT = "docs/images";
 
+// 촬영 때만 날짜와 난수를 고정해 지도·전투·오늘의 신화가 매번 같은 장면이 되게 합니다(README alt와 맞추기 위해).
+// 앱 코드는 그대로 두고, 브라우저 안의 Date와 Math.random만 바꿉니다.
+const FIXED_TIME = new Date("2026-12-13T12:00:00+09:00");
+const RANDOM_SEED = 20261213;
+
 // 전장 3D(WebGL)를 찍으므로 GPU를 씁니다. macOS는 Metal, 그 밖에는 소프트웨어 렌더러(SwiftShader)로 그립니다.
 const browser = await chromium.launch({
   args:
@@ -27,6 +32,21 @@ async function open(path = "/", { viewport = { width: 1440, height: 900 }, scale
     isMobile: scale > 1,
     locale: "ko-KR",
   });
+
+  // Date.now·new Date()는 정해진 시각을 돌려주고, 타이머(애니메이션)는 평소대로 흐릅니다.
+  await context.clock.setFixedTime(FIXED_TIME);
+
+  // Math.random을 시드가 있는 mulberry32로 바꿉니다. 장면(context)마다 같은 시드에서 다시 시작합니다.
+  await context.addInitScript((seed) => {
+    let state = seed >>> 0;
+    Math.random = () => {
+      state = (state + 0x6d2b79f5) >>> 0;
+      let t = state;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }, RANDOM_SEED);
 
   // 입장 인트로는 따로 찍고, 나머지는 「다음부터 바로 시작」을 고른 방문자처럼 찍습니다.
   // addInitScript: 페이지의 스크립트보다 먼저 실행되는 코드
