@@ -1,8 +1,8 @@
 import { count } from "#bo/shared/lib/index.js";
-import { field, pageTitle, pager, selectField } from "#bo/shared/ui/index.js";
+import { field, pageTitle, pager, picture, selectField } from "#bo/shared/ui/index.js";
 import { h } from "#shared/lib/index.js";
 
-import { ART_KINDS, artRows, artSummary, modelStatus } from "../model/status.js";
+import { ART_KINDS, artRows, artSummary, modelStatus, thumbOf } from "../model/status.js";
 
 /** @typedef {import("../model/status.js").ArtRow} ArtRow */
 
@@ -98,11 +98,14 @@ function finder(ui, rows) {
     h("p", { class: "count-line", role: "status", tabindex: "-1" }, `${count(found.length)}개 · ${page} / ${pages}쪽`),
     table(
       "그림 대상",
-      ["대상", "넣을 파일 이름", "지금 그림"],
-      shown.map((row) =>
-        h(
+      ["그림", "대상", "넣을 파일 이름", "지금 그림"],
+      shown.map((row) => {
+        const thumb = thumbOf(row);
+        return h(
           "tr",
           { "data-key": row.key },
+          // 장식 그림(alt="")이라 이름은 다음 칸이 읽힙니다. 그림이 없으면 빈 칸입니다.
+          h("td", null, thumb ? picture(thumb, "", "thumb") : null),
           h("th", { scope: "row", class: "row-title" }, row.name),
           h("td", null, h("code", null, `art/custom/${fileNameOf(row.key)}`)),
           h(
@@ -110,8 +113,8 @@ function finder(ui, rows) {
             null,
             h("span", { class: ["pill", row.source === "custom" && "pill--dark"] }, SOURCE_LABEL[row.source ?? "none"]),
           ),
-        ),
-      ),
+        );
+      }),
     ),
     pager({ page, pages, action: "page", label: "그림 대상 쪽" }),
   ];

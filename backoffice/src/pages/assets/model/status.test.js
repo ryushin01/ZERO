@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { knownKeys } from "../../../../../scripts/custom-art.mjs";
 
-import { artRows, artSummary, ART_KINDS, modelStatus } from "./status.js";
+import { artRows, artSummary, ART_KINDS, modelStatus, thumbOf } from "./status.js";
 
 describe("그림 현황", () => {
   // 교체 폴더가 받는 이름(scripts/custom-art.mjs)과 화면의 대상이 어긋나면, 넣을 수 있는데 화면에 없는 대상이 생깁니다.
@@ -21,6 +21,20 @@ describe("그림 현황", () => {
   // 히든 카드 유신은 Commons 그림이 없지만 허락받은 그림 파일이 있으므로 "그림 없음"이 아닙니다.
   it("히든 카드의 인물은 허락받은 그림 파일을 기본 그림으로 셉니다", () => {
     expect(artRows().find((row) => row.key === "figure:ryushin")?.source).not.toBeNull();
+  });
+});
+
+describe("그림 미리보기", () => {
+  const row = (/** @type {string} */ key) =>
+    /** @type {import("./status.js").ArtRow} */ (artRows().find((r) => r.key === key));
+
+  it("Commons 그림은 작은 그림 후보와 함께, 히든 카드는 따로 둔 그림 파일로 보입니다", () => {
+    expect(thumbOf(row("figure:zeus"))?.src).toMatch(/^\/illust\/.*figure-zeus/);
+    expect(thumbOf(row("figure:ryushin"))?.src).toMatch(/^\/art\/hidden\//);
+  });
+
+  it("그림이 없는 대상은 null입니다", () => {
+    expect(thumbOf({ key: "enemy:nobody", kind: "enemy", name: "없음", source: null })).toBeNull();
   });
 });
 

@@ -13,7 +13,7 @@ import { BASIC_CARDS, HIDDEN_ART, HIDDEN_CARDS } from "#entities/card/index.js";
 import { ENEMIES } from "#entities/enemy/index.js";
 import { FIGURES } from "#entities/figure/index.js";
 import { TERRAINS } from "#pages/skirmish/model/terrains.js";
-import { artworkSource } from "#shared/ui/artwork/index.js";
+import { artworkAttrs, artworkSource, fileAttrs } from "#shared/ui/artwork/index.js";
 import { ENEMY_MODELS, FIGURE_MODELS, TILE_MODELS } from "#widgets/battle-stage/model/models.js";
 
 /** 종류의 한글 이름(표의 순서대로) */
@@ -52,6 +52,22 @@ export function artRows() {
       found === "custom" ? "custom" : found || (kind === "figure" && HIDDEN_SLUGS.has(id)) ? "default" : null;
     return { key, kind, name, source };
   });
+}
+
+/** 히든 카드의 인물 slug → 따로 둔 그림 파일 */
+const HIDDEN_FILES = new Map(
+  HIDDEN_CARDS.filter((c) => c.figureSlug && HIDDEN_ART[c.id]).map((c) => [c.figureSlug, HIDDEN_ART[c.id]]),
+);
+
+/**
+ * 대상의 지금 그림을 작게 보일 img 속성(그림이 없으면 null). 교체 그림 > Commons 그림 > 히든 카드의 그림 파일 순입니다.
+ * @param {ArtRow} row @returns {import("#shared/ui/artwork/index.js").ArtworkAttrs | null}
+ */
+export function thumbOf(row) {
+  const attrs = artworkAttrs(row.key, { sizes: "48px" });
+  if (attrs) return attrs;
+  const hidden = row.kind === "figure" ? HIDDEN_FILES.get(row.key.slice("figure:".length)) : undefined;
+  return hidden ? fileAttrs(hidden) : null;
 }
 
 /**
