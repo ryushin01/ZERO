@@ -48,7 +48,7 @@ pnpm dev   # http://localhost:5173
 | `pnpm typecheck`                    | `tsc` JSDoc 타입 검사                                                                      |
 | `pnpm test` / `pnpm test:coverage`  | 단위 테스트(자동 플레이 100판 난이도 포함) / 커버리지 기준(로직 계층 80%, 전체 기준선)     |
 | `pnpm build`                        | 앱 + 백오피스(`dist/backoffice`, 따로 빌드) + Storybook(`dist/storybook`)                  |
-| `pnpm size`                         | 첫 화면 JS 115 kB, CSS 12 kB, 전장 3D 280 kB·피규어 3D 245 kB, 백오피스 JS 100 kB·CSS 7 kB |
+| `pnpm size`                         | 첫 화면 JS 115 kB, CSS 12 kB, 전장 3D 310 kB·피규어 3D 275 kB, 백오피스 JS 115 kB·CSS 8 kB |
 | `pnpm test:e2e`                     | 프로덕션 빌드 E2E(화면·상태별 axe·CSP·오프라인·인트로·INP·프레임·시각 회귀·스토리)         |
 | `pnpm test:visual:update`           | 시각 회귀 기준 이미지를 Playwright Docker 이미지(Linux)에서 다시 만듦                      |
 | `pnpm lhci` / `pnpm lhci:mobile`    | 데스크톱 / 휴대폰(느린 4G·CPU 4배) Lighthouse 기준                                         |

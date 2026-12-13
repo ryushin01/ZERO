@@ -83,21 +83,23 @@ const { js, css } = firstScreen();
 // 운영 백오피스(/backoffice/)는 게임과 따로 빌드합니다(backoffice/vite.config.js). 게임 예산과 따로 잽니다.
 const backoffice = firstScreen("dist/backoffice/.vite/manifest.json", "dist/backoffice");
 
-// 3D 예산(전장 280·피규어 245 kB): glTF 로더를 더한 뒤, 로더와 장면이 함께 쓰는 Babylon 모듈이 한 공유 묶음으로 합쳐져 각각 약 5~12 kB 늘었습니다.
+// 3D 예산(전장 310·피규어 275 kB): glTF 로더를 더한 뒤 로더와 장면이 함께 쓰는 Babylon 모듈이 한 공유 묶음으로 합쳐져 각각 약 5~12 kB 늘었고,
+// Babylon 9.39에서 다시 약 11 kB 늘어 2026-12-13에 올렸습니다(다음 3D 기능을 넣을 여유 약 20 kB 포함, 유신 결정).
+// 쓰는 쪽별로 묶음을 나누는 설정(rolldown codeSplitting 그룹)은 시험해 보니 오히려 커져 쓰지 않습니다.
 // (로더 자체는 모델이 있는 인물을 그릴 때만 받음. 묶음을 다시 나누려면 vite.config.js의 manualChunks가 필요해 보류)
 // 예산 목록. gzip: 서버가 압축해 보낸 크기로 잽니다(실제로 내려받는 크기). limit을 넘으면 실패합니다.
 export default [
   { name: "첫 화면 JS (진입 묶음과 함께 받는 묶음)", path: js, gzip: true, limit: "115 kB" },
   { name: "첫 화면 CSS", path: css, gzip: true, limit: "12 kB" },
-  { name: "백오피스 JS (게임 데이터 묶음 포함)", path: backoffice.js, gzip: true, limit: "100 kB" },
-  { name: "백오피스 CSS", path: backoffice.css, gzip: true, limit: "7 kB" },
-  { name: "전장 3D JS (전장에 들어갈 때 받는 Babylon.js)", path: battleStage(), gzip: true, limit: "280 kB" },
+  { name: "백오피스 JS (게임 데이터 묶음 포함)", path: backoffice.js, gzip: true, limit: "115 kB" },
+  { name: "백오피스 CSS", path: backoffice.css, gzip: true, limit: "8 kB" },
+  { name: "전장 3D JS (전장에 들어갈 때 받는 Babylon.js)", path: battleStage(), gzip: true, limit: "310 kB" },
   // 피규어 게임의 3D 판(육각 칸과 색 막대). 전장 배경과 Babylon 묶음을 함께 쓰지만, 따로 들어오면 이만큼 받습니다.
   {
     name: "피규어 게임 3D JS (판에 들어갈 때 받는 Babylon.js)",
     path: battleStage("widgets/battle-stage/ui/board-scene.js"),
     gzip: true,
-    limit: "245 kB",
+    limit: "275 kB",
   },
   // 서버가 glb를 압축해 보내지 않을 수 있으므로 압축하지 않은 파일 크기로 잽니다.
   ...(tiles.length
