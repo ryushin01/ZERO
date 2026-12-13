@@ -329,7 +329,7 @@ describe("사건과 카드 고르기", () => {
     expect(other).toHaveLength(2);
     expect(other[0]).toBe("yi-bow");
     expect(other[1]).not.toBe("yi-bow");
-    const full = { ...base, armaments: ["aegis", "mjolnir", "gungnir"] };
+    const full = { ...base, armaments: ["aegis", "mjolnir", "gungnir", "trident", "excalibur"] };
     expect(chooseEvent(full, "bow").armaments).toEqual(full.armaments);
 
     // 히든 무구(영혼의 검)는 자리에 세지 않습니다. 그 아래 줄: 다른 선택지(태양)는 체력 15 회복
@@ -419,8 +419,8 @@ describe("히든 사건 붉은 방", () => {
     expect(events).not.toContain("crimson");
   });
 
-  // 무구는 세 점까지지만 히든 무구는 세지 않습니다: 세 번째 보통 무구는 받고, 네 번째는 받지 못합니다.
-  it("영혼의 검은 무구 자리에 세지 않아 보통 무구를 세 점까지 모읍니다", () => {
+  // 무구는 다섯 점까지지만 히든 무구는 세지 않습니다: 다섯 번째 보통 무구는 받고, 여섯 번째는 받지 못합니다.
+  it("영혼의 검은 무구 자리에 세지 않아 보통 무구를 다섯 점까지 모읍니다", () => {
     /** @param {string[]} armaments @param {string} offer */
     const offered = (armaments, offer) => ({
       ...createRun({ seed: 3, guide: "norse", hidden: true }),
@@ -436,10 +436,13 @@ describe("히든 사건 붉은 방", () => {
         armamentTaken: false,
       },
     });
-    const third = takeArmament(offered(["mjolnir", "gungnir", "soul-sword"], "aegis"), "aegis");
-    expect(third.armaments).toEqual(["mjolnir", "gungnir", "soul-sword", "aegis"]);
-    const fourth = takeArmament(offered(third.armaments, "trident"), "trident");
-    expect(fourth.armaments).not.toContain("trident");
+    const fifth = takeArmament(
+      offered(["mjolnir", "gungnir", "excalibur", "kusanagi", "soul-sword"], "aegis"),
+      "aegis",
+    );
+    expect(fifth.armaments).toEqual(["mjolnir", "gungnir", "excalibur", "kusanagi", "soul-sword", "aegis"]);
+    const sixth = takeArmament(offered(fifth.armaments, "trident"), "trident");
+    expect(sixth.armaments).not.toContain("trident");
   });
 
   // 붉은 방의 선택: 최대 체력을 내고 유신과 영혼의 검을 얻습니다.

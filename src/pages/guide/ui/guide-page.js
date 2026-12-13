@@ -1,5 +1,5 @@
 import { ASPECT_DOMAINS, ASPECTS, KEYWORDS } from "#entities/card/index.js";
-import { ARMAMENTS } from "#entities/armament/index.js";
+import { ARMAMENTS, ARMAMENT_SLOTS } from "#entities/armament/index.js";
 import { BATTLEFIELDS } from "#entities/battlefield/index.js";
 import { ARK_FIGURE_COUNT, FIGURES, PANTHEONS } from "#entities/figure/index.js";
 import { dailyKey, OBLIVION_MAX, OBLIVION_RULES, readRecordsFile, recordsFile } from "#features/run/index.js";
@@ -265,7 +265,7 @@ function view(ctx) {
       h(
         "p",
         null,
-        `묠니르, 엑스칼리버, 여의봉처럼 신화와 전설 속 무구 ${ARMAMENTS.length}점이 전투에 나옵니다. 길잡이 신화에 전해지는 무구 하나를 들고 떠나고, 정예를 물리치면 둘 가운데 하나를 더 고를 수 있습니다. 최대 3점까지 듭니다.`,
+        `묠니르, 엑스칼리버, 여의봉처럼 신화와 전설 속 무구 ${ARMAMENTS.length}점이 전투에 나옵니다. 길잡이 신화에 전해지는 무구 하나를 들고 떠나고, 정예를 물리치면 둘 가운데 하나를 더 고를 수 있습니다. 최대 ${ARMAMENT_SLOTS}점까지 듭니다.`,
       ),
       h(
         "p",
