@@ -130,11 +130,15 @@ async function startGreek(page) {
   await shot(page, "map");
 
   // 첫 전투에 들어가, 적을 드라우그 하나로 둡니다.
+  // 전투 기록의 등장 문구도 드라우그로 맞춥니다(원래 뽑힌 적 이름이 남아 화면과 어긋나지 않게).
   await page.locator("[data-action='enter']").first().click();
   await page.waitForTimeout(800);
   await patchRun(
     page,
-    `run.combat.enemies = run.combat.enemies.slice(0, 1).map((e) => ({ ...e, id: "draugr" })); return run;`,
+    `run.combat.enemies = run.combat.enemies.slice(0, 1).map((e) => ({ ...e, id: "draugr" }));
+     for (const key of ["log", "history"])
+       run.combat[key] = run.combat[key].map((l) => (l.tone === "enemy" ? { ...l, text: "드라우그가 나타났습니다." } : l));
+     return run;`,
   );
   await shot(page, "battle");
 
