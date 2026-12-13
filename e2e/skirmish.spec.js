@@ -330,6 +330,37 @@ test("인터넷 없이 원정 한 판을 끝까지 둔다", async ({ page, conte
   expect(errors).toEqual([]);
 });
 
+test("명령 카드 덱: 켜고 시작하면 손이 보이고, 버리면 신앙을 얻고, 무구를 든 유닛은 휘두르기 버튼이 있다", async ({
+  page,
+}) => {
+  await enter(page);
+  await page.getByRole("checkbox", { name: "명령 카드 덱 쓰기" }).check();
+  await page.getByRole("button", { name: "판 시작" }).click();
+  const hand = page.getByRole("region", { name: /^명령 카드 5장/ });
+  await expect(hand.getByRole("listitem")).toHaveCount(5);
+  await expectAccessible(page);
+
+  const bar = page.locator(".sk-bar .label");
+  const faith = Number(/신앙 (\d)/.exec((await bar.textContent()) ?? "")?.[1]);
+  await hand
+    .getByRole("button", { name: /카드 버리기 · 신앙 \+1$/ })
+    .first()
+    .click();
+  await expect(page.getByRole("region", { name: /^명령 카드 4장/ })).toBeVisible();
+  await expect(bar).toContainText(`신앙 ${faith + 1}`);
+  expect((await saved(page)).cards[0].hand).toHaveLength(4);
+
+  // 추천 군단은 주인 무구를 끼우므로, 무구를 든 유닛을 고르면 휘두르기 버튼이 보입니다.
+  const roster = page.locator(".sk-roster").first();
+  const units = roster.getByRole("button");
+  let found = false;
+  for (let i = 0; i < (await units.count()) && !found; i += 1) {
+    await units.nth(i).click();
+    found = (await page.getByRole("button", { name: /^무구 휘두르기:/ }).count()) > 0;
+  }
+  expect(found).toBe(true);
+});
+
 test.describe("3D 판(색 막대)", () => {
   // 기본 설정은 동작 줄이기라 3D를 쓰지 않으므로, 이 묶음에서만 끕니다.
   test.use({ reducedMotion: "no-preference" });
