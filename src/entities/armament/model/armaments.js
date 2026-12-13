@@ -612,5 +612,5 @@ const ONCE = 99;
 /** @param {ArmamentDef} arm */
 export const isOncePerBattle = (arm) => arm.cooldown >= ONCE;
 
-/** 한 판에 들 수 있는 무구 수 */
-export const ARMAMENT_SLOTS = 3;
+/** 한 판에 들 수 있는 무구 수(2026-12-13 3 → 5, 유신 결정: 모든 게임에서 한 유닛이 무구 5종까지) */
+export const ARMAMENT_SLOTS = 5;

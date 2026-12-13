@@ -302,7 +302,8 @@ test.describe("2인 듀얼", () => {
     await expect(page.locator("[data-action='duel-card']")).toHaveCount(0);
     await expectAccessible(page);
     await page.getByRole("button", { name: /패 보기/ }).click();
-    await expect(page.locator("[data-action='duel-card']")).toHaveCount(5);
+    // 패는 5장이고, 무구 다섯 점 가운데 카드를 더 뽑게 하는 무구가 있으면 더 많습니다.
+    await expect(page.locator("[data-action='duel-card']").nth(4)).toBeVisible();
     await expectAccessible(page);
 
     await page.locator("[data-action='duel-card']:not([aria-disabled='true'])").first().click();
@@ -317,10 +318,10 @@ test.describe("2인 듀얼", () => {
     await expect(page.getByRole("heading", { level: 1, name: "플레이어 2의 차례" })).toBeVisible();
     await expect(page.locator("[data-action='duel-card']")).toHaveCount(0);
 
-    // 무구: 두 점을 들고, 휘두르면 대기시간이 걸려 바로 다시 쓸 수 없습니다.
+    // 무구: 다섯 점을 들고, 휘두르면 대기시간이 걸려 바로 다시 쓸 수 없습니다.
     await page.getByRole("button", { name: /패 보기/ }).click();
     const arms = page.getByRole("list", { name: "내 무구" }).getByRole("button");
-    await expect(arms).toHaveCount(2);
+    await expect(arms).toHaveCount(5);
     await arms.first().click();
     await expect(arms.first()).toHaveAttribute("aria-disabled", "true");
     await expectAccessible(page);
