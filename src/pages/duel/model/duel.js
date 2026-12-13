@@ -47,8 +47,8 @@ const DUEL_ENERGY = 3;
 const FIGURE_COUNT = 10;
 /** 덱에 먼저 넣는 본거지 계열의 카드 수. 세력 1단계가 켜지는 장수(entities/faction의 TIERS[0])와 같습니다. */
 const FACTION_CORE = TIERS[0];
-/** 한 사람이 드는 무구 수(한 판은 3점까지지만 듀얼은 체력이 적고 짧아 2점) */
-export const DUEL_ARMS = 2;
+/** 한 사람이 드는 무구 수(한 판과 같이 5점, 2026-12-13 2 → 5) */
+export const DUEL_ARMS = 5;
 
 // 상태를 깊은 복사 / 상태 안의 난수로 굴리기(다른 파일과 같은 도우미)
 const clone = (/** @type {DuelState} */ s) => structuredClone(s);
