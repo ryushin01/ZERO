@@ -12,7 +12,7 @@ PR 미리보기 배포는 만들지 않습니다. 2026-12-05 Vercel에서 Cloudf
 
 1. `main` 푸시(또는 `workflow_dispatch`·Ark 동기화의 `workflow_call`) → `deploy.yml`이 `pnpm install --frozen-lockfile` → `pnpm build` → `wrangler pages deploy dist --project-name zero-ryushin01 --branch main`.
 2. `pnpm build` = 게임(`vite build`) + 백오피스(`backoffice/vite.config.js`, `dist/backoffice`) + Storybook(`dist/storybook`).
-3. 시크릿(이름만): `CLOUDFLARE_API_TOKEN`(Pages 편집 권한만), `CLOUDFLARE_ACCOUNT_ID`. 환경 변수 `VITE_SENTRY_DSN`·`VITE_RELEASE`는 선택입니다.
+3. 시크릿(이름만): `CLOUDFLARE_API_TOKEN`(Pages 편집 권한만), `CLOUDFLARE_ACCOUNT_ID`. 환경 변수 `VITE_SENTRY_DSN`은 선택이며, 저장소 변수(Settings → Variables) 또는 시크릿에 같은 이름으로 넣으면 `deploy.yml`이 운영 빌드에 넣습니다. `VITE_RELEASE`는 배포 워크플로가 커밋 SHA로 채웁니다.
 4. `sync-ark.yml`은 매일 한국 시각 새벽 4시에 Ark를 받아 바뀌면 `sync/ark` PR을 열고, CI를 통과하면 `main`에 fast-forward로 올린 뒤 `deploy.yml`을 불러 배포합니다.
 
 응답 헤더는 `public/_headers`(빌드 시 `dist/_headers`)입니다. Pages는 `/x/index.html`을 `/x/`로 고쳐 주므로 `index.html`로 보내는 리디렉션 규칙을 두지 않습니다(무한 반복).
