@@ -4,7 +4,7 @@ import { BONDS } from "#entities/bond/index.js";
 import { FIGURE_CARDS } from "#entities/card/index.js";
 import { getFigure, getPantheon, PANTHEONS } from "#entities/figure/index.js";
 
-import { gearPoints, isRecruit, ownArmament, pointsOf } from "./units.js";
+import { armsOf, gearPoints, isRecruit, ownArmament, pointsOf } from "./units.js";
 import { BALANCE } from "#shared/lib/balance/index.js";
 import { SKIRMISH_DEFAULTS } from "#shared/config/index.js";
 
@@ -47,7 +47,8 @@ export function validateArmy(army) {
 /** 그 인물에게 끼울 장비: 주인 무구와, 신화 속 짝인 탈것·동반자(있으면) @param {string} slug @returns {import("./units.js").Gear} */
 export function signatureGear(slug) {
   const partner = BONDS.find((bond) => bond.rider === slug)?.partner ?? null;
-  return { arm: ownArmament(slug), partner };
+  const own = ownArmament(slug);
+  return { arms: own ? [own] : [], partner };
 }
 
 /** 그 계열의 인물 카드(강한 순: 희귀도 → Ark의 순서) @param {string} pantheonSlug */
@@ -64,10 +65,12 @@ export function rosterOf(pantheonSlug) {
  */
 export function equipArmy(army) {
   for (const recruit of army) {
-    const { arm, partner } = signatureGear(recruit.slug);
+    const { arms = [], partner } = signatureGear(recruit.slug);
     const fits = (/** @type {import("./units.js").Gear} */ gear) =>
       armyPoints(army) - recruitPoints(recruit) + recruitPoints({ ...recruit, gear }) <= ARMY_POINTS;
-    if (arm && fits({ ...recruit.gear, arm })) recruit.gear = { ...recruit.gear, arm };
+    // 주인 무구를 이미 든 무구 뒤에 더합니다(다섯 점이 넘으면 armsOf가 자름).
+    const withOwn = { ...recruit.gear, arms: [...armsOf(recruit.gear ?? {}), ...arms] };
+    if (arms.length && fits(withOwn)) recruit.gear = withOwn;
     if (partner && !army.some((r) => r.slug === partner) && fits({ ...recruit.gear, partner }))
       recruit.gear = { ...recruit.gear, partner };
   }

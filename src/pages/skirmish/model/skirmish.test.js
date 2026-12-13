@@ -71,7 +71,7 @@ describe("유닛", () => {
 
   it("주인 무구는 한 단계 더 강하고, 탈것은 키워드의 효과를 줍니다", () => {
     const bare = figureUnit("thor", { uid: "a", side: 0 });
-    const armed = figureUnit("thor", { uid: "b", side: 0, gear: { arm: "mjolnir" } });
+    const armed = figureUnit("thor", { uid: "b", side: 0, gear: { arms: ["mjolnir"] } });
     // 묠니르의 첫 효과는 피해이고 토르가 주인이라 공격 +2
     expect(armed.atk).toBe(bare.atk + 2);
     const odin = figureUnit("odin", { uid: "c", side: 0 });
@@ -83,7 +83,7 @@ describe("유닛", () => {
 
   it("없는 무구·동반자가 적혀 있어도 장비 없이 만듭니다", () => {
     const unit = figureUnit("thor", { uid: "x", side: 0, gear: { arm: "no-such", partner: "no-such" } });
-    expect(unit.gear).toEqual({ arm: null, partner: null });
+    expect(unit.gear).toEqual({ arms: [], partner: null });
   });
 });
 

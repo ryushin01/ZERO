@@ -11,15 +11,15 @@ import { SKIRMISH_DEFAULTS } from "#shared/config/index.js";
 /**
  * @typedef {"god" | "hero" | "monster" | "other"} Kind 인물의 종류(신·영웅·괴물·정령 등)
  * @typedef {{ weak: number, vulnerable: number, erosion: number }} Statuses
- * @typedef {{ arm?: string | null, partner?: string | null }} Gear 끼운 무구와 탈것·동반자(인물 slug)
+ * @typedef {{ arms?: string[], arm?: string | null, partner?: string | null }} Gear 든 무구(최대 5)와 탈것·동반자(인물 slug). arm은 무구가 하나였던 예전 저장
  * @typedef {{
  *   uid: string, side: 0 | 1, source: "figure" | "enemy" | "summon", ref: string, name: string, kind: Kind | "transcendent" | "boss" | "minion",
  *   leader: boolean, hp: number, maxHp: number, atk: number, def: number, move: number, range: number,
  *   aspect: string | null, element?: import("#shared/lib/rules/element.js").Element | null, flying: boolean, mend: boolean, pierce: number, gear: Gear,
  *   pos: import("./hex.js").Cell, moved: boolean, acted: boolean, ran?: number, blessed?: boolean, warded?: boolean, statuses: Statuses,
- *   guard?: number, armReady?: number,
+ *   guard?: number, armReady?: Record<string, number> | number,
  * }} Unit
- * - guard: 무구 휘두르기의 수호(다음 내 차례까지 그만큼 피해를 막음) / armReady: 무구를 다시 휘두를 수 있는 라운드
+ * - guard: 무구 휘두르기의 수호(다음 내 차례까지 그만큼 피해를 막음) / armReady: 무구마다 다시 휘두를 수 있는 라운드(숫자는 예전 저장)
  * - source/ref: 어디서 온 유닛인지(인물이면 slug, 괴물이면 괴물 id) / leader: 지휘관(쓰러지면 패배)
  * - atk·def: 굴리는 주사위 수 / move: 한 번에 가는 걸음 / range: 공격이 닿는 거리(1이면 이웃만)
  * - flying: 물을 평지처럼 지남 / mend: 차례가 끝날 때 체력 1 회복 / pierce: 상대의 방어 주사위를 그만큼 줄임
@@ -82,8 +82,21 @@ export function pointsOf(slug) {
   return KIND_BASE[kind].points[TIER[getCard(slug).rarity] ?? 0];
 }
 
-/** 장비의 신위: 무구는 에너지 비용 + 1, 탈것·동반자는 1 @param {Gear} gear */
-export const gearPoints = (gear) => (gear.arm ? getArmament(gear.arm).cost + 1 : 0) + (gear.partner ? 1 : 0);
+/** 한 유닛이 들 수 있는 무구 수(2026-12-13 1 → 5, 유신 결정) */
+export const ARMS_PER_UNIT = 5;
+
+/**
+ * 장비의 무구 목록: 있는 무구만, 같은 무구는 한 번, 다섯 점까지. 예전 저장의 arm(하나)도 읽습니다.
+ * @param {Gear} gear @returns {string[]}
+ */
+export function armsOf(gear) {
+  const list = Array.isArray(gear.arms) ? gear.arms : gear.arm ? [gear.arm] : [];
+  return [...new Set(list)].filter((id) => typeof id === "string" && hasArmament(id)).slice(0, ARMS_PER_UNIT);
+}
+
+/** 장비의 신위: 무구마다 에너지 비용 + 1, 탈것·동반자는 1 @param {Gear} gear */
+export const gearPoints = (gear) =>
+  armsOf(gear).reduce((sum, id) => sum + getArmament(id).cost + 1, 0) + (gear.partner ? 1 : 0);
 
 /** 그 인물이 주인인 무구(없으면 null). 추천 군단이 자동으로 끼울 때 씁니다. @param {string} slug */
 export const ownArmament = (slug) => ARMAMENTS.find((arm) => arm.owners[0] === slug)?.id ?? null;
@@ -148,9 +161,9 @@ export function figureUnit(slug, { uid, side, leader = false, gear = {} }) {
   if (card.domains.some((domain) => RANGED.some((word) => domain.includes(word)))) range = 3;
   if (card.domains.some((domain) => SWIFT.some((word) => domain.includes(word)))) move += 1;
 
-  // 무구
-  const arm = gear.arm && hasArmament(gear.arm) ? gear.arm : null;
-  if (arm) {
+  // 무구: 늘 붙는 효과는 든 무구마다 모두 쌓입니다(대신 무구마다 신위가 듦).
+  const arms = armsOf(gear);
+  for (const arm of arms) {
     const bonus = armBonus(arm, slug);
     atk += bonus.atk;
     def += bonus.def;
@@ -190,7 +203,7 @@ export function figureUnit(slug, { uid, side, leader = false, gear = {} }) {
     flying,
     mend,
     pierce,
-    gear: { arm, partner },
+    gear: { arms, partner },
     pos: { c: 0, r: 0 },
     moved: false,
     acted: false,
@@ -310,10 +323,9 @@ export function isNemesisOf(attacker, target) {
 /** 유닛의 장비를 화면에 적을 글로("무구 묠니르(주인) · 탈것 슬레이프니르") @param {Unit} unit */
 export function gearText(unit) {
   const parts = [];
-  if (unit.gear.arm) {
-    const arm = getArmament(unit.gear.arm);
-    parts.push(`무구 ${arm.name}${arm.owners.includes(unit.ref) ? "(주인)" : ""}`);
-  }
+  const arms = armsOf(unit.gear).map((id) => getArmament(id));
+  if (arms.length)
+    parts.push(`무구 ${arms.map((arm) => `${arm.name}${arm.owners.includes(unit.ref) ? "(주인)" : ""}`).join(", ")}`);
   if (unit.gear.partner) {
     const info = partnerOf(unit.gear.partner);
     const label = info?.relation === "mount" ? "탈것" : "동반자";

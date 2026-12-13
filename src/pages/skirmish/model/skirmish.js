@@ -24,7 +24,7 @@ import {
 } from "./cards.js";
 import { isHostile, swingOf } from "./swing.js";
 import { cellName, distance, keyOf, lineBetween, neighbors, sameCell } from "./hex.js";
-import { enemyUnit, figureUnit, isNemesisOf, isRecruit, PHOENIX_LORD, phoenixUnit, RYUSHIN } from "./units.js";
+import { armsOf, enemyUnit, figureUnit, isNemesisOf, isRecruit, PHOENIX_LORD, phoenixUnit, RYUSHIN } from "./units.js";
 import { BALANCE } from "#shared/lib/balance/index.js";
 import { SKIRMISH_DEFAULTS } from "#shared/config/index.js";
 
@@ -573,20 +573,30 @@ export function healUnit(prev, uid, targetUid) {
 }
 
 /**
- * 무구 휘두르기를 할 수 있는지와 그 효과·대상. 무구를 든 유닛이, 아직 행동하지 않았고, 신앙이 무구의 에너지 비용만큼 있고,
- * 쉬는 라운드가 끝났어야 합니다. 적에게 쓰는 효과는 칠 수 있는 적이 있어야 하며, 대상은 지휘관을 먼저, 그다음 체력이 적은 적입니다.
- * @param {SkirmishState} state @param {string} uid
+ * 그 무구를 다시 휘두를 수 있는 라운드. 예전 저장은 무구 하나라 숫자 하나로 적혀 있습니다.
+ * @param {Unit} unit @param {string} armId
  */
-export function canSwing(state, uid) {
+export const armReadyOf = (unit, armId) =>
+  typeof unit.armReady === "number" ? unit.armReady : (unit.armReady?.[armId] ?? 0);
+
+/**
+ * 무구 휘두르기를 할 수 있는지와 그 효과·대상. 그 무구를 든 유닛이, 아직 행동하지 않았고, 신앙이 무구의 에너지 비용만큼 있고,
+ * 그 무구의 쉬는 라운드가 끝났어야 합니다(무구마다 따로 셈). 적에게 쓰는 효과는 칠 수 있는 적이 있어야 하며, 대상은 지휘관을 먼저, 그다음 체력이 적은 적입니다.
+ * @param {SkirmishState} state @param {string} uid @param {string} [armId] 휘두를 무구(빼면 든 무구의 첫째)
+ */
+export function canSwing(state, uid, armId) {
   const unit = unitOf(state, uid);
-  const swing = unit && unit.source === "figure" ? swingOf(unit.gear.arm, unit.ref) : null;
+  const arms = unit && unit.source === "figure" ? armsOf(unit.gear) : [];
+  const arm = armId ?? arms[0];
+  const swing = arm && arms.includes(arm) && unit ? swingOf(arm, unit.ref) : null;
   /** @param {string} reason */
   const no = (reason) => ({ ok: false, reason, swing, targets: /** @type {Unit[]} */ ([]) });
   if (!unit || !swing) return no("휘두를 무구가 없습니다.");
   const command = canCommand(state, uid);
   if (!command.ok) return no(command.reason);
   if (unit.acted) return no(`${withJosa(unit.name, "은/는")} 이번 차례에 이미 행동했습니다.`);
-  if ((unit.armReady ?? 0) > state.round) return no(`무구가 쉬는 중입니다(${unit.armReady}라운드부터).`);
+  const ready = armReadyOf(unit, arm);
+  if (ready > state.round) return no(`무구가 쉬는 중입니다(${ready}라운드부터).`);
   if (faithOf(state, unit.side) < swing.cost) return no(`신앙이 ${swing.cost} 있어야 합니다.`);
   const foes = targetsOf(state, unit).toSorted((a, b) => Number(b.leader) - Number(a.leader) || a.hp - b.hp);
   const targets = isHostile(swing.kind) ? (swing.all ? foes : foes.slice(0, 1)) : [];
@@ -596,10 +606,10 @@ export function canSwing(state, uid) {
 
 /**
  * 무구를 휘두릅니다(행동 하나). 할 수 없으면 상태를 그대로 돌려줍니다.
- * @param {SkirmishState} prev @param {string} uid
+ * @param {SkirmishState} prev @param {string} uid @param {string} [armId] 휘두를 무구(빼면 든 무구의 첫째)
  */
-export function swingArmament(prev, uid) {
-  const check = canSwing(prev, uid);
+export function swingArmament(prev, uid, armId) {
+  const check = canSwing(prev, uid, armId);
   if (!check.ok || !check.swing) return prev;
   const { swing } = check;
   const state = clone(prev);
@@ -607,7 +617,12 @@ export function swingArmament(prev, uid) {
   const card = spendCommand(state, unit);
   addFaith(state, unit.side, -swing.cost);
   // 쉬는 턴을 라운드로 셉니다: 쉬는 턴이 2면 두 라운드 뒤부터 다시 휘두릅니다.
-  unit.armReady = state.round + Math.max(1, swing.cooldown);
+  // 쉬는 라운드는 그 무구에만 걸립니다. 예전 저장의 숫자 하나는 든 무구 모두에 나눠 적어 이어 갑니다.
+  const old = typeof unit.armReady === "number" ? unit.armReady : null;
+  const readiness = old === null ? { .../** @type {Record<string, number>} */ (unit.armReady ?? {}) } : {};
+  if (old !== null) for (const id of armsOf(unit.gear)) readiness[id] = old;
+  readiness[/** @type {string} */ (armId ?? armsOf(unit.gear)[0])] = state.round + Math.max(1, swing.cooldown);
+  unit.armReady = readiness;
   const targets = check.targets.map((t) => /** @type {Unit} */ (unitOf(state, t.uid)));
   /** @type {string[]} */
   const results = [];

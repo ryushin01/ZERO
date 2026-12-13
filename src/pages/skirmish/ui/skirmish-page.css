@@ -100,6 +100,28 @@
   gap: 6px;
 }
 
+/* 유닛의 무구 줄(떼기 버튼들 + 더하기 고르기). 이름·도구 줄 아래에 한 줄을 통째로 씀 */
+.sk-army__arms {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+/* 글 이름과 고르기를 한 줄에 둠(좁으면 고르기가 아래로 내려감) */
+.sk-field--inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.sk-field--inline select {
+  width: auto;
+  max-width: 100%;
+}
+
 /* 작은 버튼(지휘관·장비·빼기). 누르는 크기는 32px 이상 */
 .sk-chip {
   min-height: 32px;

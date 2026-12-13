@@ -7,6 +7,7 @@ import { BOARDS } from "./boards.js";
 import { cardFor, cardsPerUnit, HAND_SIZE, pileOf, TACTIC } from "./cards.js";
 import {
   addFaith,
+  armReadyOf,
   canCommand,
   canSwing,
   createSkirmish,
@@ -20,6 +21,7 @@ import {
   unitOf,
 } from "./skirmish.js";
 import { swingOf } from "./swing.js";
+import { ARMS_PER_UNIT, armsOf, figureUnit, gearPoints } from "./units.js";
 
 const withCards = (seed = 7, mode = /** @type {"expedition" | "versus"} */ ("expedition")) =>
   createSkirmish({
@@ -110,9 +112,9 @@ describe("카드 덱의 난이도", () => {
 describe("무구 휘두르기", () => {
   it("무구 효과 수치를 3으로 나눠 올림하고, 주인이 들면 1.5배입니다", () => {
     // 궁니르(오딘의 창) 같은 피해 무구: 수치 11 → 4, 주인이면 6
-    const owned = recommendArmy("norse").find((r) => r.gear?.arm);
-    if (!owned?.gear?.arm) return;
-    const swing = swingOf(owned.gear.arm, owned.slug);
+    const owned = recommendArmy("norse").find((r) => armsOf(r.gear ?? {}).length);
+    if (!owned?.gear) return;
+    const swing = swingOf(armsOf(owned.gear)[0], owned.slug);
     expect(swing).not.toBeNull();
     expect(swing?.amount).toBeGreaterThanOrEqual(1);
     expect(swingOf(null, owned.slug)).toBeNull();
@@ -126,9 +128,10 @@ describe("무구 휘두르기", () => {
       armies: [recommendArmy("norse"), recommendArmy("greek")],
     });
     state.phase = "play";
-    const holder = living(state, 0).find((u) => u.gear.arm && swingOf(u.gear.arm, u.ref));
+    const holder = living(state, 0).find((u) => armsOf(u.gear).length && swingOf(armsOf(u.gear)[0], u.ref));
     if (!holder) return;
-    const swing = /** @type {import("./swing.js").Swing} */ (swingOf(holder.gear.arm, holder.ref));
+    const arm = armsOf(holder.gear)[0];
+    const swing = /** @type {import("./swing.js").Swing} */ (swingOf(arm, holder.ref));
     // 적에게 쓰는 효과면 바로 옆에 적을 세워 닿게 합니다.
     const foe = /** @type {import("./units.js").Unit} */ (living(state, 1).find((u) => !u.leader));
     foe.pos = { c: holder.pos.c + 1, r: holder.pos.r };
@@ -140,8 +143,55 @@ describe("무구 휘두르기", () => {
     const after = swingArmament(state, holder.uid);
     const unit = /** @type {import("./units.js").Unit} */ (unitOf(after, holder.uid));
     expect(unit.acted).toBe(true);
-    expect(unit.armReady).toBeGreaterThan(after.round);
+    expect(armReadyOf(unit, arm)).toBeGreaterThan(after.round);
     expect(after.log.at(-1)?.text).toContain("무구 휘두르기");
     expect(canSwing(after, holder.uid).ok).toBe(false);
+  });
+
+  // 한 유닛이 무구 다섯 점까지 들고, 무구마다 따로 휘두르고 따로 쉽니다(유신 결정 2026-12-13).
+  it("무구 여러 점은 무구마다 따로 휘두르고, 휘두른 무구만 쉽니다", () => {
+    const state = createSkirmish({
+      seed: 3,
+      mode: "versus",
+      boardId: "ruins",
+      armies: [[{ slug: "thor", leader: true, gear: { arms: ["megingjord", "mjolnir"] } }], recommendArmy("greek")],
+    });
+    state.phase = "play";
+    const thor = /** @type {import("./units.js").Unit} */ (living(state, 0)[0]);
+    const foe = /** @type {import("./units.js").Unit} */ (living(state, 1).find((u) => !u.leader));
+    foe.pos = { c: thor.pos.c + 1, r: thor.pos.r };
+    addFaith(state, 0, 6);
+    expect(armsOf(thor.gear)).toEqual(["megingjord", "mjolnir"]);
+    const after = swingArmament(state, thor.uid, "mjolnir");
+    const unit = /** @type {import("./units.js").Unit} */ (unitOf(after, thor.uid));
+    expect(armReadyOf(unit, "mjolnir")).toBeGreaterThan(after.round);
+    expect(armReadyOf(unit, "megingjord")).toBe(0);
+    // 든 적 없는 무구는 휘두를 수 없습니다.
+    expect(canSwing(state, thor.uid, "gungnir").ok).toBe(false);
+  });
+});
+
+describe("무구 다섯 점", () => {
+  it("늘 붙는 효과와 신위가 무구마다 쌓이고, 다섯 점을 넘으면 앞의 다섯 점만 듭니다", () => {
+    const bare = figureUnit("thor", { uid: "a", side: 0 });
+    const one = figureUnit("thor", { uid: "b", side: 0, gear: { arms: ["mjolnir"] } });
+    const two = figureUnit("thor", { uid: "c", side: 0, gear: { arms: ["mjolnir", "gungnir"] } });
+    // 묠니르(주인) 공격 +2, 궁니르(주인 아님, 피해) 공격 +1
+    expect(one.atk).toBe(bare.atk + 2);
+    expect(two.atk).toBe(bare.atk + 3);
+    expect(gearPoints({ arms: ["mjolnir", "gungnir"] })).toBe(
+      gearPoints({ arms: ["mjolnir"] }) + gearPoints({ arms: ["gungnir"] }),
+    );
+    const many = ["mjolnir", "gungnir", "aegis", "trident", "kusanagi", "excalibur"];
+    expect(armsOf({ arms: many })).toEqual(many.slice(0, ARMS_PER_UNIT));
+    // 같은 무구를 두 번 적거나 없는 무구를 적어도 한 번·있는 것만 셉니다.
+    expect(armsOf({ arms: ["mjolnir", "mjolnir", "no-such"] })).toEqual(["mjolnir"]);
+  });
+
+  it("무구가 하나였던 예전 저장(arm)과 쉬는 라운드 숫자 하나도 이어서 읽습니다", () => {
+    expect(armsOf({ arm: "mjolnir" })).toEqual(["mjolnir"]);
+    const unit = figureUnit("thor", { uid: "a", side: 0, gear: { arm: "mjolnir" } });
+    expect(armsOf(unit.gear)).toEqual(["mjolnir"]);
+    expect(armReadyOf({ ...unit, armReady: 4 }, "mjolnir")).toBe(4);
   });
 });

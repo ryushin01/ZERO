@@ -1,6 +1,7 @@
 // 피규어 게임(스커미시) 화면: 가림막(비밀번호) → 고르기(놀이 방식·판·군단) → 넘기기(2인 대전) → 판 → 결과
 // 규칙은 model/skirmish.js의 순수 함수가 맡고, 이 파일은 상태를 그리고 누른 것을 규칙 함수로 넘기기만 합니다.
 // 판의 상태는 이 화면의 임시 상태(ui.skirmish)에 두고 브라우저에도 저장해, 새로 고쳐도 이어 둡니다(2인 듀얼과 같은 방식).
+import { ARMAMENTS, getArmament } from "#entities/armament/index.js";
 import { ASPECTS, getCard } from "#entities/card/index.js";
 import { runBot } from "../lib/autoplay.js";
 import { isUnlocked, unlock } from "../lib/gate.js";
@@ -63,7 +64,7 @@ import {
   undoMove,
   unitOf,
 } from "../model/skirmish.js";
-import { gearPoints, gearText, KIND_LABEL, kindOf, pointsOf, RYUSHIN } from "../model/units.js";
+import { ARMS_PER_UNIT, armsOf, gearPoints, gearText, KIND_LABEL, kindOf, pointsOf, RYUSHIN } from "../model/units.js";
 import { STORAGE_KEYS } from "#shared/config/index.js";
 import { ELEMENTS, h, randomSeed, renameLegacyIds, srOnly, storage } from "#shared/lib/index.js";
 import { hideBoard, showBoard } from "#widgets/battle-stage/index.js";
@@ -243,7 +244,8 @@ function seat(ctx, side, legend) {
       army.map((recruit) => {
         const name = getCard(recruit.slug).name;
         const signature = signatureGear(recruit.slug);
-        const hasGear = Boolean(signature.arm || signature.partner);
+        const hasGear = Boolean(signature.arms?.length || signature.partner);
+        const arms = armsOf(recruit.gear ?? {});
         const geared = gearPoints(recruit.gear ?? {}) > 0;
         return h(
           "li",
@@ -304,6 +306,8 @@ function seat(ctx, side, legend) {
               "빼기",
             ),
           ),
+          // 든 무구(다섯 점까지): 하나씩 떼는 버튼과 더하는 고르기. 유신은 장비 없이 정해 둔 능력치로 싸웁니다.
+          recruit.slug === RYUSHIN ? null : armsRow(side, recruit.slug, name, arms),
         );
       }),
     ),
@@ -338,6 +342,54 @@ function seat(ctx, side, legend) {
           "button",
           { type: "button", class: "button button--quiet", "data-action": "sk-recommend", "data-side": side },
           "추천 군단으로 되돌리기",
+        )
+      : null,
+  );
+}
+
+/**
+ * 유닛 한 명의 무구 줄: 든 무구마다 떼기 버튼, 다섯 점이 안 되면 더하기 고르기
+ * @param {0 | 1} side @param {string} slug @param {string} name @param {string[]} arms
+ */
+function armsRow(side, slug, name, arms) {
+  const id = `sk-arm-${side}-${slug}`;
+  return h(
+    "div",
+    { class: "sk-army__arms" },
+    arms.map((armId) =>
+      h(
+        "button",
+        {
+          type: "button",
+          class: "sk-chip",
+          "data-key": armId,
+          "data-action": "sk-arm-drop",
+          "data-side": side,
+          "data-slug": slug,
+          "data-arm": armId,
+        },
+        srOnly(`${name}: `),
+        `${getArmament(armId).name} 떼기`,
+      ),
+    ),
+    arms.length < ARMS_PER_UNIT
+      ? h(
+          "span",
+          { class: "sk-field sk-field--inline" },
+          h("label", { for: id }, srOnly(`${name}: `), `무구 더하기 ${arms.length}/${ARMS_PER_UNIT}`),
+          h(
+            "select",
+            { id, "data-input": `sk-arm-${side}`, "data-slug": slug },
+            [{ value: "", text: "고르기" }]
+              .concat(
+                ARMAMENTS.filter((arm) => !arms.includes(arm.id)).map((arm) => ({
+                  value: arm.id,
+                  // 무구 하나의 신위 = 에너지 비용 + 1, 주인이면 한 단계 더 강함
+                  text: `${arm.name} · 신위 ${arm.cost + 1}${arm.owners.includes(slug) ? " · 주인" : ""}`,
+                })),
+              )
+              .map((option) => h("option", { value: option.value, selected: option.value === "" }, option.text)),
+          ),
         )
       : null,
   );
@@ -742,18 +794,19 @@ function unitPanel(state, unit, options) {
           `회복: ${ally.name}(체력 ${ally.hp}/${ally.maxHp})`,
         ),
       ),
-      swingButton(state, unit),
+      // 든 무구마다 휘두르기 버튼 하나(쉬는 라운드도 무구마다 따로)
+      armsOf(unit.gear).map((armId) => swingButton(state, unit, armId)),
       h("button", { type: "button", class: "button button--quiet", "data-action": "sk-clear" }, "고르기 취소"),
     ),
   );
 }
 
 /**
- * 무구 휘두르기 버튼(무구를 든 유닛만). 못 쓸 때도 초점은 받게 aria-disabled로 두고, 누르면 이유를 읽어 줍니다.
- * @param {State} state @param {Unit} unit
+ * 무구 휘두르기 버튼(그 무구 하나). 못 쓸 때도 초점은 받게 aria-disabled로 두고, 누르면 이유를 읽어 줍니다.
+ * @param {State} state @param {Unit} unit @param {string} armId
  */
-function swingButton(state, unit) {
-  const check = canSwing(state, unit.uid);
+function swingButton(state, unit, armId) {
+  const check = canSwing(state, unit.uid, armId);
   if (!check.swing) return null;
   const aim = check.targets.length ? ` → ${check.targets.map((t) => t.name).join(", ")}` : "";
   return h(
@@ -761,11 +814,12 @@ function swingButton(state, unit) {
     {
       type: "button",
       class: "button",
-      "data-key": `s-${unit.uid}`,
+      "data-key": `s-${unit.uid}-${armId}`,
       "data-action": "sk-swing",
+      "data-arm": armId,
       "aria-disabled": check.ok ? null : "true",
     },
-    `무구 휘두르기: ${check.swing.label}${aim} (신앙 ${check.swing.cost})`,
+    `무구 휘두르기: ${getArmament(armId).name} — ${check.swing.label}${aim} (신앙 ${check.swing.cost})`,
   );
 }
 
@@ -1213,6 +1267,18 @@ export const skirmishPage = {
         ),
       );
     },
+    "sk-arm-drop"(ctx, el) {
+      const { slug, arm } = el.dataset;
+      const side = Number(el.dataset.side);
+      editArmy(ctx, side, (army) =>
+        army.map((r) =>
+          r.slug === slug ? { ...r, gear: { ...r.gear, arms: armsOf(r.gear ?? {}).filter((id) => id !== arm) } } : r,
+        ),
+      );
+      // 누른 버튼이 사라지므로 초점을 그 유닛의 무구 더하기로 옮깁니다.
+      document.getElementById(`sk-arm-${side}-${slug}`)?.focus();
+      ctx.announce(`${getArmament(/** @type {string} */ (arm)).name} 뗌`);
+    },
     "sk-drop"(ctx, el) {
       const slug = el.dataset.slug;
       editArmy(ctx, Number(el.dataset.side), (army) => {
@@ -1366,12 +1432,13 @@ export const skirmishPage = {
       if (key) /** @type {HTMLElement | null} */ (document.querySelector(`[data-cell="${key}"]`))?.focus();
       ctx.announce(unit ? `${unit.name}: ${cellName(unit.pos)}로 되돌림` : "이동을 되돌렸습니다.");
     },
-    "sk-swing"(ctx) {
+    "sk-swing"(ctx, el) {
       const state = /** @type {State} */ (stateOf(ctx));
       const selected = selectedOf(ctx, state);
       if (!selected) return;
-      const check = canSwing(state, selected.uid);
-      if (check.ok) commit(ctx, state, swingArmament(state, selected.uid));
+      const armId = el.dataset.arm;
+      const check = canSwing(state, selected.uid, armId);
+      if (check.ok) commit(ctx, state, swingArmament(state, selected.uid, armId));
       else ctx.announce(check.reason);
     },
     "sk-discard"(ctx, el) {
@@ -1418,6 +1485,8 @@ export const skirmishPage = {
     "sk-pantheon-1": (ctx, el) => changePantheon(ctx, 1, el.value),
     "sk-add-0": (ctx, el) => addRecruit(ctx, 0, el),
     "sk-add-1": (ctx, el) => addRecruit(ctx, 1, el),
+    "sk-arm-0": (ctx, el) => addArm(ctx, 0, el),
+    "sk-arm-1": (ctx, el) => addArm(ctx, 1, el),
   },
 };
 
@@ -1436,6 +1505,25 @@ function changePantheon(ctx, side, slug) {
   const armies = [...(ctx.ui.armies ?? [null, null])];
   armies[side] = null;
   ctx.setUi({ pantheons, armies });
+}
+
+/** 유닛에게 무구를 더합니다(다섯 점까지). @param {Ctx} ctx @param {0 | 1} side @param {HTMLInputElement} el */
+function addArm(ctx, side, el) {
+  const arm = el.value;
+  const slug = el.dataset.slug;
+  if (!arm || !slug) return;
+  el.value = "";
+  editArmy(ctx, side, (army) =>
+    army.map((r) =>
+      r.slug === slug ? { ...r, gear: { ...r.gear, arms: armsOf({ arms: [...armsOf(r.gear ?? {}), arm] }) } } : r,
+    ),
+  );
+  // 다섯 점을 채우면 고르기가 사라지므로 방금 더한 무구의 떼기 버튼으로 초점을 옮깁니다.
+  if (!document.getElementById(`sk-arm-${side}-${slug}`))
+    /** @type {HTMLElement | null} */ (
+      document.querySelector(`[data-action="sk-arm-drop"][data-slug="${slug}"][data-arm="${arm}"]`)
+    )?.focus();
+  ctx.announce(`${getArmament(arm).name} 더함`);
 }
 
 /** 고른 인물을 군단에 더하고 선택 상자를 처음으로 돌립니다. @param {Ctx} ctx @param {0 | 1} side @param {HTMLInputElement} el */
