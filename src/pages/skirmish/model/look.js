@@ -3,14 +3,15 @@
 import { getBoard, sizeOf, terrainAt } from "./boards.js";
 import { keyOf } from "./hex.js";
 import { living } from "./skirmish.js";
+import { armsOf } from "./units.js";
 
 /**
  * @typedef {import("./skirmish.js").SkirmishState} SkirmishState
  * @typedef {import("./units.js").Unit} Unit
  * @typedef {"" | "reach" | "target" | "selected"} Mark 칸의 표시: 갈 수 있음·칠 수 있음·고른 유닛
  * @typedef {{ key: string, c: number, r: number, terrain: import("./boards.js").Terrain, mark: Mark }} TileLook
- * @typedef {{ uid: string, ref: string, source: "figure" | "enemy" | "summon", arm: string | null, c: number, r: number, side: 0 | 1, hue: number, tall: number, leader: boolean, hp: number }} BarLook
- * - source: 인물·괴물·소환수(모델을 찾는 폴더가 다름) / arm: 든 무구 id(무구 모델을 찾을 때 씀)
+ * @typedef {{ uid: string, ref: string, source: "figure" | "enemy" | "summon", arms: string[], c: number, r: number, side: 0 | 1, hue: number, tall: number, leader: boolean, hp: number }} BarLook
+ * - source: 인물·괴물·소환수(모델을 찾는 폴더가 다름) / arms: 든 무구 id 목록(무구 모델을 찾을 때 씀, 첫째를 손에 쥠)
  * @typedef {{ id: string, cols: number, rows: number, tiles: TileLook[], bars: BarLook[] }} BoardLook
  */
 
@@ -55,7 +56,7 @@ export function boardLook(state, marks) {
     // 인물 slug나 괴물 id(3D 모델을 찾을 때 씀)
     ref: unit.ref,
     source: unit.source,
-    arm: unit.gear.arm ?? null,
+    arms: armsOf(unit.gear),
     c: unit.pos.c,
     r: unit.pos.r,
     side: unit.side,

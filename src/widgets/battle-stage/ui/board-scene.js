@@ -25,7 +25,7 @@ import { BOARD_FRAGMENT, BOARD_VERTEX } from "./shaders.js";
 /**
  * 판이 그릴 정보. 피규어 게임 화면(pages/skirmish)이 만들어 넘깁니다.
  * @typedef {{ key: string, c: number, r: number, terrain: string, mark: string }} TileLook
- * @typedef {{ uid: string, ref: string, source?: "figure" | "enemy" | "summon", arm?: string | null, c: number, r: number, side: 0 | 1, hue: number, tall: number, leader: boolean, hp: number }} BarLook
+ * @typedef {{ uid: string, ref: string, source?: "figure" | "enemy" | "summon", arms?: string[], c: number, r: number, side: 0 | 1, hue: number, tall: number, leader: boolean, hp: number }} BarLook
  * @typedef {{ id: string, cols: number, rows: number, tiles: TileLook[], bars: BarLook[] }} BoardLook
  * @typedef {[number, number, number]} Rgb
  */
@@ -351,13 +351,30 @@ export function createBoardScene(canvas, { onPick }) {
     return entry;
   }
 
+  /** 받침 둘레에 무구를 세울 자리(x, z, 기울기). 앞쪽 양옆 → 옆 → 뒤 순서라 카메라 쪽 무구가 먼저 보입니다. */
+  const ARM_SPOTS = [
+    [0.3, -0.22, -0.25],
+    [-0.3, -0.22, 0.25],
+    [0.38, 0.1, -0.2],
+    [-0.38, 0.1, 0.2],
+    [0, 0.36, 0],
+  ];
+
   /**
-   * 유닛이 든 무구의 모델(public/arms)을 놓습니다. 인물 모델에 손 뼈대(이름에 hand가 든 노드, 오른손 먼저)가 있으면 손에 쥐어 주고,
-   * 없으면 받침 옆에 세웁니다. 무구 모델이 없거나 받지 못하면 아무것도 하지 않습니다.
+   * 유닛이 든 무구들의 모델(public/arms)을 놓습니다(최대 다섯 점). 첫째 무구는 인물 모델에 손 뼈대(이름에 hand가 든 노드, 오른손 먼저)가
+   * 있으면 손에 쥐어 주고, 나머지(와 손이 없을 때의 첫째)는 받침 둘레에 세웁니다. 모델이 없거나 받지 못한 무구는 건너뜁니다.
    * @param {BarEntry} entry @param {BarLook} look @param {TransformNode | null} figure 인물 모델(없으면 막대)
    */
   function placeArm(entry, look, figure) {
-    const url = armUrl(look.arm);
+    (look.arms ?? []).forEach((id, i) => placeOneArm(entry, look, figure, id, i));
+  }
+
+  /**
+   * 무구 하나를 놓습니다. @param {BarEntry} entry @param {BarLook} look @param {TransformNode | null} figure
+   * @param {string} id 무구 id @param {number} i 몇째 무구인지(자리를 정함)
+   */
+  function placeOneArm(entry, look, figure, id, i) {
+    const url = armUrl(id);
     if (!url) return;
     void import("./model-loader.js")
       .then(({ loadModel }) => loadModel(scene, url))
@@ -368,13 +385,14 @@ export function createBoardScene(canvas, { onPick }) {
           arm.dispose();
           return;
         }
-        const holder = new TransformNode(`arm${look.uid}`, scene);
+        const holder = new TransformNode(`arm${look.uid}-${i}`, scene);
         arm.parent = holder;
         const { min, max } = arm.getHierarchyBoundingVectors();
-        // 무구의 길이(가장 긴 변)를 키의 0.6배로 맞춥니다.
+        // 무구의 길이(가장 긴 변)를 키의 0.6배로 맞춥니다(받침 둘레의 둘째부터는 0.45배로 작게).
         const size = Math.max(max.x - min.x, max.y - min.y, max.z - min.z, 0.001);
-        const want = (look.tall * 0.6) / size;
-        const nodes = figure ? [...figure.getChildTransformNodes(false), ...figure.getChildMeshes(false)] : [];
+        const want = (look.tall * (i === 0 ? 0.6 : 0.45)) / size;
+        const nodes =
+          figure && i === 0 ? [...figure.getChildTransformNodes(false), ...figure.getChildMeshes(false)] : [];
         const hand =
           nodes.find((n) => /right.?hand|hand.?r(\b|_|$)|r.?hand/i.test(n.name)) ??
           nodes.find((n) => /hand/i.test(n.name));
@@ -385,10 +403,11 @@ export function createBoardScene(canvas, { onPick }) {
           holder.scaling.set(want / (s.x || 1), want / (s.y || 1), want / (s.z || 1));
           holder.parent = hand;
         } else {
-          // 받침 앞쪽 옆에 살짝 기울여 세웁니다(카메라 쪽이라 막대·모델에 가리지 않음).
+          // 받침 둘레에 살짝 기울여 세웁니다(첫째는 앞쪽 옆이라 막대·모델에 가리지 않음).
+          const [x, z, tilt] = ARM_SPOTS[i % ARM_SPOTS.length];
           holder.scaling.setAll(want);
-          holder.position.set(0.3, 0.035 - min.y * want, -0.22);
-          holder.rotation.z = -0.25;
+          holder.position.set(x, 0.035 - min.y * want, z);
+          holder.rotation.z = tilt;
           holder.parent = entry.root;
         }
         // 무구는 장식이라 누르기 판정에서 뺍니다(칸은 인물·받침으로 고름).
