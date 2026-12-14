@@ -4,7 +4,18 @@
  * localStorage는 문자열만 담을 수 있어 JSON으로 바꿔 넣고 꺼냅니다.
  * 브라우저 설정에 따라 localStorage를 건드리는 것만으로 오류가 날 수 있어 모든 접근을 try/catch로 감쌉니다.
  */
+import { announce } from "./announce.js";
+
+// 마지막 쓰기가 실패했는지. 처음 화면이 이 값을 보고 "저장되지 않는다"는 안내를 띄웁니다.
+let failed = false;
+// 화면 낭독기 알림은 한 번만 보냅니다. 판은 바뀔 때마다 저장하므로 매번 알리면 전투 기록 알림을 덮습니다.
+let announced = false;
+
 export const storage = {
+  // 마지막 쓰기가 실패했으면 true. (값을 밖에서 바꾸지 못하게 읽기 전용 getter로 둡니다)
+  get failed() {
+    return failed;
+  },
   // 읽기. 값이 없거나 읽다가 실패하면 fallback(기본값)을 돌려줍니다.
   /** @template T @param {string} key @param {T} fallback @returns {T} */
   read(key, fallback) {
@@ -18,13 +29,23 @@ export const storage = {
       return fallback;
     }
   },
-  // 쓰기
-  /** @param {string} key @param {unknown} value */
+  // 쓰기. 저장했으면 true, 못 했으면 false를 돌려줍니다.
+  /** @param {string} key @param {unknown} value @returns {boolean} */
   write(key, value) {
     try {
       window.localStorage.setItem(key, JSON.stringify(value));
+      // 저장소가 다시 열리면(다른 탭에서 자리를 비운 뒤 등) 안내를 거둡니다.
+      failed = false;
+      return true;
     } catch {
-      // 저장하지 못해도(용량 초과·막힘) 진행은 이어 갑니다.
+      // 저장하지 못해도(용량 초과·막힘) 진행은 이어 갑니다. 다만 조용히 넘기지 않고 알립니다.
+      failed = true;
+      // 테스트(node)처럼 문서가 없는 환경에서는 알릴 곳이 없으므로 건너뜁니다.
+      if (!announced && typeof document !== "undefined") {
+        announced = true;
+        announce("이 브라우저에 저장하지 못했습니다. 탭을 닫으면 진행이 사라질 수 있습니다.");
+      }
+      return false;
     }
   },
   // 지우기
