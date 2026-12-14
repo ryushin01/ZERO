@@ -164,6 +164,13 @@
   color: var(--muted);
 }
 
+/* 저장이 막혔을 때만 뜨는 안내. 돌아가는 고리(카드 조각) 위에 보이도록 발치와 같은 층에 올립니다. */
+.title__storage {
+  position: relative;
+  z-index: 300;
+  margin: 24px auto 0;
+}
+
 /* 움직임 켜기·끄기 버튼. 누르는 높이 44px */
 .title__motion {
   min-height: 44px;

@@ -27,6 +27,23 @@ test.describe("처음 화면", () => {
     await expectAccessible(page);
   });
 
+  // 저장소가 막힌 브라우저: 조용히 넘기지 않고 처음 화면에 안내를 띄웁니다.
+  test("브라우저에 저장하지 못하면 처음 화면에 안내가 보입니다", async ({ page }) => {
+    // 페이지 스크립트보다 먼저 localStorage 쓰기를 막습니다(용량 초과와 같은 오류).
+    await page.addInitScript(() => {
+      Storage.prototype.setItem = () => {
+        throw new DOMException("quota", "QuotaExceededError");
+      };
+    });
+    await page.goto("/");
+    // 평소에는 안내가 없습니다(저장을 시도하기 전).
+    await expect(page.getByText("이 브라우저에 저장하지 못하고 있습니다")).toHaveCount(0);
+    // 설정을 바꾸면 저장을 시도하고, 실패하면 안내가 나타납니다.
+    await page.getByRole("button", { name: /고리 움직임/ }).click();
+    await expect(page.getByText("이 브라우저에 저장하지 못하고 있습니다")).toBeVisible();
+    await expectAccessible(page);
+  });
+
   // 움직임 켜기·끄기 버튼은 눌림 상태(aria-pressed)가 뒤바뀝니다.
   test("고리 움직임을 멈출 수 있습니다", async ({ page }) => {
     await page.goto("/");
@@ -410,6 +427,24 @@ test.describe("히든", () => {
     await expect(page.getByRole("status").filter({ hasText: "히든 1장" })).toBeVisible();
     await expect(page.getByText("맞는 카드가 없습니다")).toHaveCount(0);
     await expect(page.getByRole("button", { name: /^유신 / })).toBeVisible();
+  });
+
+  // 키보드 단축키: 도감 어디서든 / 키로 찾기 칸에 갑니다.
+  test("도감에서 / 키를 누르면 찾기 칸으로 초점이 가고, 다른 탭에서는 카드 탭을 열어 줍니다", async ({ page }) => {
+    await page.goto("/#/codex");
+    const search = page.getByLabel("이름·영역으로 찾기");
+    await expect(search).toBeVisible();
+    await page.keyboard.press("/");
+    await expect(search).toBeFocused();
+    // 찾기 칸 안에서는 / 도 글자로 들어가야 합니다(단축키가 입력을 가로채지 않음).
+    await page.keyboard.type("a/b");
+    await expect(search).toHaveValue("a/b");
+
+    // 찾기 칸이 없는 탭(괴물)에서 누르면 카드 탭으로 돌아와 찾기 칸에 섭니다.
+    await page.getByRole("tab", { name: /괴물/ }).click();
+    await expect(search).toHaveCount(0);
+    await page.keyboard.press("/");
+    await expect(page.getByLabel("이름·영역으로 찾기")).toBeFocused();
   });
 
   // 히든으로 시작하기를 끌 수 있고, 오늘의 신화에는 그 선택이 없습니다.

@@ -2,7 +2,7 @@ import { cardArt, FIGURE_CARDS } from "#entities/card/index.js";
 import { ENEMIES } from "#entities/enemy/index.js";
 import { FIGURES, PANTHEONS } from "#entities/figure/index.js";
 import { RELICS } from "#entities/relic/index.js";
-import { h } from "#shared/lib/index.js";
+import { h, storage } from "#shared/lib/index.js";
 
 import "./title-page.css";
 
@@ -87,6 +87,14 @@ function view(ctx) {
         ),
       ),
     ),
+    // 저장이 막힌 브라우저(용량 초과·저장소 차단)에서는 눈에 보이는 안내도 둡니다. 평소에는 그리지 않습니다.
+    storage.failed
+      ? h(
+          "p",
+          { class: "notice title__storage" },
+          "이 브라우저에 저장하지 못하고 있습니다. 탭을 닫으면 진행이 사라질 수 있으니, 도움말의 설정에서 기록을 파일로 내려받아 두세요.",
+        )
+      : null,
     h(
       "div",
       { class: "title__foot" },
