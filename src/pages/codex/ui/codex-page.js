@@ -103,6 +103,8 @@ function cardsTab(ctx) {
           type: "search",
           value: query,
           "data-input": "query",
+          // 화면 낭독기에 단축키를 알립니다(도감에서 / 키).
+          "aria-keyshortcuts": "/",
           placeholder: "예) 번개, 오딘, 저승",
           autocomplete: "off",
         }),
@@ -665,11 +667,21 @@ const PANELS = {
 };
 
 /**
- * 탭 사이를 화살표(좌우)·Home·End로 옮기고 바로 엽니다. (WAI-ARIA APG 탭 패턴, 자동 활성화)
+ * 도감의 키보드 처리: / 로 찾기 칸에 가고, 탭 사이를 화살표(좌우)·Home·End로 옮기고 바로 엽니다. (WAI-ARIA APG 탭 패턴, 자동 활성화)
  * @param {Ctx} ctx @param {KeyboardEvent} event
  */
 function tabKeydown(ctx, event) {
   const target = /** @type {HTMLElement} */ (event.target);
+  // / 키: 찾기 칸으로 갑니다. 글자를 넣는 중이거나 조합 키(Ctrl·Meta·Alt)와 함께면 건드리지 않습니다.
+  if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    if (target.matches?.("input, textarea, select, [contenteditable]")) return;
+    // 브라우저의 빠른 찾기(Firefox)가 뜨거나 / 글자가 찾기 칸에 들어가지 않게 막습니다.
+    event.preventDefault();
+    // 찾기 칸은 카드 탭에만 있으므로 다른 탭이면 먼저 카드 탭을 엽니다(setUi는 바로 다시 그림).
+    if ((ctx.ui.tab ?? "cards") !== "cards") ctx.setUi({ tab: "cards" });
+    /** @type {HTMLElement | null} */ (document.getElementById("codex-query"))?.focus();
+    return;
+  }
   if (target.getAttribute?.("role") !== "tab" || !target.closest(".codex__tabs")) return;
   // 눌린 키에 따라 옮겨 갈 탭의 번호를 구합니다. 끝에서 더 가면 처음으로 돌아오게 나머지(%)를 씁니다.
   const ids = TABS.map((t) => t.id);
