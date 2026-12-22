@@ -126,7 +126,7 @@
 | 스타일    | CSS 변수(먹색·뼈색 두 표면), 컨테이너 쿼리, PostCSS(postcss-preset-env: browserslist 기준 하위 호환·벤더 접두사), 웹 폰트 Alegreya SC(영문·숫자)·마루 부리(한글, 화면 글자만 담은 파일과 나머지 글자 조각) |
 | 구조      | Feature-Sliced Design v2.1(Steiger), JSDoc + `tsc --checkJs`                                                                                                                                               |
 | 3D        | Babylon.js 9(`@babylonjs/core` ES 모듈, 쓰는 모듈만 경로로 가져와 전장에 들어갈 때 받음), 저장소에 둔 GLSL 셰이더                                                                                          |
-| 품질      | ESLint, Prettier, Vitest(jsdom), Storybook 10(`@storybook/html-vite`, addon-a11y), Playwright + axe, size-limit, Lighthouse CI                                                                             |
+| 품질      | ESLint, Prettier, Vitest(jsdom), Storybook 11(`@storybook/html-vite`, addon-a11y), Playwright + axe, size-limit, Lighthouse CI                                                                             |
 | 모니터링  | Sentry(DSN이 있을 때만, 나중에 불러옴), web-vitals                                                                                                                                                         |
 | 빌드·배포 | Vite 8, GitHub Actions, Cloudflare Pages(정적 배포)                                                                                                                                                        |
 
