@@ -40,6 +40,11 @@
   height: 30px;
 }
 
+/* 반전 로고(피규어 게임)는 먹색 고리라, 판을 둘 때의 어두운 바탕에서는 밝기만 뒤집어 보이게 합니다(hue-rotate로 금빛 선의 색상은 되돌림). */
+body[data-surface="dark"] .site-header__logo--inverted {
+  filter: invert(1) hue-rotate(180deg);
+}
+
 /* 지금 상황 글: 길면 …로 줄입니다. */
 .site-header__context {
   text-align: center;

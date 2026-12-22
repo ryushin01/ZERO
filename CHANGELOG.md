@@ -4,6 +4,7 @@
 
 ## 2026-12-23
 
+- 변경: 피규어 게임 화면의 머리글 로고를 바탕 없는 반전 로고(`public/logo-inverted.svg`, 먹색 고리·금빛 선)로 바꿈. 밝은 바탕에 검은 네모가 뜨지 않고, 판을 둘 때의 어두운 바탕에서는 고리가 밝게 보입니다. 다른 화면의 로고는 그대로입니다.
 - 변경: 의존성 마이너·패치 12개를 올림(Dependabot #151·#152를 다시 만듦): `@babylonjs/core`·`@babylonjs/loaders` 9.40.0, `@sentry/browser` 11.28.0, `@lhci/cli` 0.18.0, `@playwright/test` 1.66.1, `storybook`·`@storybook/addon-a11y`·`@storybook/html-vite` 11.0.7, `jsdom` 31.3.0, `prettier` 3.10.3, `typescript` 7.1.2, `vite` 8.4.4
 
 ## 2026-12-14
