@@ -2,6 +2,10 @@
 
 > 1.2.3부터 버전을 1.2.3으로 고정합니다. 이후의 변경은 버전을 올리지 않고 날짜(`## 2026-11-16`)로 적으며, 릴리스 태그도 새로 만들지 않습니다.
 
+## 2026-12-23
+
+- 변경: 의존성 마이너·패치 12개를 올림(Dependabot #151·#152를 다시 만듦): `@babylonjs/core`·`@babylonjs/loaders` 9.40.0, `@sentry/browser` 11.28.0, `@lhci/cli` 0.18.0, `@playwright/test` 1.66.1, `storybook`·`@storybook/addon-a11y`·`@storybook/html-vite` 11.0.7, `jsdom` 31.3.0, `prettier` 3.10.3, `typescript` 7.1.2, `vite` 8.4.4
+
 ## 2026-12-14
 
 - 추가: 도감에서 `/` 키를 누르면 찾기 칸으로 초점이 감. 다른 탭(괴물·무구 등)에서 누르면 카드 탭을 열고 찾기 칸에 섬. 글자를 넣는 중이거나 대화상자가 열려 있으면 쉼. 찾기 칸에 `aria-keyshortcuts`
