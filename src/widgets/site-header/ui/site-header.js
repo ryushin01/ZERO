@@ -20,7 +20,16 @@ export function siteHeader({ route, context, deckCount }) {
       h("span", { class: "sr-only" }, "ZERO 처음 화면"),
 
       // width·height를 적어 그림을 받기 전에도 자리를 잡아 둡니다.
-      h("img", { class: "site-header__logo", src: "/logo.svg", alt: "", width: 30, height: 30 }),
+      // 피규어 게임은 바탕 없는 반전 로고를 씁니다(밝은 바탕에 검은 네모가 뜨지 않게).
+      route === "skirmish"
+        ? h("img", {
+            class: "site-header__logo site-header__logo--inverted",
+            src: "/logo-inverted.svg",
+            alt: "",
+            width: 30,
+            height: 30,
+          })
+        : h("img", { class: "site-header__logo", src: "/logo.svg", alt: "", width: 30, height: 30 }),
     ),
     h("p", { class: "site-header__context label" }, context),
     h(
