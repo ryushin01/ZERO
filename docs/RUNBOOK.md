@@ -4,7 +4,7 @@
 
 - 운영: https://zero-ryushin01.pages.dev/ (Cloudflare Pages 프로젝트 `zero-ryushin01`)
 - 오류: Sentry(DSN이 있는 배포에서만)
-- CI·배포·동기화: GitHub Actions의 `CI`, `Deploy`, `sync-ark` 워크플로
+- CI·배포·동기화: GitHub Actions의 `CI`(`ci.yml`), `Deploy`(`deploy.yml`), `Ark 동기화`(`sync-ark.yml`) 워크플로
 
 ## 심각도
 
@@ -17,7 +17,7 @@
 ## 대응
 
 1. 운영 주소·`/backoffice/`·`/storybook/index.html`이 200인지 `curl -I`로 확인합니다.
-2. 최근 `main` 병합·`sync-ark` 실행과 발생 시점을 맞춰 봅니다(`gh run list`).
+2. 최근 `main` 병합·Ark 동기화(`sync-ark.yml`) 실행과 발생 시점을 맞춰 봅니다(`gh run list`).
 3. 배포 직후 문제면 Cloudflare Pages에서 이전 정상 배포로 되돌린 뒤 원인을 고칩니다([DEPLOYMENT](../DEPLOYMENT.md)).
 4. 고친 PR에는 실패하는 테스트를 함께 넣습니다.
 
