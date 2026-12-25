@@ -21,7 +21,9 @@ AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때
 - **백오피스:** `backoffice/`(별도 FSD 뿌리 `backoffice/src`, 별칭 `#bo/*`)는 게임 엔티티를 읽기만 하고 `backoffice/vite.config.js`로 따로 빌드합니다(게임 묶음과 공유 묶음 없음). 디자인은 Studio Wøy 레퍼런스(액자 띠·Questrial·블록 열기)를 따릅니다.
 - **편집 → 게임 반영:** 밸런스 패치(`shared/lib/balance/index.js`)를 저장소 파일 `src/shared/config/balance.json`(운영 반영) 위에 브라우저 저장소 `zero:balance`(백오피스 데모)로 덮어, 엔티티가 처음 읽힐 때 카드·무구·괴물·전장·보스·오늘의 신화 시드·피규어 게임 수치에 씁니다. `balance.js`는 공용 `index.js`로 다시 내보내지 않고 바로 가져옵니다(첫 화면 묶음이 잘게 나뉨).
 - 전장 3D 배경은 `widgets/battle-stage`(Babylon.js, `@babylonjs/core`를 모듈 경로로만 가져옴)이고 전장에 들어갈 때 `import()`로 받습니다. 게임 규칙·UI는 건드리지 않는 장식 층이며, 연출 이벤트는 상태 앞뒤 비교(`pages/*/model/stage-events.js`)로만 만듭니다.
-- 피규어 게임(`pages/skirmish`, `#/skirmish`, 규칙 `docs/skirmish-rules.md`)은 비밀번호 가림막 뒤에 있습니다(`lib/gate.js`에 해시만, 비밀번호를 저장소에 적지 않음). 규칙은 `model/skirmish.js`의 순수 함수, 조작은 DOM 육각 판, 3D 판(색 막대)은 `widgets/battle-stage`의 `showBoard`이고, 3D 모델은 `public/models/<인물 slug>/`(육각 칸은 `public/tiles/<지형>/`, 지금은 Kenney CC0 유광 금속)에 glTF(`.glb`·`.gltf`)를 넣으면 `pnpm models`(dev·build가 먼저 실행, 괴물은 `public/enemies/<괴물 id>/`, 무구는 `public/arms/<무구 id>/`)가 `model/models.generated.js`를 만들어 자동으로 바뀝니다(`@babylonjs/loaders`, 모델이 있을 때만 받음, 다른 형식은 glTF로 바꿔 넣음).
+- 피규어 게임(`pages/skirmish`, `#/skirmish`, 규칙 `docs/skirmish-rules.md`)은 비밀번호 가림막 뒤에 있습니다(`lib/gate.js`에 해시만, 비밀번호를 저장소에 적지 않음).
+  - 규칙은 `model/skirmish.js`의 순수 함수, 조작은 DOM 육각 판, 3D 판(색 막대)은 `widgets/battle-stage`의 `showBoard`입니다.
+  - 3D 모델은 glTF(`.glb`·`.gltf`, 다른 형식은 glTF로 바꿔서)를 폴더에 넣으면 `pnpm models`(dev·build가 먼저 실행)가 `model/models.generated.js`를 만들어 자동으로 바뀝니다(`@babylonjs/loaders`, 모델이 있을 때만 받음). 인물 `public/models/<인물 slug>/`, 육각 칸 `public/tiles/<지형>/`(지금은 Kenney CC0 유광 금속), 괴물 `public/enemies/<괴물 id>/`, 무구 `public/arms/<무구 id>/`(`docs/assets.md`).
 
 ## 3. 설치·개발 명령
 
@@ -92,13 +94,13 @@ pnpm dev   # http://localhost:5173
 
 ## 7. 배포·릴리스
 
-- Cloudflare Pages 프로젝트 `zero-ryushin01`(https://zero-ryushin01.pages.dev/). `.github/workflows/deploy.yml`이 main 푸시 때 `pnpm build` 뒤 `wrangler pages deploy dist`로 올립니다(시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`). PR 미리보기는 만들지 않습니다. 2026-12-05 Vercel(`zero-myth`)에서 옮김.
+- Cloudflare Pages 프로젝트 `zero-ryushin01`(https://zero-ryushin01.pages.dev/). `.github/workflows/deploy.yml`이 main 푸시 때 `pnpm build` 뒤 `wrangler pages deploy dist`로 올리고 운영 주소(`/`, `/backoffice/`, `/storybook/index.html`, `/sw.js`)가 열리는지 확인합니다(시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`). PR 미리보기는 만들지 않습니다. 2026-12-05 Vercel(`zero-myth`)에서 옮김.
 - 응답 헤더는 `public/_headers`(빌드하면 `dist/_headers`)에 둡니다. Pages는 `/storybook/`·`/backoffice/`의 `index.html`을 알아서 돌려주므로 리디렉션 규칙은 두지 않습니다(넣으면 `index.html`을 떼는 Pages 동작과 맞물려 무한 반복).
 - 데모 모드: 별도 플래그 없이 늘 브라우저 저장소만 씁니다. 백오피스도 서버·DB·비밀값 없이 `zero:balance`에만 씁니다.
 - `sync-ark.yml`: 매일 한국 시각 새벽 4시(또는 `gh workflow run sync-ark.yml`, `repository_dispatch: ark-updated`) Ark를 받아 바뀌면 `sync/ark` PR을 열고, CI 전체를 통과하면 검사한 커밋을 main에 fast-forward로 올리고 `deploy.yml`을 불러 운영에 배포합니다. 실패하면 PR을 열어 둡니다.
-- 배포 뒤 운영 주소·백오피스·Storybook이 200인지, 백오피스 데모 입장이 되는지 확인합니다.
+- 배포 뒤 `gh run list -w deploy.yml`로 병합 커밋의 배포(주소 확인 단계 포함)가 성공했는지, 백오피스 데모 입장이 되는지 확인합니다.
 - 릴리스는 만들지 않습니다(버전 고정). 백업 `bash ~/Documents/Archive/Backup/backup.sh`는 태그가 아니라 기본 브랜치 최신 커밋을 `<커밋 시각>_<짧은 해시>` 폴더로 받습니다.
-- 보관함 계획 문서: `~/Documents/Obsidian Vault/ZERO v1.0.0 고도화 계획.md`. 진행 기록을 날짜와 함께 남깁니다.
+- 보관함 계획 문서: `~/Documents/Obsidian Vault/01_Projects/ZERO/ZERO v1.0.0 고도화 계획.md`. 진행 기록을 날짜와 함께 남깁니다.
 - 소개가 크게 바뀌면 프로필 저장소 README 프로젝트 표(내용·기술·확인 칸)를 고칩니다(버전 칸은 v1.2.3 고정).
 
 ## 8. 보안·주의사항

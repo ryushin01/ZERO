@@ -4,15 +4,15 @@
 
 프레임워크 없이 브라우저 표준만 씁니다. Vite는 개발 서버와 번들링에만 쓰고, 실행되는 코드는 모두 직접 작성한 ES 모듈입니다.
 
-| 문제             | 쓰는 방식                                                                                                                                                                                                                                                                                                                                                                     |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 화면 그리기      | `shared/lib/dom.js`의 `h()`로 DOM을 만들고, 화면마다 `view(ctx)`가 새 DOM을 돌려줍니다.                                                                                                                                                                                                                                                                                       |
-| 다시 그리기      | `shared/lib/morph.js`가 기존 DOM을 새 DOM 모양으로 고칩니다. 같은 요소를 남기므로 초점, 스크롤, CSS 전환이 이어집니다. `data-key`로 목록 항목을 짝짓고, 짝이 없는 노드를 먼저 지운 뒤 순서가 실제로 바뀐 노드만 옮깁니다. (노드를 옮기면 CSS 애니메이션이 처음부터 다시 돕니다)                                                                                               |
-| 이벤트           | 요소마다 리스너를 붙이지 않고 `document`에서 `data-action`을 읽어 화면의 `actions`로 보냅니다. 패치 뒤에도 낡은 클로저가 남지 않습니다.                                                                                                                                                                                                                                       |
-| 화면 이동        | 해시 주소(`#/codex`)로 고릅니다. 정적 호스팅 어디서나 새로 고침과 뒤로 가기가 됩니다. 주소가 바뀌어 다른 화면으로 넘어갈 때는 View Transitions API(`document.startViewTransition`)로 0.18초 겹쳐 바꾸고, 움직임을 껐거나 동작 줄이기·미지원 브라우저면 바로 그립니다. 상태가 바뀌어 넘어가는 화면(지도 → 전투)은 늘 바로(동기로) 그려 그 뒤의 초점 옮기기가 새 화면을 봅니다. |
-| 상태             | `app/model/store.js` 하나. 진행 중인 판(`run`)은 바뀔 때마다 `localStorage`에 저장합니다. 여러 값을 함께 바꿀 때는 `ctx.batch()`로 묶어 한 번만 다시 그리고, 다른 탭이 판·기록·설정·듀얼을 바꾸면 `storage` 이벤트로 받아 같은 값으로 다시 그립니다.                                                                                                                          |
-| 대화상자         | 네이티브 `<dialog>`와 `showModal()`. 닫으면 연 요소로 초점을 돌려줍니다.                                                                                                                                                                                                                                                                                                      |
-| 화면 낭독기 알림 | `shared/lib/announce.js`의 공용 `role="status"` 영역. 카드를 내거나 턴을 넘길 때 전투 기록을 읽어 줍니다.                                                                                                                                                                                                                                                                     |
+| 문제             | 쓰는 방식                                                                                                                                                                                                                                                                                                                                                  |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 화면 그리기      | `shared/lib/dom.js`의 `h()`로 DOM을 만들고, 화면마다 `view(ctx)`가 새 DOM을 돌려줍니다.                                                                                                                                                                                                                                                                    |
+| 다시 그리기      | `shared/lib/morph.js`가 기존 DOM을 새 DOM 모양으로 고칩니다. 같은 요소를 남기므로 초점, 스크롤, CSS 전환이 이어집니다. `data-key`로 목록 항목을 짝짓고, 짝이 없는 노드를 먼저 지운 뒤 순서가 실제로 바뀐 노드만 옮깁니다. (노드를 옮기면 CSS 애니메이션이 처음부터 다시 돕니다)                                                                            |
+| 이벤트           | 요소마다 리스너를 붙이지 않고 `document`에서 `data-action`을 읽어 화면의 `actions`로 보냅니다. 패치 뒤에도 낡은 클로저가 남지 않습니다.                                                                                                                                                                                                                    |
+| 화면 이동        | 해시 주소(`#/codex`)로 고릅니다(정적 호스팅 어디서나 새로 고침·뒤로 가기가 됨). 주소가 바뀌어 넘어갈 때는 View Transitions API(`document.startViewTransition`)로 0.18초 겹쳐 바꾸고, 움직임을 껐거나 동작 줄이기·미지원 브라우저면 바로 그립니다. 상태가 바뀌어 넘어가는 화면(지도 → 전투)은 늘 바로(동기로) 그려, 그 뒤의 초점 옮기기가 새 화면을 봅니다. |
+| 상태             | `app/model/store.js` 하나. 진행 중인 판(`run`)은 바뀔 때마다 `localStorage`에 저장합니다. 여러 값을 함께 바꿀 때는 `ctx.batch()`로 묶어 한 번만 다시 그리고, 다른 탭이 판·기록·설정·듀얼을 바꾸면 `storage` 이벤트로 받아 같은 값으로 다시 그립니다.                                                                                                       |
+| 대화상자         | 네이티브 `<dialog>`와 `showModal()`. 닫으면 연 요소로 초점을 돌려줍니다.                                                                                                                                                                                                                                                                                   |
+| 화면 낭독기 알림 | `shared/lib/announce.js`의 공용 `role="status"` 영역. 카드를 내거나 턴을 넘길 때 전투 기록을 읽어 줍니다.                                                                                                                                                                                                                                                  |
 
 화면이 바뀌면(주소나 판의 단계가 바뀌면) 새로 그리고 제목(`h1`)으로 초점을 옮깁니다. 같은 화면 안의 변화는 패치만 합니다. 화면은 `afterRender`로 그린 뒤의 일을 할 수 있습니다. 전투 화면은 이 자리에서 지난 체력과 비교해 떠오르는 숫자와 흔들림을 줍니다(`pages/run/ui/battle-fx.js`). 패치가 모르는 요소와 속성은 지워지므로, 숫자는 본문 밖의 효과 층에 그리고 흔들림은 Web Animations API로 줍니다.
 
@@ -55,20 +55,20 @@
 - **구조:** `backoffice/src`가 따로 FSD 뿌리(app·pages·widgets·features·entities·shared)이고 별칭은 `#bo/*`입니다. `pnpm lint:fsd`가 `src`와 함께 검사합니다. 게임 듀얼 화면의 모델은 `backoffice/src/shared/game`에서만 가져옵니다(화면·CSS·전장 3D 묶음을 끌어오지 않으려고).
 - **빌드:** `backoffice/vite.config.js`로 따로 빌드해 `dist/backoffice`에 둡니다(`pnpm build`가 게임 다음에 부름). 한 번에 빌드하면 둘이 함께 쓰는 모듈이 공용 묶음이 되어 게임 첫 화면이 커집니다. 그림(`/illust`)은 게임 빌드가 넣은 것을 같은 출처에서 씁니다. 개발 서버는 `pnpm dev` 하나로 `/backoffice/`까지 띄웁니다.
 - **편집 → 게임 반영:** 고친 값은 밸런스 패치(`src/shared/lib/balance/index.js`의 모양, `kind: "zero-balance"`)입니다. 게임은 엔티티를 처음 읽을 때 저장소 파일 `src/shared/config/balance.json` 위에 브라우저 저장소 `zero:balance`를 필드 단위로 덮어 씁니다. 카드는 비용·희귀도·효과·출시, 무구는 에너지·쉬는 턴·효과·출시, 괴물은 체력, 전장은 효과 수치·판에 나옴, 보스는 장마다 후보, 오늘의 신화는 날짜별 시드입니다. 숨긴 카드·무구는 보상·도감·듀얼 덱에서 빠지지만 목록(`getCard`)에는 남아 이미 든 판을 이어 합니다. 망가진 값은 버리고(검사 `parseBalance`) 원래 수치로 돌아갑니다.
-- **운영 반영:** 백오피스 「데이터」의 내보내기 JSON은 저장소 파일과 같은 모양입니다. `src/shared/config/balance.json`에 넣어 PR로 병합하면 배포와 함께 모두에게 반영됩니다. 서버·DB·비밀값은 없습니다. 여러 운영자가 실시간으로 함께 고쳐야 한다면 서버리스 함수와 무료 DB가 필요하므로 따로 결정합니다.
+- **운영 반영:** 백오피스 「데이터」의 내보내기 JSON(저장소 파일과 같은 모양)을 `src/shared/config/balance.json`에 넣어 PR로 병합하면 배포와 함께 모두에게 반영됩니다. 서버·DB·비밀값은 없습니다(브라우저 저장소 열쇠는 [연동](INTEGRATION.md#백오피스와-게임)). 여러 운영자가 실시간으로 함께 고쳐야 한다면 서버리스 함수와 무료 DB가 필요하므로 따로 결정합니다.
 - **지표:** 카드별 선택률·승률·판정은 데모 시드(카드 아이디의 시드 + 비용당 효과의 몫)로 만든 값입니다. 그 옆에 이 브라우저의 실제 기록을 함께 보입니다: 게임이 판이 끝날 때 기록(`zero:records`의 `cards`)에 카드마다 보상에 제시된 횟수·고른 횟수·마지막 덱에 든 판 수·이긴 판 수를 쌓고(`features/run/model/records.js`), 백오피스가 그것을 읽습니다(`realMetric`). 어느 쪽이 데모 값인지 화면 첫머리에 밝힙니다.
 - **디자인:** Studio Wøy 레퍼런스의 40px 액자 띠, Questrial 큰 제목과 옅은 그림자(7px 7px 16px), 겹친 작품 블록, 덮개가 덮었다 걷히는 블록 열기(0.5 s × 2, easeInOutQuint), 0.9 s로 밀려 드는 메뉴를 CSS로 옮겼습니다(`backoffice/src/app/styles`). 동작 줄이기에서는 움직임을 끕니다. 레퍼런스의 옅은 회색 글자(대비 약 3.5:1)는 같은 회색 계열 `#575757`(5.4:1)로 진하게 했습니다.
 
 ## 계층 (Feature-Sliced Design v2.1)
 
-| 계층       | 슬라이스                                                      | 하는 일                                                                                 |
-| ---------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `app`      | `entrypoint`, `model`, `routing`, `render`, `styles`          | 글꼴과 전역 스타일, 상태 저장소, 라우터, 렌더 루프와 이벤트 위임                        |
-| `pages`    | `title`, `new-run`, `run`, `codex`, `guide`, `not-found`      | 화면. `run`은 판의 단계(지도·전투·보상·쉼터·성소·사건·고르기·결과)마다 보기를 고릅니다. |
-| `widgets`  | `site-header`, `card-detail`, `deck-view`                     | 여러 화면이 함께 쓰는 덩어리                                                            |
-| `features` | `run`                                                         | 전투 엔진과 한 판의 흐름. 모든 함수는 상태를 복사해 새 상태를 돌려주는 순수 함수입니다. |
-| `entities` | `figure`, `card`, `armament`, `bond`, `enemy`, `relic`, `map` | Ark 데이터, 카드·무구 생성 규칙과 카드 앞면, 탈것·동반자, 괴물, 보물, 지도 생성         |
-| `shared`   | `lib`, `ui`, `config`                                         | DOM 도구, 시드 난수, 조사 붙이기, 저장소, 대화상자, Ark 주소                            |
+| 계층       | 슬라이스                                                                                | 하는 일                                                                                     |
+| ---------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `app`      | `entrypoint`, `model`, `routing`, `render`, `styles`, `monitoring`                      | 글꼴과 전역 스타일, 상태 저장소, 라우터, 렌더 루프와 이벤트 위임, 오류 수집                 |
+| `pages`    | `title`, `new-run`, `run`, `duel`, `skirmish`, `codex`, `guide`, `not-found`            | 화면. `run`은 판의 단계(지도·전투·보상·쉼터·성소·사건·고르기·결과)마다 보기를 고릅니다.     |
+| `widgets`  | `site-header`, `card-detail`, `deck-view`, `battle-stage`, `intro`                      | 여러 화면이 함께 쓰는 덩어리(전장 3D 배경, 입장 인트로 포함)                                |
+| `features` | `run`                                                                                   | 전투 엔진과 한 판의 흐름. 모든 함수는 상태를 복사해 새 상태를 돌려주는 순수 함수입니다.     |
+| `entities` | `figure`, `card`, `armament`, `bond`, `faction`, `battlefield`, `enemy`, `relic`, `map` | Ark 데이터, 카드·무구 생성 규칙과 카드 앞면, 탈것·동반자, 세력, 전장, 괴물, 보물, 지도 생성 |
+| `shared`   | `lib`, `ui`, `config`                                                                   | DOM 도구, 시드 난수, 조사 붙이기, 저장소, 대화상자, Ark 주소                                |
 
 - 슬라이스는 공개 API(`index.js`)로만 가져옵니다. 엔티티끼리는 교차 공개 API(`@x`)로만 읽습니다: 카드·무구가 신화 데이터를(`figure/@x/card.js`, `figure/@x/armament.js`), 무구가 카드의 계열과 효과 문장을(`card/@x/armament.js`) 읽습니다.
 - `package.json`의 `imports`(`#entities/*` 등)를 별칭으로 쓰고, Steiger가 같은 경로를 읽도록 `tsconfig.json`의 `paths`에도 적었습니다.
@@ -97,11 +97,11 @@ ZERO의 신화 데이터는 Ark를 그대로 따릅니다. `pnpm sync:ark`는 �
 
 ### 자동 동기화 (GitHub Actions)
 
-`.github/workflows/sync-ark.yml`이 매일 한국 시각 새벽 4시에 Ark의 main을 받아 맞춥니다. 바로 돌리려면 `gh workflow run sync-ark.yml`을 씁니다.
+`.github/workflows/sync-ark.yml`이 매일 한국 시각 새벽 4시에 Ark의 main을 받아 맞춥니다(바로 돌리려면 `gh workflow run sync-ark.yml`). 가져오기 → CI 전체 검사 → main에 fast-forward → 배포 순서이고, 흐름 그림과 멈추는 경우(실패하는 테스트별 고치는 곳)는 [연동](INTEGRATION.md#흐름)에 있습니다.
 
-1. **가져오기**(macOS 러너): `pnpm sync:ark` 뒤 바뀐 것이 있으면 새 그림을 받고(`pnpm illustrations`, Vision 초점), 화면 글자가 늘었으면 글꼴을 다시 만들어 `sync/ark` 브랜치에 커밋하고 PR을 엽니다(이미 열려 있으면 고침). 바뀐 내용은 커밋 메시지와 실행 요약에 남고, 새로 들어온 것은 CHANGELOG의 오늘 날짜 항목에 한 줄로 적습니다(`scripts/changelog-sync.mjs`).
-2. **검사**: `ci.yml`을 그대로 불러 형식·린트·FSD·타입·단위(밸런스·짝마다 효과·무구마다 그림·글꼴 포함)·빌드·용량·E2E·Lighthouse를 모두 봅니다.
-3. **합치기**: 모두 통과하면 검사한 그 커밋을 main에 fast-forward로 올리고(작성자 ryushin0 그대로) `deploy.yml`을 불러 Cloudflare Pages에 배포합니다. 하나라도 실패하면 PR을 열어 두며, GitHub가 실패 알림을 보냅니다. 새 짝에 효과가 없거나(`bonds.test.js`) 새 계열에 신화권이 없으면(`figures.test.js`) 여기서 멈추므로, 규칙을 더하는 PR을 따로 합치면 다음 동기화가 이어서 맞춥니다.
+- 가져오기는 macOS 러너에서 돕니다(그림 줄이기 `sips`, Vision 초점). 바뀐 것이 있으면 새 그림을 받고, 화면 글자가 늘었으면 글꼴을 다시 만들어 `sync/ark`에 커밋하고 PR을 엽니다(이미 열려 있으면 고침).
+- 바뀐 내용은 커밋 메시지와 실행 요약에 남고, 새로 들어온 것은 CHANGELOG의 오늘 날짜 항목에 한 줄로 적습니다(`scripts/changelog-sync.mjs`).
+- 검사한 그 커밋을 그대로 올리므로 작성자(ryushin0)가 남습니다. 하나라도 실패하면 PR을 열어 두고 GitHub가 실패 알림을 보냅니다. 규칙을 더하는 PR을 따로 합치면 다음 동기화가 이어서 맞춥니다.
 
 ## 출처
 
@@ -113,7 +113,7 @@ ZERO의 신화 데이터는 Ark를 그대로 따릅니다. `pnpm sync:ark`는 �
 
 ## 글꼴
 
-영문·숫자는 Alegreya SC(`@fontsource/alegreya-sc`), 한글은 마루 부리를 씁니다. 제목·본문·카드 이름이 모두 같은 짝이고(`tokens.css`의 `--font-display`), 받기 전에는 올드스타일 세리프와 운영체제 명조로 잇습니다. 이전의 이름 전용 글꼴(나눔명조 800, ZeroNames)은 마루 부리로 바꾸며 없앴습니다(Ark와의 이름 글꼴 연결도 끊음).
+영문·숫자는 Alegreya SC(`@fontsource/alegreya-sc`), 한글은 마루 부리를 씁니다. 제목·본문·카드 이름이 모두 같은 짝이고(`tokens.css`의 `--font-display`), 받기 전에는 올드스타일 세리프와 운영체제 명조로 잇습니다. 예전의 이름 전용 글꼴(나눔명조 800, ZeroNames)은 마루 부리로 바꾸며 없앴습니다.
 
 첫 화면 제목·표어에 쓰는 Alegreya SC 400·700은 `index.html`에서 `preload`로 CSS보다 먼저 받습니다(Vite가 CSS와 같은 해시 파일 이름으로 바꿔 씀). 늦게 오면 대체 글꼴로 그린 제목이 다시 배치되어, 휴대폰 첫 화면 CLS가 0.19였습니다.
 
@@ -144,21 +144,20 @@ Ark에 아직 없는 전설의 영웅·인물은 `scripts/legends/`에서 먼저
 
 ## 검사
 
-| 검사             | 명령                 | 내용                                                                                                                                                                                                                                                                                             |
-| ---------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 한 번에          | `pnpm check`         | CI와 같은 검사 전부. `pnpm check static`·`build`·`e2e`·`lighthouse`로 단계를 고르고, 뒤의 `--옵션`은 Playwright·Lighthouse에 넘깁니다                                                                                                                                                            |
-| 정적 검사        | `pnpm lint:css`      | Stylelint(`stylelint-config-standard`, `.stylelintrc.json`). 폰트 CSS(`zero-serif*`)·`public` 등은 제외. CSS 클래스·변수 이름 규칙과 `no-descending-specificity`(순서 의존이 큰 인트로 CSS와 맞지 않음)는 끔                                                                                     |
-| 단위·화면 테스트 | `pnpm test`          | 카드 생성, 전투 규칙, 한 판의 흐름, DOM 패치, 조사, 카드 앞면의 접근 가능한 이름                                                                                                                                                                                                                 |
-| 커버리지         | `pnpm test:coverage` | 로직 계층(게임 규칙·밸런스 패치·전장 연출 이벤트, `vitest.config.js`의 `LOGIC_LAYERS`)은 줄·문장·함수·분기 80% 이상, 전체는 기준선(2026-11-27 값) 이상                                                                                                                                           |
-| 시각 회귀        | `pnpm test:e2e`      | `e2e/visual.spec.js`(게임·백오피스·인트로, 데스크톱·휴대폰)와 `e2e/storybook.spec.js`(스토리마다)를 Linux 기준 이미지와 비교. 날짜·Math.random 고정, 애니메이션 멈춤, 3D 캔버스·먼지 가림. 기준 이미지는 CI 「시각 회귀 기준 이미지 다시 만들기」 결과물(또는 `pnpm test:visual:update`, Docker) |
-| 실행 성능        | `pnpm test:e2e`      | `e2e/perf.spec.js`: 전투·도감 상호작용 INP 200ms 이하, 전장 3D 프레임 중앙값 20fps 이상(소프트웨어 렌더러)                                                                                                                                                                                       |
-| 난이도           | `pnpm test`          | 자동 플레이어 100판의 승률이 3~40%이고 1장에서 절반 넘게 지지 않는지                                                                                                                                                                                                                             |
-| E2E              | `pnpm test:e2e`      | 프로덕션 빌드에서 한 판 흐름, 키보드 조작, 새로 고침 뒤 이어 하기, 모바일 가로 넘침, axe                                                                                                                                                                                                         |
-| 스토리           | `pnpm storybook`     | 카드 앞면, 무구, 유물, 머리글, 카드 상세, 그림(초점 자르기). addon-a11y로 접근성을 봅니다. `pnpm build`가 `dist/storybook`에 함께 빌드해 배포 주소의 `/storybook/index.html`로 열립니다. 이때 `public`은 복사하지 않고(`STORYBOOK_SHARED_PUBLIC`) 같은 주소에 있는 앱의 그림을 씁니다.           |
-
-| 번들 크기 | `pnpm size` | 첫 화면에서 받는 묶음 전체(진입 묶음과 함께 받는 묶음)의 JS 115 kB, CSS 12 kB(gzip) 예산. `.size-limit.js`가 빌드 매니페스트로 묶음을 고름 |
-| Lighthouse | `pnpm lhci` | 처음 화면·도감·도움말을 데스크톱 기준 3번씩 재서 성능 90, 접근성 100, 권장 사항 95, SEO 90점과 LCP 2.5초·TBT 200ms·CLS 0.1 이하인지. `lighthouserc.json` |
-| Lighthouse(휴대폰) | `pnpm lhci:mobile` | 처음 화면을 휴대폰 기준(느린 4G·CPU 4배)으로 3번 재서 성능 90, 접근성 100점과 LCP 2.5초·TBT 200ms·CLS 0.1 이하인지. 데스크톱만 재면 글꼴이 늦게 와서 생기는 밀림을 놓칩니다. `lighthouserc.mobile.json` |
+| 검사               | 명령                 | 내용                                                                                                                                                                                                                                                                                             |
+| ------------------ | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 한 번에            | `pnpm check`         | CI와 같은 검사 전부. `pnpm check static`·`build`·`e2e`·`lighthouse`로 단계를 고르고, 뒤의 `--옵션`은 Playwright·Lighthouse에 넘깁니다                                                                                                                                                            |
+| 정적 검사          | `pnpm lint:css`      | Stylelint(`stylelint-config-standard`, `.stylelintrc.json`). 폰트 CSS(`zero-serif*`)·`public` 등은 제외. CSS 클래스·변수 이름 규칙과 `no-descending-specificity`(순서 의존이 큰 인트로 CSS와 맞지 않음)는 끔                                                                                     |
+| 단위·화면 테스트   | `pnpm test`          | 카드 생성, 전투 규칙, 한 판의 흐름, DOM 패치, 조사, 카드 앞면의 접근 가능한 이름                                                                                                                                                                                                                 |
+| 커버리지           | `pnpm test:coverage` | 로직 계층(게임 규칙·밸런스 패치·전장 연출 이벤트, `vitest.config.js`의 `LOGIC_LAYERS`)은 줄·문장·함수·분기 80% 이상, 전체는 기준선(2026-11-27 값) 이상                                                                                                                                           |
+| 시각 회귀          | `pnpm test:e2e`      | `e2e/visual.spec.js`(게임·백오피스·인트로, 데스크톱·휴대폰)와 `e2e/storybook.spec.js`(스토리마다)를 Linux 기준 이미지와 비교. 날짜·Math.random 고정, 애니메이션 멈춤, 3D 캔버스·먼지 가림. 기준 이미지는 CI 「시각 회귀 기준 이미지 다시 만들기」 결과물(또는 `pnpm test:visual:update`, Docker) |
+| 실행 성능          | `pnpm test:e2e`      | `e2e/perf.spec.js`: 전투·도감 상호작용 INP 200ms 이하, 전장 3D 프레임 중앙값 20fps 이상(소프트웨어 렌더러)                                                                                                                                                                                       |
+| 난이도             | `pnpm test`          | 자동 플레이어 100판의 승률이 3~40%이고 1장에서 절반 넘게 지지 않는지                                                                                                                                                                                                                             |
+| E2E                | `pnpm test:e2e`      | 프로덕션 빌드에서 한 판 흐름, 키보드 조작, 새로 고침 뒤 이어 하기, 모바일 가로 넘침, axe                                                                                                                                                                                                         |
+| 스토리             | `pnpm storybook`     | 카드 앞면, 무구, 유물, 머리글, 카드 상세, 그림(초점 자르기). addon-a11y로 접근성을 봅니다. `pnpm build`가 `dist/storybook`에 함께 빌드해 배포 주소의 `/storybook/index.html`로 열립니다. 이때 `public`은 복사하지 않고(`STORYBOOK_SHARED_PUBLIC`) 같은 주소에 있는 앱의 그림을 씁니다.           |
+| 번들 크기          | `pnpm size`          | 첫 화면에서 받는 묶음 전체(진입 묶음과 함께 받는 묶음)의 JS 115 kB, CSS 12 kB(gzip) 예산. `.size-limit.js`가 빌드 매니페스트로 묶음을 고름                                                                                                                                                       |
+| Lighthouse         | `pnpm lhci`          | 처음 화면·도감·도움말을 데스크톱 기준 3번씩 재서 성능 90, 접근성 100, 권장 사항 95, SEO 90점과 LCP 2.5초·TBT 200ms·CLS 0.1 이하인지. `lighthouserc.json`                                                                                                                                         |
+| Lighthouse(휴대폰) | `pnpm lhci:mobile`   | 처음 화면을 휴대폰 기준(느린 4G·CPU 4배)으로 3번 재서 성능 90, 접근성 100점과 LCP 2.5초·TBT 200ms·CLS 0.1 이하인지. 데스크톱만 재면 글꼴이 늦게 와서 생기는 밀림을 놓칩니다. `lighthouserc.mobile.json`                                                                                          |
 
 커밋할 때는 Husky(`.husky/pre-commit`)가 lint-staged(`.lintstagedrc.json`)를 돌려 바뀐 파일에만 ESLint(--fix)·Stylelint(--fix)·Prettier를 적용합니다. `pnpm install`의 `prepare` 스크립트가 설치하고(`husky || true`라 CI·Git이 없는 환경에서도 실패하지 않음) `--no-verify`로 건너뛰지 않습니다.
 
@@ -186,7 +185,9 @@ E2E는 동작 줄이기(`reducedMotion: "reduce"`) 환경에서 돕니다. 화�
 | `VITE_SENTRY_DSN` | 있으면 처리하지 못한 오류와 나쁜(poor) Web Vitals를 Sentry로 보냅니다. 없으면 Sentry를 번들에 넣지 않고, 개발 모드에서 Web Vitals를 콘솔에만 찍습니다 |
 | `VITE_RELEASE`    | (선택) Sentry에 남길 릴리스 이름                                                                                                                      |
 
-Sentry에는 오류 내용만 보내고 사용자 정보·쿠키·헤더·쿼리 문자열, 방문 기록(세션), 이동·클릭 기록(브레드크럼), 콘솔 기록, 감싼 콜백의 인수는 모으지 않습니다. DSN이 없는 배포에서는 web-vitals도 불러오지 않습니다. Sentry를 받기 전에 난 오류는 최대 20개까지 모아 두었다가 처리되지 않은 오류로 보냅니다. 쓰는 함수만 `sentry.js`에서 다시 내보내 약 31 kB(gzip)로 받습니다. 모듈 전체를 불러오면 리플레이·피드백까지 들어가 140 kB가 됩니다.
+- Sentry에는 오류 내용만 보냅니다. 모으지 않는 것(사용자 정보·쿠키·헤더·쿼리 문자열, 세션, 브레드크럼, 콘솔 기록, 감싼 콜백의 인수)은 [연동](INTEGRATION.md#sentry)과 [보안 정책](../SECURITY.md)에 있습니다.
+- Sentry를 받기 전에 난 오류는 최대 20개까지 모아 두었다가 처리되지 않은 오류로 보냅니다.
+- 쓰는 함수만 `sentry.js`에서 다시 내보내 약 31 kB(gzip)로 받습니다(모듈 전체를 불러오면 리플레이·피드백까지 들어가 140 kB).
 
 ## 저장된 판과 듀얼
 
@@ -196,19 +197,18 @@ Sentry에는 오류 내용만 보내고 사용자 정보·쿠키·헤더·쿼리
 
 ## 의존성 갱신 (Dependabot)
 
-`.github/dependabot.yml`이 npm 패키지를 매주 확인합니다. 하위 의존성의 알려진 취약점은 고친 버전이 있으면 `pnpm-workspace.yaml`의 `overrides`로 올립니다(지금: `@lhci/cli`가 쓰는 `basic-ftp` 6.2.6). Storybook 묶음과 린트 묶음(ESLint·Steiger·FSD 플러그인)은 주 버전까지 한 PR로 묶고, 나머지 패키지는 부 버전·패치만 한 PR로 묶습니다. 그 밖의 주 버전은 따로 PR이 열립니다. GitHub Actions는 매달 올립니다. 어느 PR이든 CI가 통과할 때만 병합합니다.
+`.github/dependabot.yml`이 npm 패키지를 매주, GitHub Actions를 매달 확인합니다. 어느 PR이든 CI가 통과할 때만 병합합니다(같은 변경을 ryushin01 커밋으로 다시 만들어 병합, `AGENTS.md` 6절).
+
+- 묶음: Storybook 묶음과 린트 묶음(ESLint·Steiger·FSD 플러그인)은 주 버전까지 한 PR, 나머지 패키지는 부 버전·패치만 한 PR, 그 밖의 주 버전은 따로 PR.
+- 하위 의존성의 알려진 취약점은 고친 버전이 있으면 `pnpm-workspace.yaml`의 `overrides`로 올립니다(지금: `@lhci/cli`가 쓰는 `basic-ftp` 6.2.6).
 
 ## 버전
 
-버전은 1.2.3으로 고정합니다(2026-11-15부터).
-
-- 기능을 바꿔도 `package.json`의 `version`과 README 배지를 올리지 않습니다. `scripts/version.test.js`가 다른 값을 막습니다.
-- 변경 기록(`CHANGELOG.md`)에는 버전 대신 날짜 제목(`## 2026-11-16`)으로 적습니다.
-- 릴리스 태그를 새로 만들지 않습니다. 저장소 백업은 태그가 아니라 기본 브랜치의 최신 커밋을 날짜·시간 폴더(`<커밋 시각>_<짧은 해시>`)로 받습니다.
+버전은 1.2.3으로 고정합니다(2026-11-15부터). `package.json`의 `version`과 README 배지를 올리지 않고(`scripts/version.test.js`가 막음), 변경 기록은 날짜 제목으로 적으며, 릴리스 태그를 새로 만들지 않습니다. 저장소 백업은 기본 브랜치의 최신 커밋을 `<커밋 시각>_<짧은 해시>` 폴더로 받습니다. 자세한 규칙은 [`AGENTS.md`](../AGENTS.md) 6절에 있습니다.
 
 ## 배포
 
-Cloudflare Pages 프로젝트 `zero-ryushin01`에 올립니다(https://zero-ryushin01.pages.dev/). `.github/workflows/deploy.yml`이 `main` 푸시 때(그리고 Ark 동기화가 끝날 때 불려서) `pnpm build` 뒤 `wrangler pages deploy dist`를 돌립니다. 2026-12-05 Vercel에서 옮겼습니다(Vercel 계정 전체 하루 배포 한도를 아끼려고).
+Cloudflare Pages 프로젝트 `zero-ryushin01`(https://zero-ryushin01.pages.dev/)에 `.github/workflows/deploy.yml`이 올립니다. 흐름·점검·서비스 워커·롤백은 [배포 문서](../DEPLOYMENT.md)에 있습니다. 2026-12-05 Vercel에서 옮겼습니다(Vercel 계정 전체 하루 배포 한도를 아끼려고).
 
 - 미리보기 대신 CI가 프로덕션 빌드로 E2E(axe 포함)를 돌립니다. 화면을 직접 보려면 `pnpm build && pnpm preview`로 확인합니다.
 
