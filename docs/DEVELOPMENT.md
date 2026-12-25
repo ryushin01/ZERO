@@ -54,7 +54,7 @@
 
 - **구조:** `backoffice/src`가 따로 FSD 뿌리(app·pages·widgets·features·entities·shared)이고 별칭은 `#bo/*`입니다. `pnpm lint:fsd`가 `src`와 함께 검사합니다. 게임 듀얼 화면의 모델은 `backoffice/src/shared/game`에서만 가져옵니다(화면·CSS·전장 3D 묶음을 끌어오지 않으려고).
 - **빌드:** `backoffice/vite.config.js`로 따로 빌드해 `dist/backoffice`에 둡니다(`pnpm build`가 게임 다음에 부름). 한 번에 빌드하면 둘이 함께 쓰는 모듈이 공용 묶음이 되어 게임 첫 화면이 커집니다. 그림(`/illust`)은 게임 빌드가 넣은 것을 같은 출처에서 씁니다. 개발 서버는 `pnpm dev` 하나로 `/backoffice/`까지 띄웁니다.
-- **편집 → 게임 반영:** 고친 값은 밸런스 패치(`src/shared/lib/balance/index.js`의 모양, `kind: "zero-balance"`)입니다. 게임은 엔티티를 처음 읽을 때 저장소 파일 `src/shared/config/balance.json` 위에 브라우저 저장소 `zero:balance`를 필드 단위로 덮어 씁니다. 카드는 비용·희귀도·효과·출시, 무구는 에너지·쉬는 턴·효과·출시, 괴물은 체력, 전장은 효과 수치·판에 나옴, 보스는 장마다 후보, 오늘의 신화는 날짜별 시드입니다. 숨긴 카드·무구는 보상·도감·듀얼 덱에서 빠지지만 목록(`getCard`)에는 남아 이미 든 판을 이어 합니다. 망가진 값은 버리고(검사 `parseBalance`) 원래 수치로 돌아갑니다.
+- **편집 → 게임 반영:** 고친 값은 밸런스 패치(`src/shared/lib/balance/index.js`의 모양, `kind: "zero-balance"`)입니다. 게임은 엔티티를 처음 읽을 때 저장소 파일 `src/shared/config/balance.json` 위에 브라우저 저장소 `zero:balance`를 필드 단위로 덮어 씁니다. 카드는 비용·희귀도·효과·출시, 무구는 에너지·쉬는 턴·효과·출시, 괴물은 체력, 전장은 효과 수치·판에 나옴, 보스는 장마다 후보, 오늘의 신화는 날짜별 시드입니다. 숨긴 카드·무구는 보상·도감·듀얼 덱에서 빠지지만 목록(`getCard`)에는 남아 이미 든 판을 이어 합니다. 망가진 값은 버리고(검사 `parseBalance`) 원래 수치로 돌아갑니다. `shared/lib/balance`는 공용 `index.js`로 다시 내보내지 않고 바로 가져옵니다(다시 내보내면 첫 화면 묶음이 잘게 나뉨).
 - **운영 반영:** 백오피스 「데이터」의 내보내기 JSON(저장소 파일과 같은 모양)을 `src/shared/config/balance.json`에 넣어 PR로 병합하면 배포와 함께 모두에게 반영됩니다. 서버·DB·비밀값은 없습니다(브라우저 저장소 열쇠는 [연동](INTEGRATION.md#백오피스와-게임)). 여러 운영자가 실시간으로 함께 고쳐야 한다면 서버리스 함수와 무료 DB가 필요하므로 따로 결정합니다.
 - **지표:** 카드별 선택률·승률·판정은 데모 시드(카드 아이디의 시드 + 비용당 효과의 몫)로 만든 값입니다. 그 옆에 이 브라우저의 실제 기록을 함께 보입니다: 게임이 판이 끝날 때 기록(`zero:records`의 `cards`)에 카드마다 보상에 제시된 횟수·고른 횟수·마지막 덱에 든 판 수·이긴 판 수를 쌓고(`features/run/model/records.js`), 백오피스가 그것을 읽습니다(`realMetric`). 어느 쪽이 데모 값인지 화면 첫머리에 밝힙니다.
 - **디자인:** Studio Wøy 레퍼런스의 40px 액자 띠, Questrial 큰 제목과 옅은 그림자(7px 7px 16px), 겹친 작품 블록, 덮개가 덮었다 걷히는 블록 열기(0.5 s × 2, easeInOutQuint), 0.9 s로 밀려 드는 메뉴를 CSS로 옮겼습니다(`backoffice/src/app/styles`). 동작 줄이기에서는 움직임을 끕니다. 레퍼런스의 옅은 회색 글자(대비 약 3.5:1)는 같은 회색 계열 `#575757`(5.4:1)로 진하게 했습니다.
@@ -155,13 +155,21 @@ Ark에 아직 없는 전설의 영웅·인물은 `scripts/legends/`에서 먼저
 | 난이도             | `pnpm test`          | 자동 플레이어 100판의 승률이 3~40%이고 1장에서 절반 넘게 지지 않는지                                                                                                                                                                                                                             |
 | E2E                | `pnpm test:e2e`      | 프로덕션 빌드에서 한 판 흐름, 키보드 조작, 새로 고침 뒤 이어 하기, 모바일 가로 넘침, axe                                                                                                                                                                                                         |
 | 스토리             | `pnpm storybook`     | 카드 앞면, 무구, 유물, 머리글, 카드 상세, 그림(초점 자르기). addon-a11y로 접근성을 봅니다. `pnpm build`가 `dist/storybook`에 함께 빌드해 배포 주소의 `/storybook/index.html`로 열립니다. 이때 `public`은 복사하지 않고(`STORYBOOK_SHARED_PUBLIC`) 같은 주소에 있는 앱의 그림을 씁니다.           |
-| 번들 크기          | `pnpm size`          | 첫 화면에서 받는 묶음 전체(진입 묶음과 함께 받는 묶음)의 JS 115 kB, CSS 12 kB(gzip) 예산. `.size-limit.js`가 빌드 매니페스트로 묶음을 고름                                                                                                                                                       |
+| 번들 크기          | `pnpm size`          | 첫 화면에서 받는 묶음 전체(진입 묶음과 함께 받는 묶음)의 JS 115 kB, CSS 12 kB(gzip) 예산. 전장 3D 310 kB·피규어 3D 275 kB, 백오피스 JS 115 kB·CSS 8 kB도 함께 봅니다. `.size-limit.js`가 빌드 매니페스트로 묶음을 고름                                                                           |
 | Lighthouse         | `pnpm lhci`          | 처음 화면·도감·도움말을 데스크톱 기준 3번씩 재서 성능 90, 접근성 100, 권장 사항 95, SEO 90점과 LCP 2.5초·TBT 200ms·CLS 0.1 이하인지. `lighthouserc.json`                                                                                                                                         |
 | Lighthouse(휴대폰) | `pnpm lhci:mobile`   | 처음 화면을 휴대폰 기준(느린 4G·CPU 4배)으로 3번 재서 성능 90, 접근성 100점과 LCP 2.5초·TBT 200ms·CLS 0.1 이하인지. 데스크톱만 재면 글꼴이 늦게 와서 생기는 밀림을 놓칩니다. `lighthouserc.mobile.json`                                                                                          |
 
 커밋할 때는 Husky(`.husky/pre-commit`)가 lint-staged(`.lintstagedrc.json`)를 돌려 바뀐 파일에만 ESLint(--fix)·Stylelint(--fix)·Prettier를 적용합니다. `pnpm install`의 `prepare` 스크립트가 설치하고(`husky || true`라 CI·Git이 없는 환경에서도 실패하지 않음) `--no-verify`로 건너뛰지 않습니다.
 
 E2E는 동작 줄이기(`reducedMotion: "reduce"`) 환경에서 돕니다. 화면 전환 중 배경색이 바뀌는 사이에 명도 대비를 재는 오탐을 막고, 동작 줄이기 경로도 함께 검사합니다.
+
+### CI와 E2E 구성
+
+- CI(`.github/workflows/ci.yml`, PR·main 푸시, Ark 동기화에서도 호출)는 `pnpm check`의 단계를 부릅니다: 정적 검사(`static`, 커버리지 표를 실행 요약에 씀)와 빌드(`build`, 한 번)를 함께 돌리고, 그 빌드로 E2E 2조각(`e2e --shard`)과 Lighthouse 데스크톱·휴대폰을 함께 돌립니다. 문서만 바뀐 PR은 정적 검사만 돌립니다. 실패할 때만 리포트·차이 이미지를 7일 보관으로 올립니다.
+- 시각 회귀(`e2e/visual.spec.js`, `e2e/storybook.spec.js`)는 Linux에서만 비교합니다. 기준 이미지는 `pnpm test:visual:update` 또는 CI를 「시각 회귀 기준 이미지 다시 만들기」(`gh workflow run ci.yml --ref <브랜치> -f update_snapshots=true`)로 돌린 결과물 `visual-snapshots-*`로 만듭니다.
+- 백오피스 E2E: `e2e/backoffice.spec.js`가 오프라인으로 데모 입장 → 카드 수정 → 게임 반영, 숨김·초기화, 오류 초점, 메뉴 모달, 화면별 제목·axe, CSP를 봅니다.
+- 오프라인 검사: `e2e/offline.spec.js`가 localhost 밖 요청을 모두 막은 채 게임 모든 주소·도감 모든 탭·카드 상세·한 판과 듀얼 끝까지·백오피스 모든 화면이 내용과 함께 뜨고 axe 통과·바깥 요청 0건인지 봅니다. 배포본은 `E2E_BASE_URL=<주소>`, 포트는 `E2E_PORT`. 실행 중 Ark·Commons 등 바깥 API를 부르지 않습니다(자료는 `sync:ark`·`illustrations`로 미리 받아 커밋).
+- 서비스 워커: `pnpm build`가 `scripts/sw/build.mjs`로 `dist/sw.js`를 만들고 운영 빌드에서만 등록합니다. 한 번 방문한 뒤 인터넷 없이 열리는지는 `e2e/sw.spec.js`가 봅니다(다른 E2E는 `serviceWorkers: "block"`).
 
 ## 주석
 

@@ -23,6 +23,8 @@ axe 검사를 통과해도 KWCAG를 모두 지킨 것은 아니므로, 항목마
 | 5.4.1 전투 효과               | 떠오르는 숫자는 `aria-hidden` 장식이고, 같은 내용을 전투 기록과 `role="status"` 알림으로 전합니다.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | 8.2.1 웹 애플리케이션 접근성  | 네이티브 `<dialog>`, 고르기 버튼에 `aria-pressed`, 낼 수 없는 카드에 `aria-disabled`, 전투 결과는 `role="status"`로 알립니다. 알림 영역은 `index.html`에 처음부터 두고 내용만 바꾸며(`role="status"`와 겹치는 `aria-live`는 쓰지 않음), 같은 말을 두 영역에서 읽지 않게 대상 고르기 안내 줄은 보이는 안내만 맡습니다. 도감 구분은 `tablist`·`tab`(`aria-selected`, `aria-controls`)·`tabpanel`(`aria-labelledby`, `tabindex="0"`, 고르지 않은 패널은 `hidden`). 듀얼의 클래스 선택 상자는 `appearance: none`과 직접 그린 화살표(`aria-hidden`, `pointer-events: none`)로 화살표와 오른쪽 끝 사이를 글자와 왼쪽 끝 사이와 같게 둡니다. |
 
+자동 검사는 axe(Playwright E2E, Storybook addon-a11y)와 Lighthouse입니다. JSX가 없어 `eslint-plugin-jsx-a11y`는 쓰지 않습니다.
+
 ## 운영 백오피스
 
 `/backoffice/`도 같은 기준(WCAG 2.2·KWCAG 2.2)을 따르고 `e2e/backoffice.spec.js`가 화면마다 axe로 검사합니다. Lighthouse 접근성은 100점입니다(검색 엔진에 내보이지 않는 `noindex` 화면이라 SEO 점수는 기준에서 뺌).

@@ -6,7 +6,7 @@
 | ---- | ------ | ----------------------------------------------------------------------------------------------- | ------------------------------------------------ |
 | 운영 | `main` | https://zero-ryushin01.pages.dev/ · 백오피스 `/backoffice/` · Storybook `/storybook/index.html` | `.github/workflows/deploy.yml`(Cloudflare Pages) |
 
-PR 미리보기 배포는 만들지 않습니다. 2026-12-05 Vercel에서 Cloudflare Pages(프로젝트 `zero-ryushin01`)로 옮겼습니다.
+PR 미리보기 배포는 만들지 않습니다. 2026-12-05 Vercel(`zero-myth`)에서 Cloudflare Pages(프로젝트 `zero-ryushin01`)로 옮겼습니다.
 
 ## 배포 흐름
 

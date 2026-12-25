@@ -28,7 +28,7 @@
 
 ## 3D 모델 (피규어 게임)
 
-`pnpm models`(dev·build가 먼저 실행)가 폴더를 훑어 `src/widgets/battle-stage/model/models.generated.js`를 씁니다. 모델이 없는 인물·지형은 색 막대·육각기둥으로 그립니다.
+`pnpm models`(dev·build가 먼저 실행)가 폴더를 훑어 `src/widgets/battle-stage/model/models.generated.js`를 씁니다. 모델이 없는 인물·지형은 색 막대·육각기둥으로 그립니다. 다른 형식의 모델은 glTF로 바꿔서 넣고, 불러오는 도구(`@babylonjs/loaders`)는 모델이 있을 때만 받습니다.
 
 - 인물: `public/models/<인물 slug>/`에 glTF(`.glb` 또는 `.gltf`)를 넣습니다. 발이 원점, 위쪽이 +Y, 앞쪽이 glTF 기본 방향(+Z)이면 됩니다. 크기는 종류(신이 가장 큼)에 맞춰 줄이거나 늘리고, 옆으로 긴 모델은 칸 폭을 넘지 않게 줄입니다. 두 편이 서로 마주 보게 돌려 세웁니다.
 - 육각 칸: `public/tiles/<지형>/`에 glTF를 넣습니다. 지형은 `plain`(평지), `forest`(숲), `water`(물), `high`(높은 곳), `wall`(벽), `shrine`(신전), `rift`(공허의 균열), `lava`(용암), `swamp`(늪), `void`(공허), `snare`(얽힘), `spring`(샘)입니다.
