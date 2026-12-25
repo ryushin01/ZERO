@@ -1,0 +1,39 @@
+name: Ark 동기화 다시 돌리기
+
+# macOS 실행기는 GitHub 쪽 자리가 모자라면 15분을 기다리다 작업을 받지 못하고 실패합니다
+# ("The job was not acquired by Runner …", 2026-12-23·24 예약 실행 두 번).
+# 코드 문제가 아니라서, 그 까닭으로 멈춘 실행만 두 번까지 자동으로 다시 돌립니다(다시 돌 때는 Intel 실행기).
+# 시험 실패나 사람이 누른 취소는 다시 돌리지 않습니다.
+on:
+  workflow_run:
+    workflows: [Ark 동기화]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+
+jobs:
+  retry:
+    # 실패·취소로 끝났고, 최대 3번째 시도까지만 봅니다.
+    if: contains(fromJSON('["failure", "cancelled"]'), github.event.workflow_run.conclusion) && github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 실행기 부족으로 멈춘 작업이면 다시 실행
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          # 이번 시도에서 멈춘 작업들의 주석(annotation)에 실행기 부족 문구가 있는지 봅니다.
+          jobs=$(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs" --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled") | .id')
+          for job in $jobs; do
+            if gh api "repos/$REPO/check-runs/$job/annotations" --jq '.[].message' | grep -q 'not acquired by Runner'; then
+              echo "작업 $job: 실행기를 받지 못함 → 멈춘 작업만 다시 실행"
+              gh run rerun "$RUN_ID" --repo "$REPO" --failed
+              exit 0
+            fi
+          done
+          echo "실행기 부족이 아니라 다시 돌리지 않습니다."

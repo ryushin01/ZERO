@@ -31,7 +31,8 @@ jobs:
   sync:
     name: Ark에서 가져오기
     # Ark 자료 그림 줄이기(sips)와 새 그림의 초점 찾기(Vision)가 macOS 도구라 macOS에서 돌립니다.
-    runs-on: macos-latest
+    # Apple Silicon 실행기를 받지 못해 다시 돌 때(sync-ark-retry.yml)는 자리가 따로인 Intel 실행기를 씁니다.
+    runs-on: ${{ github.run_attempt > 1 && 'macos-26-intel' || 'macos-latest' }}
     outputs:
       changed: ${{ steps.diff.outputs.changed }}
       sha: ${{ steps.commit.outputs.sha }}

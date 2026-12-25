@@ -24,6 +24,7 @@
 ## 자주 만나는 문제
 
 - **Ark 동기화가 멈춰 `sync/ark` PR이 열려 있음:** 새 짝에 효과가 없거나 새 계열에 신화권이 없을 때입니다. 규칙(`docs/card-rules.md`)을 더하는 PR을 따로 올립니다. Ark 데이터는 고치지 않습니다.
+- **Ark 동기화가 15분 만에 "The job was not acquired by Runner"로 실패:** GitHub의 macOS 실행기 자리가 모자란 것이고 코드 문제가 아닙니다. `sync-ark-retry.yml`이 Intel 실행기(`macos-26-intel`)로 두 번까지 다시 돌립니다. 그래도 실패하면 `gh run rerun <실행 번호> --failed`로 다시 돌리거나 다음 날 예약 실행을 기다립니다.
 - **Ark 동기화 뒤 배포가 안 됨:** `GITHUB_TOKEN` 푸시는 다른 워크플로를 깨우지 않아 `sync-ark.yml`이 `deploy.yml`을 직접 부릅니다. 실패하면 `gh workflow run deploy.yml`로 다시 돌립니다.
 - **시각 회귀 불일치:** Linux에서만 비교합니다. `pnpm test:visual:update`(Docker) 또는 CI의 「시각 회귀 기준 이미지 다시 만들기」로 갱신합니다.
 - **처음 화면에 "이 브라우저에 저장하지 못하고 있습니다" 안내:** `localStorage` 쓰기가 실패한 것입니다(용량 초과, 저장소 차단). 사용자는 도움말의 설정에서 기록을 파일로 내려받고, 사이트 데이터를 비우거나 저장을 허용하면 안내가 사라집니다(`shared/lib/storage.js`의 `failed`).
