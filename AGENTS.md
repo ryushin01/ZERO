@@ -97,7 +97,7 @@ pnpm dev   # http://localhost:5173
 - Cloudflare Pages 프로젝트 `zero-ryushin01`(https://zero-ryushin01.pages.dev/). `.github/workflows/deploy.yml`이 main 푸시 때 `pnpm build` 뒤 `wrangler pages deploy dist`로 올리고 운영 주소(`/`, `/backoffice/`, `/storybook/index.html`, `/sw.js`)가 열리는지 확인합니다(시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`). PR 미리보기는 만들지 않습니다. 2026-12-05 Vercel(`zero-myth`)에서 옮김.
 - 응답 헤더는 `public/_headers`(빌드하면 `dist/_headers`)에 둡니다. Pages는 `/storybook/`·`/backoffice/`의 `index.html`을 알아서 돌려주므로 리디렉션 규칙은 두지 않습니다(넣으면 `index.html`을 떼는 Pages 동작과 맞물려 무한 반복).
 - 데모 모드: 별도 플래그 없이 늘 브라우저 저장소만 씁니다. 백오피스도 서버·DB·비밀값 없이 `zero:balance`에만 씁니다.
-- `sync-ark.yml`: 매일 한국 시각 새벽 4시(또는 `gh workflow run sync-ark.yml`, `repository_dispatch: ark-updated`) Ark를 받아 바뀌면 `sync/ark` PR을 열고, CI 전체를 통과하면 검사한 커밋을 main에 fast-forward로 올리고 `deploy.yml`을 불러 운영에 배포합니다. 실패하면 PR을 열어 둡니다.
+- `sync-ark.yml`: 매일 한국 시각 새벽 4시(또는 `gh workflow run sync-ark.yml`, `repository_dispatch: ark-updated`) Ark를 받아 바뀌면 `sync/ark` PR을 열고, CI 전체를 통과하면 검사한 커밋을 main에 fast-forward로 올리고 `deploy.yml`을 불러 운영에 배포합니다. 실패하면 PR을 열어 둡니다. macOS 실행기를 받지 못해 멈추면 `sync-ark-retry.yml`이 Intel 실행기로 두 번까지 다시 돌립니다.
 - 배포 뒤 `gh run list -w deploy.yml`로 병합 커밋의 배포(주소 확인 단계 포함)가 성공했는지, 백오피스 데모 입장이 되는지 확인합니다.
 - 릴리스는 만들지 않습니다(버전 고정). 백업 `bash ~/Documents/Archive/Backup/backup.sh`는 태그가 아니라 기본 브랜치 최신 커밋을 `<커밋 시각>_<짧은 해시>` 폴더로 받습니다.
 - 보관함 계획 문서: `~/Documents/Obsidian Vault/01_Projects/ZERO/ZERO v1.0.0 고도화 계획.md`. 진행 기록을 날짜와 함께 남깁니다.
