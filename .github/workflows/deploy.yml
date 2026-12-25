@@ -43,3 +43,11 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # 올린 뒤 게임·백오피스·Storybook·서비스 워커가 실제로 열리는지 봅니다. 업로드는 됐는데 404·빈 응답이면 여기서 실패합니다.
+      - name: 운영 주소 확인
+        run: |
+          for path in / /backoffice/ /storybook/index.html /sw.js; do
+            curl --fail --silent --show-error --location --retry 5 --retry-delay 10 --retry-all-errors \
+              --output /dev/null "https://zero-ryushin01.pages.dev$path"
+            echo "200 $path"
+          done
