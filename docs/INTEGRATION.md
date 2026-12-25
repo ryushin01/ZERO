@@ -20,14 +20,7 @@ Ark는 신화 자료의 원본입니다. ZERO는 자료를 고치지 않고 그�
 
 ### 가져오는 것
 
-| Ark의 자료                    | ZERO에 놓이는 곳                                          | 쓰는 곳                     |
-| ----------------------------- | --------------------------------------------------------- | --------------------------- |
-| 신화 계열, 신·영웅·몬스터     | `src/entities/figure/data/pantheons.json`, `figures.json` | 카드, 세력, 도감            |
-| 신 소개, 소장 자료 그림 정보  | `figure/data/summaries.json`, `art.json`                  | 카드 상세(따로 받음)        |
-| 계보, 현대 작품               | `figure/data/genealogy.json`, `works.json`                | 도감의 계보 탭, 카드 상세   |
-| 유물(이름·종류·주인)과 이야기 | `src/entities/armament/data/relics.json`, `lore.json`     | 무구, 도감의 무구 이야기    |
-| 탈것·동반자 짝                | `src/entities/bond/data/bonds.json`                       | 장착, 카드 상세             |
-| 자료 그림의 Commons 원본      | `scripts/illustrations/picks.json`                        | `pnpm illustrations`의 후보 |
+Ark의 자료(신화 계열, 신·영웅·몬스터, 소개·소장 자료, 계보·현대 작품, 유물과 이야기, 탈것·동반자 짝, 자료 그림의 Commons 원본)가 ZERO의 어느 파일에 놓이고 어디에 쓰이는지는 [개발 가이드의 표](DEVELOPMENT.md#ark-데이터-동기화)에 있습니다.
 
 ### 흐름
 
