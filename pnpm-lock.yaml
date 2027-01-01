@@ -265,8 +265,8 @@ importers:
         specifier: 14.3.0
         version: 14.3.0
       steiger:
-        specifier: 0.11.0
-        version: 0.11.0(typescript@7.1.2)(vitest@5.1.2)
+        specifier: 0.11.1
+        version: 0.11.1(typescript@7.1.2)(vitest@5.1.2)
       storybook:
         specifier: 11.1.0
         version: 11.1.0(prettier@3.10.3)(react@19.3.1)
@@ -931,6 +931,9 @@ packages:
 
   '@feature-sliced/filesystem@3.1.1':
     resolution: {integrity: sha512-P3WpHkOqdH4572ZhTfeg/Sbw0qkIuMw0QcLyTUygfwTZg1yd7hIv8QDYbhTddNTiFDgBRJTrYw/s6r2hnlo6Tw==}
+
+  '@feature-sliced/steiger-plugin@0.10.0':
+    resolution: {integrity: sha512-JurWc8X0aNMDmATZk8rQWR4y3siU8IHq5KML9wFmxr5y/YwbouVnqDNGIAC2Gw6JANKox0YaExqFaSii00+Qkw==}
 
   '@feature-sliced/steiger-plugin@0.9.0':
     resolution: {integrity: sha512-C7x96jHaGGsxKckda9l0e44f4U+1YdjhYLJWc/eQtAG3UK5b8rTwKhffCg/0Zl09JsTCk1eDziDolVMb3j673g==}
@@ -2332,10 +2335,6 @@ packages:
     resolution: {integrity: sha512-hsBTNUqQTDwkWtcdYI2i06Y/nUBEsNEDJKjWdigLvegy8kDuJAS8uRlpkkcQpyEXL0Z/pjDy5HBmMjRCJ2gq+g==}
     engines: {node: '>= 4'}
 
-  ignore@7.0.14:
-    resolution: {integrity: sha512-wCBiZ77u1tuWde6G/nfOtLaCTYcFDU5yCzARzK10y+rLhzYoL7a7yEemcopcc2Mzow7gZOIjnV2ym1NYmdiJOQ==}
-    engines: {node: '>= 4'}
-
   ignore@7.0.18:
     resolution: {integrity: sha512-bI/oTzsM5+A0ZoAToYlhqkGAsbmxf8P2umUxhZXW12h2OzBYmy5BqRITFzd7FIzbS7fK15X4t6JmyzXgzdel+g==}
     engines: {node: '>= 4'}
@@ -3190,8 +3189,8 @@ packages:
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
 
-  steiger@0.11.0:
-    resolution: {integrity: sha512-G2iKarsCOBMV1TGNP4XZPEIl34/JnLfk1cdcjr65gtcIksyU39TLw6USS92VQ0PsZFmFnod+wehp4+puK9QbyQ==}
+  steiger@0.11.1:
+    resolution: {integrity: sha512-ACXN6AWDgWOFV98pzoVZLV8r680bkKeihxdLNMdTFkksp6d5J7d9rJhXJKYjTElO6jWg48C+WnhMPS0DxBKqZQ==}
     engines: {node: '>=22.18.0'}
     hasBin: true
 
@@ -4195,6 +4194,18 @@ snapshots:
   '@feature-sliced/filesystem@3.1.1':
     dependencies:
       typescript: 5.9.3
+
+  '@feature-sliced/steiger-plugin@0.10.0(typescript@7.1.2)(vitest@5.1.2)':
+    dependencies:
+      '@feature-sliced/filesystem': 3.1.1
+      '@steiger/toolkit': 0.2.4(vitest@5.1.2)
+      fastest-levenshtein: 1.0.16
+      pluralize: 8.0.0
+      tsconfck: 3.1.6(typescript@7.1.2)
+      web-tree-sitter: 0.26.13
+    transitivePeerDependencies:
+      - typescript
+      - vitest
 
   '@feature-sliced/steiger-plugin@0.9.0(typescript@7.1.2)(vitest@5.1.2)':
     dependencies:
@@ -5366,7 +5377,7 @@ snapshots:
     dependencies:
       '@sindresorhus/merge-streams': 4.0.0
       fast-glob: 3.3.3
-      ignore: 7.0.14
+      ignore: 7.0.18
       is-path-inside: 4.0.0
       micromatch: 4.0.8
       slash: 5.1.0
@@ -5441,8 +5452,6 @@ snapshots:
   ieee754@1.2.1: {}
 
   ignore@5.3.2: {}
-
-  ignore@7.0.14: {}
 
   ignore@7.0.18: {}
 
@@ -6400,10 +6409,10 @@ snapshots:
 
   std-env@4.3.0: {}
 
-  steiger@0.11.0(typescript@7.1.2)(vitest@5.1.2):
+  steiger@0.11.1(typescript@7.1.2)(vitest@5.1.2):
     dependencies:
       '@clack/prompts': 0.9.1
-      '@feature-sliced/steiger-plugin': 0.9.0(typescript@7.1.2)(vitest@5.1.2)
+      '@feature-sliced/steiger-plugin': 0.10.0(typescript@7.1.2)(vitest@5.1.2)
       chokidar: 4.0.3
       cosmiconfig: 10.0.1
       effector: 23.4.4
