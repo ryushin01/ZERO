@@ -2,6 +2,11 @@
 
 > 1.2.3부터 버전을 1.2.3으로 고정합니다. 이후의 변경은 버전을 올리지 않고 날짜(`## 2026-11-16`)로 적으며, 릴리스 태그도 새로 만들지 않습니다.
 
+## 2027-01-01
+
+- 변경: 의존성 묶음 갱신(Dependabot #164·#165·#166·#167을 ryushin01 커밋으로 다시 만듦): `storybook`·`@storybook/addon-a11y`·`@storybook/html-vite` 11.1.0, `steiger` 0.11.0, `@feature-sliced/steiger-plugin` 0.9.0, `globals` 17.15.1, `lint-staged` 17.7.1, `stylelint` ^18.3.0, `vite` 8.4.6, `@sentry/browser` 11.29.0
+- 수정: `minimatch` 덮어쓰기 하한을 11.0.31로 올림(하위 `@isaacs/nonrecursive-glob-match`는 공개 24시간이 지난 1.1.14)
+
 ## 2026-12-25
 
 - 추가: 배포 워크플로(`deploy.yml`)가 Cloudflare Pages에 올린 뒤 운영 주소(`/`, `/backoffice/`, `/storybook/index.html`, `/sw.js`)가 열리는지 확인함. 열리지 않으면 배포 실행이 실패로 남습니다(2026-12-24 감사 반영)
