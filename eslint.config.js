@@ -6,7 +6,16 @@ import globals from "globals";
 
 export default [
   // 검사하지 않는 폴더(빌드 결과물·리포트). "!.storybook": 점으로 시작하는 폴더는 기본으로 빠지므로 다시 넣습니다.
-  { ignores: ["dist", "storybook-static", "test-results", "playwright-report", "!.storybook"] },
+  {
+    ignores: [
+      "dist",
+      "storybook-static",
+      "test-results",
+      "playwright-report",
+      "!.storybook",
+      "src/pages/skirmish/lib/blackhole/{base,scene}.js",
+    ],
+  },
   // ESLint가 권하는 기본 규칙(쓰지 않는 변수, 정의하지 않은 이름 등)
   js.configs.recommended,
   // 서식(들여쓰기·따옴표)은 Prettier가 맡으므로, 서식과 겹치는 ESLint 규칙을 끕니다.

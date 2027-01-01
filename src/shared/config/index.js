@@ -29,6 +29,10 @@ export const STORAGE_KEYS = {
   skirmishPass: "zero:skirmish-pass",
   // 피규어 게임의 판 결과 집계(백오피스 지표가 읽음)
   skirmishStats: "zero:skirmish-stats",
+  // 피규어 게임의 블랙홀 인트로: "skip"이면 다음부터 인트로 없이 들어갑니다.
+  skirmishIntro: "zero:skirmish-intro",
+  // 그 인트로의 동굴 벽에 남긴 내 손자국(자리·기울기·크기)
+  skirmishHands: "zero:skirmish-hands",
   // 설정(움직임 켜기·끄기)
   settings: "zero:settings",
   // 여러 판에 걸친 기록(만난 신, 판 수, 승리 수)

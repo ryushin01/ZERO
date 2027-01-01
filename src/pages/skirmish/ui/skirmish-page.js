@@ -68,6 +68,8 @@ import { ARMS_PER_UNIT, armsOf, gearPoints, gearText, KIND_LABEL, kindOf, points
 import { STORAGE_KEYS } from "#shared/config/index.js";
 import { ELEMENTS, h, randomSeed, renameLegacyIds, srOnly, storage } from "#shared/lib/index.js";
 import { hideBoard, showBoard } from "#widgets/battle-stage/index.js";
+import { isBlackholeSkipped } from "../model/intro-visit.js";
+import { canShowBlackhole, mountBlackholeIntro } from "./blackhole/blackhole-intro.js";
 import "./skirmish-page.css";
 
 /**
@@ -499,6 +501,9 @@ function setupView(ctx) {
       // 2인 대전은 같은 후보를 놓고 번갈아 뽑아 군단을 짤 수도 있습니다.
       mode === "versus"
         ? h("button", { type: "button", class: "button", "data-action": "sk-draft" }, "드래프트로 군단 뽑기")
+        : null,
+      canShowBlackhole()
+        ? h("button", { type: "button", class: "button button--quiet", "data-action": "sk-intro" }, "인트로 다시 보기")
         : null,
       h("a", { href: "#/", class: "button button--quiet" }, "처음 화면으로"),
     ),
@@ -1121,6 +1126,24 @@ function view(ctx) {
   return playView(ctx, state);
 }
 
+// ── 인트로 ────────────────────────────────────────────────────────────────
+
+/** 이번에 들어와서 인트로를 이미 다뤘는지(보였거나 건너뜀) */
+let introSeen = false;
+/** @type {(() => void) | null} */
+let closeIntro = null;
+
+/** 블랙홀 인트로를 보입니다. 끝까지 가면 마지막으로 머문 세계의 판을 골라 둡니다. @param {Ctx} ctx */
+function playIntro(ctx) {
+  closeIntro = mountBlackholeIntro({
+    motion: ctx.settings.motion !== "off",
+    onClose: (boardId) => {
+      closeIntro = null;
+      if (boardId) ctx.setUi({ boardId });
+    },
+  });
+}
+
 // ── 동작 ──────────────────────────────────────────────────────────────────
 
 /**
@@ -1193,8 +1216,22 @@ export const skirmishPage = {
       : "skirmish:setup";
   },
   view,
-  // 화면을 떠나면 3D 판을 멈춥니다.
-  mount: () => () => hideBoard(),
+  // 피규어 게임에 들어오면 블랙홀 인트로를 먼저 보입니다. 화면을 떠나면 인트로를 치우고 3D 판을 멈춥니다.
+  mount: (ctx) => {
+    if (unlocked() && !introSeen) {
+      introSeen = true;
+      // 두던 판이 있으면(이어 하기) 인트로 없이 바로 판을 엽니다.
+      if (!stateOf(ctx) && !isBlackholeSkipped() && canShowBlackhole()) playIntro(ctx);
+    }
+    return () => {
+      hideBoard();
+      // 이 화면 안에서 고르기 → 판으로 넘어갈 때도 불리므로, 다른 화면으로 떠났을 때만 처음으로 되돌립니다.
+      if (window.location.hash.startsWith("#/skirmish")) return;
+      introSeen = false;
+      closeIntro?.();
+      closeIntro = null;
+    };
+  },
   afterRender: (ctx, main) => {
     const state = unlocked() ? stateOf(ctx) : null;
     if (state?.phase !== "play") {
@@ -1293,6 +1330,7 @@ export const skirmishPage = {
       armies[Number(el.dataset.side)] = null;
       ctx.setUi({ armies });
     },
+    "sk-intro": (ctx) => playIntro(ctx),
     "sk-start"(ctx) {
       const mode = modeOf(ctx);
       const armies = mode === "versus" ? [armyOf(ctx, 0), armyOf(ctx, 1)] : [armyOf(ctx, 0)];

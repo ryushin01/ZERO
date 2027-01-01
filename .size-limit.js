@@ -101,6 +101,13 @@ export default [
     gzip: true,
     limit: "275 kB",
   },
+  // 피규어 게임의 블랙홀 인트로: 인트로를 볼 때만 받는 장면 코드(입자를 만드는 일꾼은 따로).
+  {
+    name: "피규어 게임 인트로 JS (인트로를 볼 때 받음)",
+    path: battleStage("pages/skirmish/lib/blackhole/scene.js"),
+    gzip: true,
+    limit: "145 kB",
+  },
   // 서버가 glb를 압축해 보내지 않을 수 있으므로 압축하지 않은 파일 크기로 잽니다.
   ...(tiles.length
     ? [

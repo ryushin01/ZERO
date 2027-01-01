@@ -37,10 +37,18 @@ export default defineConfig({
     serviceWorkers: "block",
 
     // 테스트를 시작할 때 브라우저 저장소에 미리 넣어 둘 값.
-    // 입장 인트로는 e2e/intro.spec.js에서만 봅니다. 다른 검사는 "다음부터 건너뛰기"로 저장한 방문자처럼 시작합니다.
+    // 입장 인트로는 e2e/intro.spec.js에서만, 피규어 게임의 블랙홀 인트로는 e2e/skirmish-intro.spec.js에서만 봅니다. 다른 검사는 "다음부터 건너뛰기"로 저장한 방문자처럼 시작합니다.
     storageState: {
       cookies: [],
-      origins: [{ origin: new URL(BASE_URL).origin, localStorage: [{ name: "zero:intro", value: '"skip"' }] }],
+      origins: [
+        {
+          origin: new URL(BASE_URL).origin,
+          localStorage: [
+            { name: "zero:intro", value: '"skip"' },
+            { name: "zero:skirmish-intro", value: '"skip"' },
+          ],
+        },
+      ],
     },
   },
   // 같은 테스트를 돌릴 기기 목록. 휴대폰(Pixel 7)은 이름에 @mobile이 든 테스트만 돌립니다(grep).

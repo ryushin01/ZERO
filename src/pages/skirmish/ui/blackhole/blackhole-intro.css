@@ -1,0 +1,879 @@
+/*
+ * 피규어 게임의 블랙홀 인트로. 레퍼런스(zero.humanisedigital.com)의 배치·글자 크기·색·움직임 값을 그대로 옮겼습니다.
+ * 그림은 모두 canvas가 그리고, 여기서는 글자·단추와 문 앞의 빛나는 원만 꾸밉니다.
+ * 상태는 .bh에 붙는 클래스로 압니다: gate 문 앞 · ask 준비됨 · want 미리 누름 · on 장면 · m3 입체 · say 글 보임 · tall 세로 화면
+ */
+@import url("@fontsource/jetbrains-mono/latin-400.css");
+
+.has-blackhole,
+.has-blackhole body {
+  overflow: hidden;
+}
+
+.bh {
+  --c: #ffd9a8;
+  --mono: "JetBrains Mono", "ZeroSerif", ui-monospace, monospace;
+  --serif: "Alegreya SC", "ZeroSerif", serif;
+  --side: clamp(22px, 2.8vw, 60px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  background: #000;
+  color: #efe8dc;
+  font: 300 16px/1.5 var(--serif);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bh.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+}
+
+.bh button {
+  border: 0;
+  background: none;
+  color: #efe8dc;
+  cursor: pointer;
+}
+
+.bh__canvas,
+.bh__lines {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.bh__lines {
+  pointer-events: none;
+}
+
+/* 움직임 줄이기: 세계 사이를 날지 않고 짧게 흐렸다가 바꿉니다. */
+.bh__canvas,
+.bh__lines,
+.bh__words {
+  transition: opacity 0.18s linear;
+}
+
+.bh.is-fading .bh__canvas,
+.bh.is-fading .bh__lines,
+.bh.is-fading .bh__words {
+  opacity: 0;
+}
+
+/* ── 글 ── */
+.bh__words {
+  position: fixed;
+  bottom: calc(var(--safe-bottom) + clamp(22px, 3.4vh, 38px));
+  opacity: var(--q, 1);
+  text-shadow:
+    0 0 16px #000,
+    0 0 4px rgb(0 0 0 / 80%);
+  pointer-events: none;
+}
+
+.bh__words > * {
+  margin: 0;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.45s,
+    transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.bh.say .bh__words > * {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 1s calc(0.08s * var(--i) + 0.1s),
+    transform 1.3s calc(0.08s * var(--i) + 0.1s) cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.bh__words--at {
+  left: var(--side);
+}
+
+.bh__words--say {
+  right: var(--side);
+  max-width: min(33vw, 360px);
+  text-align: right;
+}
+
+.bh__when,
+.bh__note {
+  color: rgb(239 232 220 / 62%);
+  font: 400 12px/1.6 var(--mono);
+  letter-spacing: 0.3px;
+}
+
+.bh__when {
+  color: var(--c);
+}
+
+.bh__name {
+  margin: 3px 0 2px;
+  color: #fff8ee;
+  font: 300 clamp(12px, 0.86vw, 14px) / 1.4 var(--serif);
+  letter-spacing: 0.2em;
+}
+
+.bh__line {
+  color: rgb(255 248 238 / 90%);
+  font-size: 12px;
+  line-height: 1.5;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+
+/* ── 문 앞의 원: 기다리는 동안 빛이 돌고, 준비되면 닫힙니다. 모두 transform·opacity로만 움직여 불러오는 동안에도 끊기지 않습니다. ── */
+.bh__door {
+  --s: clamp(150px, 22vmin, 210px);
+
+  position: fixed;
+  top: 46%;
+  left: 50%;
+  z-index: 1;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2);
+  pointer-events: none;
+  animation: bh-door 0.9s ease-out both;
+}
+
+@keyframes bh-door {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+.bh__door i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    rgb(255 226 186 / 0%) 8%,
+    rgb(255 214 164 / 10%) 40%,
+    rgb(255 236 208 / 95%) 99.4%,
+    rgb(255 255 255 / 100%)
+  );
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.2px), #000 calc(100% - 1.4px));
+  animation: bh-round 2.4s linear infinite;
+}
+
+@keyframes bh-round {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.bh__door i + i {
+  background: #ffe6c6;
+  opacity: 0.1;
+  animation: none;
+  transition: opacity 1s;
+}
+
+.bh__door::after {
+  position: absolute;
+  inset: -9%;
+  border-radius: 50%;
+  background: radial-gradient(farthest-side, transparent 78%, rgb(255 178 104 / 20%) 84.6%, transparent 94%);
+  content: "";
+  opacity: 0.35;
+  transition: opacity 1s;
+}
+
+.bh.ask .bh__door i + i {
+  opacity: 0.85;
+}
+
+.bh.ask .bh__door::after {
+  opacity: 1;
+  animation: bh-breath 3.4s ease-in-out infinite;
+}
+
+@keyframes bh-breath {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.bh__door b {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 120px;
+  height: 120px;
+  margin: -60px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fffaf0 0 2%,
+    rgb(255 214 160 / 75%) 5%,
+    rgb(255 150 76 / 16%) 26%,
+    transparent 62%
+  );
+  opacity: 0;
+  scale: 0.3;
+}
+
+/* 들어가기를 누르면 원이 한 점으로 닫힙니다. */
+.bh .bh__door.in {
+  animation: none;
+}
+
+.bh .bh__door.in > i {
+  opacity: 1;
+  scale: 0.004;
+  transition: scale 0.5s cubic-bezier(0.6, 0, 0.9, 0.35);
+}
+
+.bh .bh__door.in::after {
+  opacity: 0;
+  scale: 0.05;
+  transition:
+    scale 0.5s cubic-bezier(0.6, 0, 0.9, 0.35),
+    opacity 0.45s;
+}
+
+.bh .bh__door.in b {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 0.3s 0.2s,
+    scale 0.32s 0.2s cubic-bezier(0.3, 0, 1, 0.6);
+}
+
+.bh .bh__door.gone {
+  visibility: hidden;
+}
+
+.bh.on .bh__door {
+  display: none;
+}
+
+.bh .bh__go {
+  position: fixed;
+  bottom: max(44px, calc(8vh + var(--safe-bottom)));
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 999px;
+  color: rgb(255 248 238 / 86%);
+  font: 400 12px/1 var(--mono);
+  letter-spacing: 0.3px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity 0.35s;
+}
+
+.bh.gate .bh__go {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.6s;
+}
+
+.bh.want .bh__go {
+  opacity: 0.4;
+}
+
+.bh__go b {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 22px 13px 18px;
+  border-radius: 999px;
+  background: rgb(6 5 4 / 46%);
+  box-shadow: inset 0 0 0 1px rgb(255 240 220 / 10%);
+  font-weight: 400;
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+
+.bh__go i {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--c);
+  border-radius: 50%;
+  transition:
+    background 0.4s,
+    box-shadow 0.6s;
+}
+
+.bh__go i::after {
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--c);
+  border-radius: 50%;
+  content: "";
+  animation: bh-go 3.4s cubic-bezier(0.2, 0.6, 0.2, 1) infinite;
+}
+
+@keyframes bh-go {
+  0% {
+    opacity: 0.8;
+    transform: none;
+  }
+
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(4.2);
+  }
+}
+
+.bh__go span {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  color: rgb(239 232 220 / 50%);
+  font-size: 11px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, -4px);
+  transition:
+    opacity 0.5s,
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.bh__go:is(:hover, :focus-visible) span {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.bh__go:is(:hover, :focus-visible) i {
+  background: var(--c);
+  box-shadow: 0 0 14px var(--c);
+}
+
+.bh .bh__go:focus-visible {
+  outline: 1px solid var(--c);
+  outline-offset: 10px;
+}
+
+/* ── 위쪽 단추: 2D·3D 보기, 소리 ── */
+.bh .bh__view {
+  position: fixed;
+  top: calc(var(--safe-top) + 12px);
+  left: calc(var(--side) - 12px);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 17px 12px;
+  font: 400 12px/1 var(--mono);
+  letter-spacing: 0.35px;
+  text-shadow: 0 0 8px #000;
+  opacity: 0;
+  transition: opacity 1s;
+}
+
+.bh.on .bh__view {
+  opacity: 1;
+}
+
+.bh__view span {
+  opacity: 0.42;
+  transition:
+    opacity 0.5s,
+    color 0.5s;
+}
+
+.bh__view span:first-child,
+.bh.m3 .bh__view span:last-child {
+  color: var(--c);
+  opacity: 1;
+}
+
+.bh.m3 .bh__view span:first-child {
+  color: inherit;
+  opacity: 0.42;
+}
+
+.bh__view:hover span {
+  opacity: 0.85;
+}
+
+.bh__view i {
+  position: relative;
+  width: 26px;
+  height: 9px;
+}
+
+.bh__view i::before {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: rgb(239 232 220 / 30%);
+  content: "";
+}
+
+.bh__view i::after {
+  position: absolute;
+  top: 1px;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 10px var(--c);
+  content: "";
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.bh.m3 .bh__view i::after {
+  transform: translateX(19px);
+}
+
+.bh .bh__sound {
+  position: fixed;
+  top: calc(var(--safe-top) + 4px);
+  right: calc(var(--side) - 18px);
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border-radius: 50%;
+  opacity: 0;
+  touch-action: none;
+  transition: opacity 1s;
+}
+
+.bh__sound canvas {
+  display: block;
+  width: 60px;
+  height: 60px;
+  pointer-events: none;
+}
+
+.bh__sound span {
+  position: absolute;
+  top: 50%;
+  right: 64px;
+  font: 400 12px/1 var(--mono);
+  letter-spacing: 0.35px;
+  white-space: nowrap;
+  text-shadow:
+    0 0 10px #000,
+    0 0 3px #000;
+  opacity: 0;
+  transform: translate(6px, -50%);
+  pointer-events: none;
+  transition:
+    opacity 0.4s,
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.bh__sound.open span {
+  opacity: 0.8;
+  transform: translate(0, -50%);
+}
+
+.bh.on .bh__sound {
+  opacity: 0.9;
+}
+
+.bh .bh__sound:hover {
+  opacity: 1;
+}
+
+.bh:not(.on) :is(.bh__view, .bh__sound) {
+  pointer-events: none;
+}
+
+.bh :is(.bh__view, .bh__sound, .bh__dot, .bh__skip):focus-visible {
+  outline: 1px solid var(--c);
+  opacity: 1;
+}
+
+/* ── 왼쪽 세 점: 그 세계의 움직임·빛·모양을 키웁니다 ── */
+.bh__dots {
+  position: fixed;
+  top: 50%;
+  left: calc(var(--side) - 10px);
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transition: opacity 0.9s;
+}
+
+.bh__dots.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.bh__dots.away {
+  opacity: 0.12;
+}
+
+.bh .bh__dot {
+  --k: #fff;
+  --a: 0;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  height: 36px;
+  padding: 0 14px 0 10px;
+  color: rgb(239 232 220 / 62%);
+  font: 400 12px/1 var(--mono);
+  letter-spacing: 0.3px;
+  text-align: left;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.bh .bh__dots:not(.near) .bh__dot {
+  color: rgb(239 232 220 / 86%);
+}
+
+.bh__dot i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--k);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--k) calc(var(--a) * 100%), transparent);
+  opacity: 0.7;
+  transition:
+    background 0.4s,
+    box-shadow 0.6s,
+    opacity 0.4s,
+    transform 0.4s;
+}
+
+.bh__dot span {
+  white-space: nowrap;
+  text-shadow:
+    0 0 10px #000,
+    0 0 3px #000;
+  opacity: 0.62;
+  transition:
+    opacity 0.5s,
+    color 0.4s;
+}
+
+.bh__dots.near span,
+.bh__dot:focus-visible span {
+  opacity: 1;
+}
+
+.bh .bh__dot:hover,
+.bh .bh__dot.up {
+  color: #fff8ee;
+}
+
+.bh__dot:hover i {
+  opacity: 1;
+  transform: scale(1.25);
+}
+
+.bh__dot.up i {
+  box-shadow: 0 0 calc(4px + 16px * var(--a)) calc(2px * var(--a)) var(--k);
+  opacity: 1;
+}
+
+.bh__dot::before,
+.bh__dot::after {
+  position: absolute;
+  bottom: 6px;
+  left: 31px;
+  width: 112px;
+  height: 1px;
+  content: "";
+  opacity: 0;
+  transform-origin: 0 50%;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.bh__dot::before {
+  background: rgb(239 232 220 / 26%);
+}
+
+.bh__dot::after {
+  background: var(--k);
+  box-shadow: 0 0 6px var(--k);
+  transform: scaleX(var(--a));
+}
+
+.bh__dots.near .up::after,
+.bh__dot:is(:hover, .act, :focus-visible)::before,
+.bh__dot:is(:hover, .act, :focus-visible)::after {
+  opacity: 1;
+}
+
+.bh__dots.near .bh__dot {
+  min-width: 156px;
+}
+
+/* ── 지금 쓸 수 있는 글쇠 ── */
+.bh__keys {
+  position: fixed;
+  bottom: calc(var(--safe-bottom) + clamp(20px, 3vh, 32px));
+  left: 50%;
+  display: flex;
+  gap: 20px;
+  color: rgb(239 232 220 / 66%);
+  font: 400 11px/1 var(--mono);
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  text-shadow:
+    0 0 8px #000,
+    0 0 3px #000;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  pointer-events: none;
+  transition:
+    opacity 0.3s,
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.bh__keys.o {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition:
+    opacity 0.9s,
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.bh__keys span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bh__keys kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 1px solid rgb(239 232 220 / 26%);
+  border-radius: 5px;
+  background: rgb(8 6 6 / 55%);
+  color: rgb(255 248 238 / 86%);
+  font: 400 10px/1 var(--mono);
+  transition:
+    background 0.35s,
+    border-color 0.35s,
+    box-shadow 0.5s,
+    color 0.2s;
+}
+
+.bh__keys kbd:last-of-type {
+  margin-right: 5px;
+}
+
+.bh__keys kbd.n {
+  animation: bh-key 3.6s ease-in-out infinite;
+}
+
+@keyframes bh-key {
+  50% {
+    border-color: var(--c);
+    box-shadow: 0 0 12px -2px var(--c);
+  }
+}
+
+.bh__keys kbd.d {
+  border-color: var(--c);
+  background: var(--c);
+  box-shadow: 0 0 16px -2px var(--c);
+  color: #0b0706;
+  animation: none;
+  transition-duration: 0.04s;
+}
+
+/* ── 건너뛰기(원본에 없는 것): 2D·3D 단추 아래. 문 앞에서는 그 자리에 섭니다. ── */
+.bh__corner {
+  position: fixed;
+  top: calc(var(--safe-top) + 50px);
+  left: calc(var(--side) - 12px);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: 400 12px/1 var(--mono);
+  letter-spacing: 0.35px;
+  text-shadow: 0 0 8px #000;
+}
+
+.bh.gate .bh__corner {
+  top: calc(var(--safe-top) + 12px);
+}
+
+.bh .bh__skip {
+  padding: 16px 12px;
+  color: rgb(239 232 220 / 72%);
+  font: inherit;
+}
+
+.bh .bh__skip:hover {
+  color: #fff8ee;
+}
+
+.bh__remember {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 12px;
+  color: rgb(239 232 220 / 72%);
+  cursor: pointer;
+}
+
+.bh.gate .bh__remember {
+  display: flex;
+}
+
+.bh__remember input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--c);
+  color-scheme: dark;
+}
+
+/* 모두 부서져 조각만 떠 있는 동안에는 글과 단추를 걷었다가, 원이 생기면 천천히 돌아옵니다. */
+.bh.void :is(.bh__view, .bh__dots, .bh__keys, .bh__words--say, .bh__sound, .bh__corner) {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+}
+
+.bh.back :is(.bh__view, .bh__dots, .bh__keys, .bh__words--say, .bh__sound, .bh__corner) {
+  transition: opacity 2.2s cubic-bezier(0.33, 0, 0.2, 1);
+}
+
+/* ── 세로로 긴 화면(휴대폰) ── */
+.bh.tall .bh__words {
+  right: 22px;
+  left: 22px;
+  max-width: none;
+  text-align: left;
+}
+
+.bh.tall .bh__words--at {
+  bottom: calc(var(--safe-bottom) + 102px);
+}
+
+.bh.tall .bh__name {
+  font-size: 13px;
+}
+
+.bh.tall .bh__words--say {
+  top: calc(100% - var(--safe-bottom) - 92px);
+  bottom: auto;
+}
+
+.bh.tall .bh__line {
+  font-size: 13px;
+}
+
+.bh.tall .bh__go span,
+.bh.tall .bh__keys {
+  display: none;
+}
+
+.bh.tall .bh__dots {
+  inset: auto 22px calc(var(--safe-bottom) + 2px);
+  flex-direction: row;
+  justify-content: space-between;
+  transform: none;
+}
+
+.bh.tall .bh__dot {
+  justify-content: center;
+  gap: 9px;
+  width: auto;
+  min-width: 0;
+  height: 44px;
+  margin: 0 -10px;
+  padding: 0 10px;
+}
+
+.bh.tall .bh__dot span {
+  opacity: 0.78;
+}
+
+.bh.tall .bh__dot.act span {
+  opacity: 1;
+}
+
+.bh.tall .bh__dot i {
+  width: 9px;
+  height: 9px;
+}
+
+.bh.tall .bh__dot::before,
+.bh.tall .bh__dot::after {
+  bottom: 42px;
+  left: 10px;
+}
+
+.bh.tall .bh__dot:last-child::before,
+.bh.tall .bh__dot:last-child::after {
+  right: 10px;
+  left: auto;
+}
+
+.bh.tall .bh__dot:not(.act)::before,
+.bh.tall .bh__dot:not(.act)::after {
+  opacity: 0;
+}
+
+.bh.tall:not(.gate) .bh__corner {
+  top: calc(var(--safe-top) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+@media (width <= 1100px) {
+  .bh__keys {
+    gap: 12px;
+    font-size: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bh__door i,
+  .bh .bh__door::after,
+  .bh__keys kbd.n {
+    animation: none;
+  }
+
+  .bh__go i::after {
+    opacity: 0;
+    animation: none;
+  }
+
+  .bh__words > * {
+    transform: none;
+  }
+
+  .bh.is-leaving {
+    transition-duration: 0.18s;
+  }
+}
