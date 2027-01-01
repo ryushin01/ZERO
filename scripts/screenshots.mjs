@@ -346,7 +346,12 @@ async function startGreek(page) {
   const enter = page.getByRole("button", { name: "들어가기" });
   await enter.waitFor({ timeout: 60_000 });
   await enter.click();
-  await shot(page, "skirmish-intro", 9000);
+  // 3D 보기로 바꾸면 블랙홀을 비스듬히 내려다봅니다.
+  await page.waitForTimeout(7000);
+  await page.getByRole("button", { name: "입체로 보기" }).click();
+  await shot(page, "skirmish-intro", 6000);
+  await page.getByRole("button", { name: "입체로 보기" }).click();
+  await page.waitForTimeout(3000);
   await page.mouse.move(640, 20);
   await page.mouse.wheel(0, 120);
   await shot(page, "skirmish-intro-world", 5000);
