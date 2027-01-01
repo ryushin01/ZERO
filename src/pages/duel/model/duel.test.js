@@ -106,7 +106,8 @@ describe("듀얼", () => {
     state = endDuelTurn(state);
     expect(state.active).toBe(1);
     expect(state.phase).toBe("handoff");
-    expect(state.players[1].hand).toHaveLength(5);
+    // 데려온 인물에 따라 첫 차례에 카드를 더 뽑을 수 있습니다(Ark에 인물이 늘면 같은 시드라도 바뀜).
+    expect(state.players[1].hand).toHaveLength(5 + (state.players[1].perks.firstDraw ?? 0));
   });
 
   // 능력의 수치를 테스트에 적지 않고 클래스 정의에서 읽어 옵니다(getClass("knight").value).

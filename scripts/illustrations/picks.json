@@ -1899,6 +1899,66 @@
     "file": "Khonsou - Musée du Louvre Antiquités égyptiennes E 4109.jpg",
     "pos": "48% 29%"
   },
+  "figure:gaia": {
+    "file": "Feuerbach Gaea.jpg",
+    "pos": "60% 16%"
+  },
+  "figure:eos": {
+    "file": "Eos.jpg",
+    "pos": "56% 15%"
+  },
+  "figure:nike": {
+    "file": "Victoire de Samothrace - Musee du Louvre - 20190812.jpg",
+    "pos": "43% 28%"
+  },
+  "figure:themis": {
+    "file": "Pentelic Marble Statue of Themis from Rhamnous, c. 300 BC (27873364654).jpg",
+    "pos": "45% 16%"
+  },
+  "figure:iris": {
+    "file": "Guerin, Pierre Narcisse - Morpheus and Iris.jpg",
+    "pos": "73% 17%"
+  },
+  "figure:rhea": {
+    "file": "Rhea presenting Cronus the stone wrapped in cloth.jpg",
+    "pos": "51% 28%"
+  },
+  "figure:triton": {
+    "file": "Böcklin Triton 02.jpg",
+    "pos": "50% 24%"
+  },
+  "figure:geb": {
+    "file": "Geb, Nut, Shu.jpg",
+    "pos": "50% 29%"
+  },
+  "figure:atum": {
+    "file": "Theban region, Valley of the Queens, QV 66, Tomb of Nefertari, 1904-1935, photo 110 of 227 - Archivio fotografico Museo Egizio, Turin C01635.jpg",
+    "pos": "54% 34%"
+  },
+  "figure:varuna": {
+    "file": "Varuna, the God of Waters LACMA M.72.4.2 (1 of 3).jpg",
+    "pos": "48% 36%"
+  },
+  "figure:vayu": {
+    "file": "Vayu, the god of the wind and guardian of the north-west, riding on a deer..jpg",
+    "pos": "48% 39%"
+  },
+  "figure:forseti": {
+    "file": "Forseti zu Gericht sitzend.jpg",
+    "pos": "52% 34%"
+  },
+  "figure:norns": {
+    "file": "Siegfried and the Twilight of the Gods p 108.jpg",
+    "pos": "48% 37%"
+  },
+  "figure:vesta": {
+    "file": "Jean Raoux - Vestal Carrying the Sacred Fire.jpg",
+    "pos": "42% 22%"
+  },
+  "figure:guan-yu": {
+    "file": "Three Heroes of the State of Shu - Guan Yu (Sono ni Kan U) (CBL J 2072).jpg",
+    "pos": "52% 27%"
+  },
   "enemy:harpy": {
     "file": "Gustave Doré - The Inferno, Canto 13.jpg",
     "pos": "58% 42%"
@@ -2682,6 +2742,22 @@
   "arm:tizona-and-colada": {
     "file": "Empuñaduras.jpg",
     "pos": "49% 26%"
+  },
+  "arm:palladium": {
+    "file": "Diomedes and the Palladium MET 66454.jpg",
+    "pos": "55% 36%"
+  },
+  "arm:shield-of-ajax": {
+    "file": "Achilles and Ajax playing dice, Attic black-figured amphora, signed by Exekias as both painter and potter, 540-530 BC, inv. 16757 - Museo Gregoriano Etrusco - Vatican Museums - DSC01049.jpg",
+    "pos": "48% 26%"
+  },
+  "arm:bow-of-heracles": {
+    "file": "PeinturesMuséeFabre183Fabre Ulysse1800.jpg",
+    "pos": "50% 26%"
+  },
+  "arm:thyrsus": {
+    "file": "Christie Painter - Red-Figure Bell Krater - Walters 4874 - Side A.jpg",
+    "pos": "51% 31%"
   },
   "card:shelf": {
     "file": "Giuseppe Maria Crespi - Buchregal mit Musikschriften 1725-30.jpeg",

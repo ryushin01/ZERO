@@ -16,7 +16,7 @@
 
 화면이 바뀌면(주소나 판의 단계가 바뀌면) 새로 그리고 제목(`h1`)으로 초점을 옮깁니다. 같은 화면 안의 변화는 패치만 합니다. 화면은 `afterRender`로 그린 뒤의 일을 할 수 있습니다. 전투 화면은 이 자리에서 지난 체력과 비교해 떠오르는 숫자와 흔들림을 줍니다(`pages/run/ui/battle-fx.js`). 패치가 모르는 요소와 속성은 지워지므로, 숫자는 본문 밖의 효과 층에 그리고 흔들림은 Web Animations API로 줍니다.
 
-도감의 카드 목록(<!--count:figures-->475<!--/count-->장)은 `data-morph="skip"`인 빈 목록으로 그린 뒤 `afterRender`가 한 번 채우고, 검색어·거르기가 바뀌면 카드마다 `hidden`만 바꿉니다. 글자 하나마다 카드 DOM을 새로 만들면 느린 휴대폰에서 입력이 끊기기 때문입니다(CPU 4배 느리게 107 ms → 9 ms).
+도감의 카드 목록(<!--count:figures-->564<!--/count-->장)은 `data-morph="skip"`인 빈 목록으로 그린 뒤 `afterRender`가 한 번 채우고, 검색어·거르기가 바뀌면 카드마다 `hidden`만 바꿉니다. 글자 하나마다 카드 DOM을 새로 만들면 느린 휴대폰에서 입력이 끊기기 때문입니다(CPU 4배 느리게 107 ms → 9 ms).
 
 카드 상세에서만 쓰는 Ark 소장 자료(`art.json`)는 첫 화면 묶음에 넣지 않고 `loadArkArt()`로 따로 받습니다. `main.js`가 페이지를 다 받고 한가할 때 미리 받아 두고, 그 전에 상세를 열면 빈 자리를 두었다가 받은 뒤 채웁니다.
 
@@ -92,7 +92,7 @@ ZERO의 신화 데이터는 Ark를 그대로 따릅니다. `pnpm sync:ark`는 �
 - 긴 글(신 소개 약 150 KB, 유물 이야기 약 100 KB, 계보 약 60 KB)은 첫 화면 묶음에 넣지 않고 따로 받는 파일에 둡니다(`shared/lib/defer/lazy.js`). 첫 화면 뒤 한가할 때 신 소개를 미리 받고, 받기 전에 열면 빈 자리를 두었다가 채웁니다.
 - 게임 규칙은 ZERO에 둡니다. 카드 수치는 관장 영역(`card/model/aspects.js`), 무구 수치는 유물의 생김새와 주인의 관장 영역(`armament/model/forge.js`, [카드 규칙](card-rules.md#ark-유물에서-온-무구)), 짝의 효과는 `bond/model/bonds.js`의 `BOND_RULES`가 정합니다.
 - Ark 유물 가운데 ZERO가 먼저 만든 무구와 같은 것(`ARK_ALIASES`)은 ZERO의 무구를 쓰고, ZERO의 보물과 같은 것(`ARK_TREASURES`)은 무구로 넣지 않습니다(`armament/model/ark.js`).
-- README와 문서 속 수량(인물·계열·무구·그림 수)은 숫자 자리를 `<!--count:figures-->475<!--/count-->`처럼 표시해 두어, `pnpm docs:counts`(`scripts/doc-counts.mjs`)가 데이터에서 다시 씁니다. `pnpm sync:ark`와 `pnpm illustrations`도 끝에서 부르고, 어긋나면 `doc-counts.test.js`가 실패합니다. 새로 수량을 적을 때도 표시를 달아 둡니다.
+- README와 문서 속 수량(인물·계열·무구·그림 수)은 숫자 자리를 `<!--count:figures-->564<!--/count-->`처럼 표시해 두어, `pnpm docs:counts`(`scripts/doc-counts.mjs`)가 데이터에서 다시 씁니다. `pnpm sync:ark`와 `pnpm illustrations`도 끝에서 부르고, 어긋나면 `doc-counts.test.js`가 실패합니다. 새로 수량을 적을 때도 표시를 달아 둡니다.
 - 끝에서 전설 확장 실행 파일과 출처 목록(`docs/credits.md`)도 다시 만들고, 바뀐 내용(새 계열·인물·유물·짝, 새 그림 후보)을 요약해 출력합니다(`SYNC_SUMMARY`로 파일에도 씀).
 
 ### 자동 동기화 (GitHub Actions)
@@ -119,7 +119,7 @@ ZERO의 신화 데이터는 Ark를 그대로 따릅니다. `pnpm sync:ark`는 �
 
 - 마루 부리는 저장소에 넣어 제공합니다. 원본(300·400·600·700)과 라이선스는 `scripts/fonts/maruburi/`, 설정은 `scripts/fonts/config.json`에 있습니다. 네이버 나눔글꼴 라이선스(OFL)의 예약 이름 때문에 줄인 파일은 글꼴 이름을 `ZeroSerif`로 바꿉니다(`scripts/fonts/rename-font.py`, fontTools 필요).
 - `pnpm fonts`가 `src/app/styles/fonts/`에 두 가지를 만듭니다.
-  - `zero-serif.css`, `zero-serif/zero-serif-<굵기>-ui.woff2`: 소스의 문자열(카드·무구·유물·전장 이름과 설명 포함)과 `index.html`에 쓰인 한글·기호만 담은 파일입니다. `main.js`가 불러와 첫 화면과 함께 받습니다. 이름 <!--count:figures-->475<!--/count-->개가 모인 도감에서도 조각을 따로 받지 않습니다.
+  - `zero-serif.css`, `zero-serif/zero-serif-<굵기>-ui.woff2`: 소스의 문자열(카드·무구·유물·전장 이름과 설명 포함)과 `index.html`에 쓰인 한글·기호만 담은 파일입니다. `main.js`가 불러와 첫 화면과 함께 받습니다. 이름 <!--count:figures-->564<!--/count-->개가 모인 도감에서도 조각을 따로 받지 않습니다.
   - `zero-serif-rest.css`, `zero-serif/zero-serif-<굵기>-<번호>.woff2`: 나머지 글자를 Google Fonts 한국어 글꼴과 같은 글자 묶음으로 나눈 조각입니다. `attachRestFonts`가 페이지를 다 받고 1초 뒤 한가할 때 붙이고, 브라우저는 화면에 쓴 글자가 든 조각만 받습니다.
 - 새 카드나 이름 변경으로 글자가 늘면 `src/app/styles/fonts.test.js`가 실패합니다. 그때 다시 만듭니다.
 

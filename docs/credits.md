@@ -4,7 +4,7 @@ ZERO가 쓰는 외부 자료의 전체 목록입니다. 화면에는 출처를 �
 
 > 이 파일은 `pnpm credits`가 데이터에서 만듭니다. 직접 고치지 말고 데이터를 고친 뒤 다시 만드세요.
 
-## 카드·괴물·전장·무구 그림 (676점)
+## 카드·괴물·전장·무구 그림 (695점)
 
 게임 화면의 그림입니다. 그 신화를 그린 옛 회화·판화·삽화와 박물관 소장품을 Wikimedia Commons에서 골라 `pnpm illustrations`로 받아 줄였습니다(`scripts/illustrations/picks.json`). CC BY-SA 그림을 줄인 파일은 같은 라이선스를 따릅니다.
 
@@ -32,7 +32,7 @@ ZERO가 쓰는 외부 자료의 전체 목록입니다. 화면에는 출처를 �
 | 카드 아마테라스 | Amaterasu cave wide (1856) | Utagawa Kunisada (歌川国貞) | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Amaterasu_cave_wide.jpg) |
 | 카드 스사노오 | Yoshitoshi Nihon-ryakushi Susanoo-no-mikoto (1887) | Tsukioka Yoshitoshi ( 月岡芳年 , Japanese, *1839, †1892) | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Yoshitoshi_Nihon-ryakushi_Susanoo-no-mikoto.jpg) |
 | 카드 라이진 | The Gods of Wind and Thunder (Edo period (1603–1868)) | Tawara Sōtatsu | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Tawaraya_S%C5%8Dtatsu_-_The_Gods_of_Wind_and_Thunder_(left_screen).jpg) |
-| 카드 헤라 | Juno and Argus (1610s) | Peter Paul Rubens | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Peter_Paul_Rubens_-_Juno_and_Argus_-_WGA20280.jpg) |
+| 카드 헤라 | Juno and Argus (1610) | Peter Paul Rubens | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Peter_Paul_Rubens_-_Juno_and_Argus_-_WGA20280.jpg) |
 | 카드 아르테미스 | Diana the Huntress (before 1924) | Guillaume Seignac | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Diana_the_Huntress).jpg) |
 | 카드 헤르메스 | Mercury and Argus (1659) | Diego Velázquez | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Diego_Vel%C3%A1zquez_-_Mercury_and_Argus_-_WGA24471.jpg) |
 | 카드 하데스 | The Rape of Proserpine (from 1630 until 1631) | Rembrandt | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Rembrandt_-_The_Rape_of_Proserpine_-_Google_Art_Project.jpg) |
@@ -485,6 +485,21 @@ ZERO가 쓰는 외부 자료의 전체 목록입니다. 화면에는 출처를 �
 | 카드 시프 | Sif by Dollman (published 1909) | John Charles Dollman | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sif_by_Dollman.jpg) |
 | 카드 크눔 | Khnum, Setos I., Amun (1991-01-10) | Ignati »Игнатий« 05:53, 13. Mai 2009 (CEST). Original uploader was Ignati at German Wikipedia | [CC BY-SA 3.0 de](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Khnum,_Setos_I.,_Amun.jpg) |
 | 카드 콘수 | Khonsou - Musée du Louvre Antiquités égyptiennes E 4109 (2024-05-16) | Shonagon | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Khonsou_-_Mus%C3%A9e_du_Louvre_Antiquit%C3%A9s_%C3%A9gyptiennes_E_4109.jpg) |
+| 카드 가이아 | Feuerbach Gaea (1875) | Anselm Feuerbach | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Feuerbach_Gaea.jpg) |
+| 카드 에오스 | Eos (1895) | Evelyn De Morgan | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Eos.jpg) |
+| 카드 니케 | Victoire de Samothrace - Musee du Louvre - 20190812 (2018-12-08) | Shonagon | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Victoire_de_Samothrace_-_Musee_du_Louvre_-_20190812.jpg) |
+| 카드 테미스 | Pentelic Marble Statue of Themis from Rhamnous, c. 300 BC (27873364654) (2016-07-20 17:09) | Gary Todd from Xinzheng, China | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Pentelic_Marble_Statue_of_Themis_from_Rhamnous,_c._300_BC_(27873364654).jpg) |
+| 카드 이리스 | Guerin, Pierre Narcisse - Morpheus and Iris | 작자 미상 | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Guerin,_Pierre_Narcisse_-_Morpheus_and_Iris.jpg) |
+| 카드 레아 | Rhea presenting Cronus the stone wrapped in cloth (1878, upload: 2022-11-27) | Illustrated by Engravings on Wood. | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Rhea_presenting_Cronus_the_stone_wrapped_in_cloth.jpg) |
+| 카드 트리톤 | Triton auf einer Muschel blasend Triton blowing through a shell in the surf (1879) | Arnold Böcklin | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:B%C3%B6cklin_Triton_02.jpg) |
+| 카드 게브 | Geb, Nut, Shu (Photograph published 1997; artwork creat) | Photographed by the British Museum; original artist unknown | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Geb,_Nut,_Shu.jpg) |
+| 카드 아툼 | Theban region, Valley of the Queens, QV 66, Tomb of Nefertari, 1904-1935 (from 1904 until 1935) | 작자 미상 | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Theban_region,_Valley_of_the_Queens,_QV_66,_Tomb_of_Nefertari,_1904-1935,_photo_110_of_227_-_Archivio_fotografico_Museo_Egizio,_Turin_C01635.jpg) |
+| 카드 바루나 | Varuna, the God of Waters (image 1 of 3) (between 1675 and 1700) | 작자 미상 | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Varuna,_the_God_of_Waters_LACMA_M.72.4.2_(1_of_3).jpg) |
+| 카드 바유 | Vayu, the god of the wind and guardian of the north-west, riding on a deer. (between circa 1820 and circa 1825) | 작자 미상 | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Vayu,_the_god_of_the_wind_and_guardian_of_the_north-west,_riding_on_a_deer..jpg) |
+| 카드 포르세티 | Forseti zu Gericht sitzend (Published in 1882. The signature seems t) | Carl Emil Doepler (1824-1905) | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Forseti_zu_Gericht_sitzend.jpg) |
+| 카드 노른 | Siegfried and the Twilight of the Gods p 108 (1911; New Impression's plates are the sa) | Arthur Rackham | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Siegfried_and_the_Twilight_of_the_Gods_p_108.jpg) |
+| 카드 베스타 | Vestal Carrying the Sacred Fire (circa 1729) | Jean Raoux | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jean_Raoux_-_Vestal_Carrying_the_Sacred_Fire.jpg) |
+| 카드 관우 | Three Heroes of the State of Shu - Guan Yu (Sono ni Kan U) (CBL J 2072) (circa 1824) | Yashima Gakutei | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Three_Heroes_of_the_State_of_Shu_-_Guan_Yu_(Sono_ni_Kan_U)_(CBL_J_2072).jpg) |
 | 괴물 하르피이아 | Gustave Doré - The Inferno, Canto 13 (Unknown date) | Gustave Doré | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Gustave_Dor%C3%A9_-_The_Inferno,_Canto_13.jpg) |
 | 괴물 갓파 | Takagi Toranosuke capturing a kappa underwater in the Tamura river | 작자 미상 | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Takagi_Toranosuke_capturing_a_kappa_underwater_in_the_Tamura_river.jpg) |
 | 괴물 드라우그 | Draugen (1887) | Theodor Kittelsen | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Draugen.jpg) |
@@ -681,6 +696,10 @@ ZERO가 쓰는 외부 자료의 전체 목록입니다. 화면에는 출처를 �
 | 무구 신기 쇠뇌 | Eastern Han Bronze Crossbow Trigger Mechanism 01 (2016-04-22 15:19:46) | Gary Todd | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Eastern_Han_Bronze_Crossbow_Trigger_Mechanism_01.jpg) |
 | 무구 자명고 | Bomunsa Temple 07 (2022-10-03) | Bernard Gagnon | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bomunsa_Temple_07.jpg) |
 | 무구 티소나와 콜라다 | Empuñaduras (1893) | Anonymous Unknown author | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Empu%C3%B1aduras.jpg) |
+| 무구 팔라디온 | Diomedes and the Palladium (probably second half 15th century) | 작자 미상 | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Diomedes_and_the_Palladium_MET_66454.jpg) |
+| 무구 아이아스의 방패 | Achilles and Ajax playing dice, Attic black-figured amphora, signed by Exekias as both painter and potter, 540-530 BC, inv. 16757 - Museo Gregoriano Etrusco - Vatican Museums - DSC01049 (2019-04-06 04:48:03) | Daderot | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Achilles_and_Ajax_playing_dice,_Attic_black-figured_amphora,_signed_by_Exekias_as_both_painter_and_potter,_540-530_BC,_inv._16757_-_Museo_Gregoriano_Etrusco_-_Vatican_Museums_-_DSC01049.jpg) |
+| 무구 헤라클레스의 활 | Ulysses and Neoptolemos deprive Philoctète bow and arrows of Hercules (1800) | François-Xavier Fabre | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:PeinturesMus%C3%A9eFabre183Fabre_Ulysse1800.jpg) |
+| 무구 티르소스 | Red-Figure Bell Krater with Dionysiac Scenes (circa 440 BC (Classical)) | Christie Painter | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Christie_Painter_-_Red-Figure_Bell_Krater_-_Walters_4874_-_Side_A.jpg) |
 | 기본 카드 서가 | Book shelf with music writings (1725) | Giuseppe Maria Crespi | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Giuseppe_Maria_Crespi_-_Buchregal_mit_Musikschriften_1725-30.jpeg) |
 | 기본 카드 필봉 | Still Life with a Skull and a Writing Quill (1628) | Pieter Claesz | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Still_Life_with_a_Skull_and_a_Writing_Quill_MET_DP145929.jpg) |
 | 무구 영혼의 검 | Standing Man with Ceremonial Sword, Joseon dynasty, Honolulu Museum of Art (19 th century) | Anonymous Unknown author | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Standing_Man_with_Ceremonial_Sword,_Joseon_dynasty,_Honolulu_Museum_of_Art.jpg) |
@@ -706,7 +725,7 @@ ZERO가 쓰는 외부 자료의 전체 목록입니다. 화면에는 출처를 �
 | 육각 칸 wall | stone-mountain (Hexagon Kit) (텍스처를 파일 안에 넣고 유광 금속 재질로 바꿈) | Kenney | CC0 1.0 | [원본](https://kenney.nl/assets/hexagon-kit) |
 | 육각 칸 water | water (Hexagon Kit) (텍스처를 파일 안에 넣고 유광 금속 재질로 바꿈) | Kenney | CC0 1.0 | [원본](https://kenney.nl/assets/hexagon-kit) |
 
-## Ark 소장 그림 (475점)
+## Ark 소장 그림 (490점)
 
 카드 상세의 'Ark 소장 자료'입니다. [Ark](https://ark-ryushin01.ryushin01.workers.dev)가 Wikimedia Commons에서 고른 자료를 그대로 받아 씁니다.
 
@@ -1187,6 +1206,21 @@ ZERO가 쓰는 외부 자료의 전체 목록입니다. 화면에는 출처를 �
 | 유카우 | 삼각석 | 작자 미상 | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Three-Cornered_Stone_(Trigonolito)_MET_DT4135.jpg) |
 | 제미 | 제미 코오바 받침 | 작자 미상 | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Deity_Figure_(Zem%C3%AD)_MET_DT1258.jpg) |
 | 아이 아파엑 | 목 베는 신 장식판 | 작자 미상 | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Decapitator_Plaque_MET_DT11614.jpg) |
+| 가이아 | 가이아 | Anselm Feuerbach | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Feuerbach_Gaea.jpg) |
+| 에오스 | 에오스 | Evelyn De Morgan | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Eos.jpg) |
+| 니케 | 사모트라케의 니케 | Shonagon | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Victoire_de_Samothrace_-_Musee_du_Louvre_-_20190812.jpg) |
+| 테미스 | 람누스의 테미스 | Gary Todd | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Pentelic_Marble_Statue_of_Themis_from_Rhamnous,_c._300_BC_(27873364654).jpg) |
+| 이리스 | 모르페우스와 이리스 | Pierre-Narcisse Guérin | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Guerin,_Pierre_Narcisse_-_Morpheus_and_Iris.jpg) |
+| 레아 | 크로노스에게 돌을 건네는 레아 | 작자 미상 | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Rhea_presenting_Cronus_the_stone_wrapped_in_cloth.jpg) |
+| 트리톤 | 소라고둥을 부는 트리톤 | Arnold Böcklin | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:B%C3%B6cklin_Triton_02.jpg) |
+| 게브 | 하늘과 땅을 떼어 놓는 슈 | 작자 미상 | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Geb,_Nut,_Shu.jpg) |
+| 아툼 | 네페르타리 무덤의 아툼 | 작자 미상 | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Theban_region,_Valley_of_the_Queens,_QV_66,_Tomb_of_Nefertari,_1904-1935,_photo_110_of_227_-_Archivio_fotografico_Museo_Egizio,_Turin_C01635.jpg) |
+| 바루나 | 마카라를 탄 바루나 | 작자 미상 | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Varuna,_the_God_of_Waters_LACMA_M.72.4.2_(1_of_3).jpg) |
+| 바유 | 영양을 탄 바유 | 작자 미상 | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Vayu,_the_god_of_the_wind_and_guardian_of_the_north-west,_riding_on_a_deer..jpg) |
+| 포르세티 | 재판하는 포르세티 | Carl Emil Doepler | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Forseti_zu_Gericht_sitzend.jpg) |
+| 노른 | 사라지는 노른들 | Arthur Rackham | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Siegfried_and_the_Twilight_of_the_Gods_p_108.jpg) |
+| 베스타 | 성스러운 불을 나르는 베스타 사제 | Jean Raoux | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jean_Raoux_-_Vestal_Carrying_the_Sacred_Fire.jpg) |
+| 관우 | 촉의 세 영웅, 관우 | Yashima Gakutei | 퍼블릭 도메인 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Three_Heroes_of_the_State_of_Shu_-_Guan_Yu_(Sono_ni_Kan_U)_(CBL_J_2072).jpg) |
 
 ## 무구 고증 자료 (40점)
 
@@ -1235,7 +1269,7 @@ ZERO가 쓰는 외부 자료의 전체 목록입니다. 화면에는 출처를 �
 | 요술 램프 | [위키백과](https://ko.wikipedia.org/wiki/%EC%95%8C%EB%9D%BC%EB%94%98) |
 | 영혼의 검 | [나무위키](https://namu.wiki/w/%EC%8C%8D%EC%88%98%EB%8F%84) · [영어 위키백과](https://en.wikipedia.org/wiki/Korean_sword) · [위키백과](http://www.dogum.co.kr/shop/shop/item.php?it_id=1292980231) |
 
-## Ark 유물에서 온 무구 (104점)
+## Ark 유물에서 온 무구 (117점)
 
 이야기(유래·힘·대가)는 [Ark](https://ark-ryushin01.ryushin01.workers.dev)의 유물 기록을 그대로 받아 쓰고(`pnpm sync:ark`), 수치는 유물의 생김새와 주인의 관장 영역에서 계산합니다. 아래는 Ark가 밝힌 출전입니다.
 
@@ -1345,6 +1379,19 @@ ZERO가 쓰는 외부 자료의 전체 목록입니다. 화면에는 출처를 �
 | 쌍둥이 영웅의 바람총 | 「포폴 부」 |
 | 자명고 | 「삼국사기」 고구려본기 대무신왕 15년 |
 | 티소나와 콜라다 | 「엘 시드의 노래」 |
+| 팔라디온 | 베르길리우스 「아이네이스」 2권, 아폴로도로스 「비블리오테케」 요약 |
+| 풍요의 뿔 | 오비디우스 「축제력」 5권·「변신 이야기」 9권 |
+| 트리톤의 소라고둥 | 오비디우스 「변신 이야기」 1권, 베르길리우스 「아이네이스」 6권 |
+| 아이아스의 방패 | 호메로스 「일리아스」 7권, 소포클레스 「아이아스」 |
+| 펠리온의 물푸레나무 창 | 호메로스 「일리아스」 16권, 아폴로도로스 「비블리오테케」 요약 |
+| 헤라클레스의 활 | 소포클레스 「필록테테스」, 아폴로도로스 「비블리오테케」 |
+| 티르소스 | 에우리피데스 「바카이」 |
+| 호푸드 | 「스노리 에다」 「길피의 속임수」·「시어법」 |
+| 발드르를 꿰뚫은 겨우살이 | 「무녀의 예언」, 「스노리 에다」 |
+| 카른웨난 | 「쿨후흐와 올웬」(「마비노기온」), 「웨일스 삼제가」 |
+| 후쓰노미타마 | 「고사기」, 「일본서기」 |
+| 청룡언월도 | 「삼국지연의」, 「무경총요」 |
+| 야누스의 열쇠 | 오비디우스 「축제력」 1권 |
 
 ## 전장 소개 자료 (30곳)
 
