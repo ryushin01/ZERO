@@ -4458,7 +4458,7 @@ void main(){vec2 q=(uv*2.-1.)*uVw-uC;
     endNow = () => endAt() && Math.abs(S.p - endK()) < 0.02 && LS[3] > 0.4 && S.F < 0.05 && S.map < 0.05;
   const onEnd = () => S.zd && ZR.o > 0.9 && ZR.k > 0.97 && !NV.end && S.map < 0.05 && mod(Math.round(S.p), NA) === 0;
   const nvPush = (d) => {
-    if (NV.end && NV.u > NVT.seed + 1.6 && d > 0) ZR.want = 1;
+    if (d > 0 && (NV.end ? ZR.o > 0.9 && ZR.k > 0.97 : onEnd())) ZR.want = 1;
     if (NV.end) NV.b = cl(NV.b + d * 1.7, -1.1, 1.3);
     else if (!(S.t - (NV.dn || 0) > 3)) NV.guard = Math.max(NV.guard, 0.32);
   };

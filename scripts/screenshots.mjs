@@ -4,7 +4,12 @@
 // 사용: BASE_URL=http://localhost:4173 pnpm screenshots
 //
 // Playwright의 chromium을 테스트가 아니라 "브라우저를 움직이는 도구"로 직접 씁니다.
+import { readFileSync } from "node:fs";
+
 import { chromium } from "@playwright/test";
+
+// 피규어 게임의 문을 연 방문자처럼 찍기 위한 비밀번호 해시(e2e와 같은 방법으로 읽음)
+const PASS_HASH = /PASS_HASH = "([0-9a-f]{64})"/.exec(readFileSync("src/pages/skirmish/lib/gate.js", "utf8"))?.[1];
 
 // 찍을 주소와 그림을 둘 폴더
 const BASE = process.env.BASE_URL ?? "http://localhost:4173";
@@ -331,6 +336,21 @@ async function startGreek(page) {
   await toWorks(mobile.page);
   await shot(mobile.page, "backoffice-mobile", 2000);
   await mobile.context.close();
+}
+
+// 피규어 게임 인트로: 블랙홀과 여섯 세계를 둘러보는 장면, 굴려서 첫 세계 앞에 다가선 장면
+{
+  const { page, context } = await open("/", { viewport: { width: 1280, height: 720 } });
+  await page.evaluate((hash) => localStorage.setItem("zero:skirmish-pass", JSON.stringify(hash)), PASS_HASH);
+  await go(page, "/#/skirmish");
+  const enter = page.getByRole("button", { name: "들어가기" });
+  await enter.waitFor({ timeout: 60_000 });
+  await enter.click();
+  await shot(page, "skirmish-intro", 9000);
+  await page.mouse.move(640, 20);
+  await page.mouse.wheel(0, 120);
+  await shot(page, "skirmish-intro-world", 5000);
+  await context.close();
 }
 
 // 브라우저를 닫아야 스크립트가 끝납니다.
