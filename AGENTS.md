@@ -22,6 +22,7 @@ AI 코딩 에이전트(Codex, Claude Code 등)가 이 저장소에서 일할 때
 - **편집 → 게임 반영:** 밸런스 패치(`shared/lib/balance/index.js`)를 저장소 파일 `src/shared/config/balance.json`(운영 반영) 위에 브라우저 저장소 `zero:balance`(백오피스 데모)로 덮어 게임 수치에 씁니다. 공용 `index.js`로 다시 내보내지 않고 바로 가져옵니다. 자세한 흐름은 [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md#운영-백오피스).
 - 전장 3D 배경은 `widgets/battle-stage`(Babylon.js, `@babylonjs/core`를 모듈 경로로만 가져옴)이고 전장에 들어갈 때 `import()`로 받습니다. 게임 규칙·UI는 건드리지 않는 장식 층이며, 연출 이벤트는 상태 앞뒤 비교(`pages/*/model/stage-events.js`)로만 만듭니다.
 - 피규어 게임(`pages/skirmish`, `#/skirmish`, 규칙 `docs/skirmish-rules.md`)은 비밀번호 가림막 뒤에 있습니다(`lib/gate.js`에 해시만, 비밀번호를 저장소에 적지 않음).
+  - 들어가면 블랙홀 인트로(`ui/blackhole/`, 장면은 레퍼런스를 옮긴 `lib/blackhole/`)가 먼저 나옵니다. 스크롤 값·대조표·바꾼 점은 [`docs/skirmish-intro.md`](docs/skirmish-intro.md).
   - 규칙은 `model/skirmish.js`의 순수 함수, 조작은 DOM 육각 판, 3D 판(색 막대)은 `widgets/battle-stage`의 `showBoard`입니다.
   - 3D 모델은 glTF를 `public/models/`(인물)·`public/tiles/`(육각 칸)·`public/enemies/`(괴물)·`public/arms/`(무구)에 넣으면 `pnpm models`(dev·build가 먼저 실행)가 자동으로 바꿉니다. 폴더 이름·방향·크기는 [`docs/assets.md`](docs/assets.md#3d-모델-피규어-게임).
 

@@ -4,6 +4,7 @@
 
 ## 2027-01-01
 
+- 추가: 피규어 게임 인트로. 들어가면 블랙홀과 여섯 세계가 먼저 나오고, 굴릴 때마다 블랙홀 곁을 날아 다음 세계로 갑니다. 마지막 별에서 더 굴리면 모든 세계가 빨려 들어 무너지고 빛실로 감긴 원(영)이 되며, 원을 누르거나 더 굴리면 마지막으로 머문 세계의 전장이 골라진 채 게임이 열립니다. 레퍼런스 [Zero(Humanise Digital)](https://zero.humanisedigital.com/)를 허락받아 모양·움직임·소리·조작 그대로 옮기고 글만 전장 이름과 소개로 바꿈. 건너뛰기·「다음부터 바로 시작」·「인트로 다시 보기」, 글쇠만으로 끝까지, 움직임 줄이기에서는 짧은 흐려짐. 스크롤 값과 대조표는 `docs/skirmish-intro.md`
 - 변경: 의존성 묶음 갱신(Dependabot #164·#165·#166·#167을 ryushin01 커밋으로 다시 만듦): `storybook`·`@storybook/addon-a11y`·`@storybook/html-vite` 11.1.0, `steiger` 0.11.0, `@feature-sliced/steiger-plugin` 0.9.0, `globals` 17.15.1, `lint-staged` 17.7.1, `stylelint` ^18.3.0, `vite` 8.4.6, `@sentry/browser` 11.29.0
 - 수정: `minimatch` 덮어쓰기 하한을 11.0.31로 올림(하위 `@isaacs/nonrecursive-glob-match`는 공개 24시간이 지난 1.1.14)
 
