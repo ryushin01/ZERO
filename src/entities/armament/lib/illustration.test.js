@@ -27,10 +27,12 @@ describe("armamentArt", () => {
     expect(missing).toEqual([]);
   });
 
-  // 제 그림이 없는 유물은 첫 번째 주인의 카드 그림을 대신 씁니다. 그런 무구가 지금 하나도 없으면 볼 것이 없어 그냥 끝냅니다(return).
-  it("그림이 없는 유물은 첫 번째 주인의 카드 그림을 씁니다", () => {
-    const bare = ARMAMENTS.find((arm) => arm.ark && !hasArtwork(`arm:${arm.id}`));
-    if (!bare) return;
-    expect(armamentArt(bare)?.src).toContain(`figure-${bare.owners[0]}`);
+  // 제 그림이 없는 유물은 그림이 있는 첫 번째 주인의 카드 그림을 대신 씁니다. 그런 무구가 지금 하나도 없으면 볼 것이 없어 그냥 끝냅니다(return).
+  it("그림이 없는 유물은 그림이 있는 첫 번째 주인의 카드 그림을 씁니다", () => {
+    const bare = ARMAMENTS.filter((arm) => arm.ark && !hasArtwork(`arm:${arm.id}`));
+    for (const arm of bare) {
+      const owner = arm.owners.find((id) => hasArtwork(`figure:${id}`));
+      expect(armamentArt(arm)?.src, arm.id).toContain(owner ? `figure-${owner}` : "card-shelf");
+    }
   });
 });

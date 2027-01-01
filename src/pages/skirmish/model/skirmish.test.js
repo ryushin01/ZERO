@@ -457,9 +457,8 @@ describe("자동 플레이", () => {
       for (const board of BOARDS) {
         let wins = 0;
         let games = 0;
-        // 판이 20곳이라 계열은 하나 건너 하나씩, 시드 둘로 봅니다(테스트 시간을 줄임).
+        // 계열을 몇 개만 뽑으면 Ark에 인물이 늘 때마다 표본이 바뀌어 흔들리므로 모두 봅니다.
         for (const [i, pantheon] of ARMY_PANTHEONS.entries()) {
-          if (i % 2) continue;
           for (const seed of [1, 2]) {
             const start = createSkirmish({
               seed: seed * 17 + i,

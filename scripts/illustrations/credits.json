@@ -202,7 +202,7 @@
     "page": "https://commons.wikimedia.org/wiki/File:Peter_Paul_Rubens_-_Juno_and_Argus_-_WGA20280.jpg",
     "title": "Juno and Argus",
     "artist": "Peter Paul Rubens",
-    "date": "1610s",
+    "date": "1610",
     "license": "Public domain",
     "licenseUrl": null
   },
@@ -4274,6 +4274,141 @@
     "license": "CC0",
     "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
   },
+  "figure:gaia": {
+    "file": "Feuerbach Gaea.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Feuerbach_Gaea.jpg",
+    "title": "Feuerbach Gaea",
+    "artist": "Anselm Feuerbach",
+    "date": "1875",
+    "license": "Public domain",
+    "licenseUrl": null
+  },
+  "figure:eos": {
+    "file": "Eos.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Eos.jpg",
+    "title": "Eos",
+    "artist": "Evelyn De Morgan",
+    "date": "1895",
+    "license": "Public domain",
+    "licenseUrl": null
+  },
+  "figure:nike": {
+    "file": "Victoire de Samothrace - Musee du Louvre - 20190812.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Victoire_de_Samothrace_-_Musee_du_Louvre_-_20190812.jpg",
+    "title": "Victoire de Samothrace - Musee du Louvre - 20190812",
+    "artist": "Shonagon",
+    "date": "2018-12-08",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  "figure:themis": {
+    "file": "Pentelic Marble Statue of Themis from Rhamnous, c. 300 BC (27873364654).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Pentelic_Marble_Statue_of_Themis_from_Rhamnous,_c._300_BC_(27873364654).jpg",
+    "title": "Pentelic Marble Statue of Themis from Rhamnous, c. 300 BC (27873364654)",
+    "artist": "Gary Todd from Xinzheng, China",
+    "date": "2016-07-20 17:09",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  "figure:iris": {
+    "file": "Guerin, Pierre Narcisse - Morpheus and Iris.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Guerin,_Pierre_Narcisse_-_Morpheus_and_Iris.jpg",
+    "title": "Guerin, Pierre Narcisse - Morpheus and Iris",
+    "artist": "Unknown author",
+    "date": null,
+    "license": "Public domain",
+    "licenseUrl": null
+  },
+  "figure:rhea": {
+    "file": "Rhea presenting Cronus the stone wrapped in cloth.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Rhea_presenting_Cronus_the_stone_wrapped_in_cloth.jpg",
+    "title": "Rhea presenting Cronus the stone wrapped in cloth",
+    "artist": "Illustrated by Engravings on Wood.",
+    "date": "1878, upload: 2022-11-27",
+    "license": "Public domain",
+    "licenseUrl": null
+  },
+  "figure:triton": {
+    "file": "Böcklin Triton 02.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:B%C3%B6cklin_Triton_02.jpg",
+    "title": "Triton auf einer Muschel blasend Triton blowing through a shell in the surf",
+    "artist": "Arnold Böcklin",
+    "date": "1879",
+    "license": "Public domain",
+    "licenseUrl": null
+  },
+  "figure:geb": {
+    "file": "Geb, Nut, Shu.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Geb,_Nut,_Shu.jpg",
+    "title": "Geb, Nut, Shu",
+    "artist": "Photographed by the British Museum; original artist unknown",
+    "date": "Photograph published 1997; artwork creat",
+    "license": "Public domain",
+    "licenseUrl": null
+  },
+  "figure:atum": {
+    "file": "Theban region, Valley of the Queens, QV 66, Tomb of Nefertari, 1904-1935, photo 110 of 227 - Archivio fotografico Museo Egizio, Turin C01635.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Theban_region,_Valley_of_the_Queens,_QV_66,_Tomb_of_Nefertari,_1904-1935,_photo_110_of_227_-_Archivio_fotografico_Museo_Egizio,_Turin_C01635.jpg",
+    "title": "Theban region, Valley of the Queens, QV 66, Tomb of Nefertari, 1904-1935",
+    "artist": null,
+    "date": "from 1904 until 1935",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  "figure:varuna": {
+    "file": "Varuna, the God of Waters LACMA M.72.4.2 (1 of 3).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Varuna,_the_God_of_Waters_LACMA_M.72.4.2_(1_of_3).jpg",
+    "title": "Varuna, the God of Waters (image 1 of 3)",
+    "artist": null,
+    "date": "between 1675 and 1700",
+    "license": "Public domain",
+    "licenseUrl": null
+  },
+  "figure:vayu": {
+    "file": "Vayu, the god of the wind and guardian of the north-west, riding on a deer..jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Vayu,_the_god_of_the_wind_and_guardian_of_the_north-west,_riding_on_a_deer..jpg",
+    "title": "Vayu, the god of the wind and guardian of the north-west, riding on a deer.",
+    "artist": "Unknown (production)",
+    "date": "between circa 1820 and circa 1825",
+    "license": "Public domain",
+    "licenseUrl": null
+  },
+  "figure:forseti": {
+    "file": "Forseti zu Gericht sitzend.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Forseti_zu_Gericht_sitzend.jpg",
+    "title": "Forseti zu Gericht sitzend",
+    "artist": "Carl Emil Doepler (1824-1905)",
+    "date": "Published in 1882. The signature seems t",
+    "license": "Public domain",
+    "licenseUrl": null
+  },
+  "figure:norns": {
+    "file": "Siegfried and the Twilight of the Gods p 108.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Siegfried_and_the_Twilight_of_the_Gods_p_108.jpg",
+    "title": "Siegfried and the Twilight of the Gods p 108",
+    "artist": "Arthur Rackham",
+    "date": "1911; New Impression's plates are the sa",
+    "license": "Public domain",
+    "licenseUrl": null
+  },
+  "figure:vesta": {
+    "file": "Jean Raoux - Vestal Carrying the Sacred Fire.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Jean_Raoux_-_Vestal_Carrying_the_Sacred_Fire.jpg",
+    "title": "Vestal Carrying the Sacred Fire",
+    "artist": "Jean Raoux",
+    "date": "circa 1729",
+    "license": "Public domain",
+    "licenseUrl": null
+  },
+  "figure:guan-yu": {
+    "file": "Three Heroes of the State of Shu - Guan Yu (Sono ni Kan U) (CBL J 2072).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Three_Heroes_of_the_State_of_Shu_-_Guan_Yu_(Sono_ni_Kan_U)_(CBL_J_2072).jpg",
+    "title": "Three Heroes of the State of Shu - Guan Yu (Sono ni Kan U) (CBL J 2072)",
+    "artist": "Yashima Gakutei",
+    "date": "circa 1824",
+    "license": "Public domain",
+    "licenseUrl": null
+  },
   "enemy:harpy": {
     "file": "Gustave Doré - The Inferno, Canto 13.jpg",
     "page": "https://commons.wikimedia.org/wiki/File:Gustave_Dor%C3%A9_-_The_Inferno,_Canto_13.jpg",
@@ -6035,6 +6170,42 @@
     "title": "Empuñaduras",
     "artist": "Anonymous Unknown author",
     "date": "1893",
+    "license": "Public domain",
+    "licenseUrl": null
+  },
+  "arm:palladium": {
+    "file": "Diomedes and the Palladium MET 66454.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Diomedes_and_the_Palladium_MET_66454.jpg",
+    "title": "Diomedes and the Palladium",
+    "artist": null,
+    "date": "probably second half 15th century",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  "arm:shield-of-ajax": {
+    "file": "Achilles and Ajax playing dice, Attic black-figured amphora, signed by Exekias as both painter and potter, 540-530 BC, inv. 16757 - Museo Gregoriano Etrusco - Vatican Museums - DSC01049.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Achilles_and_Ajax_playing_dice,_Attic_black-figured_amphora,_signed_by_Exekias_as_both_painter_and_potter,_540-530_BC,_inv._16757_-_Museo_Gregoriano_Etrusco_-_Vatican_Museums_-_DSC01049.jpg",
+    "title": "Achilles and Ajax playing dice, Attic black-figured amphora, signed by Exekias as both painter and potter, 540-530 BC, inv. 16757 - Museo Gregoriano Etrusco - Vatican Museums - DSC01049",
+    "artist": "Daderot",
+    "date": "2019-04-06 04:48:03",
+    "license": "Public domain",
+    "licenseUrl": null
+  },
+  "arm:bow-of-heracles": {
+    "file": "PeinturesMuséeFabre183Fabre Ulysse1800.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:PeinturesMus%C3%A9eFabre183Fabre_Ulysse1800.jpg",
+    "title": "Ulysses and Neoptolemos deprive Philoctète bow and arrows of Hercules",
+    "artist": "François-Xavier Fabre",
+    "date": "1800",
+    "license": "Public domain",
+    "licenseUrl": null
+  },
+  "arm:thyrsus": {
+    "file": "Christie Painter - Red-Figure Bell Krater - Walters 4874 - Side A.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Christie_Painter_-_Red-Figure_Bell_Krater_-_Walters_4874_-_Side_A.jpg",
+    "title": "Red-Figure Bell Krater with Dionysiac Scenes",
+    "artist": "Christie Painter",
+    "date": "circa 440 BC (Classical)",
     "license": "Public domain",
     "licenseUrl": null
   },

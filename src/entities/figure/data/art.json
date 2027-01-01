@@ -6173,5 +6173,200 @@
       "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Decapitator_Plaque_MET_DT11614.jpg"
     }
+  },
+  "gaia": {
+    "src": "/art/gaia.jpg",
+    "title": "가이아",
+    "alt": "어두운 옷자락을 머리 위로 휘날리며 공중에 떠 있는 여신과 곁의 날개 달린 아기들",
+    "holder": "빈 미술 아카데미",
+    "dateLabel": "1875년",
+    "credit": {
+      "artist": "Anselm Feuerbach",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Feuerbach_Gaea.jpg"
+    }
+  },
+  "eos": {
+    "src": "/art/eos.jpg",
+    "title": "에오스",
+    "alt": "붉은 날개를 단 새벽의 여신이 바닷가 꽃밭에 서서 물항아리를 기울이는 그림",
+    "holder": null,
+    "dateLabel": "1895년",
+    "credit": {
+      "artist": "Evelyn De Morgan",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Eos.jpg"
+    }
+  },
+  "nike": {
+    "src": "/art/nike.jpg",
+    "title": "사모트라케의 니케",
+    "alt": "뱃머리 모양의 돌 받침 위에서 두 날개를 뒤로 펼치고 선, 머리와 팔이 없는 여신의 대리석상",
+    "holder": "루브르 박물관",
+    "dateLabel": "기원전 2세기",
+    "credit": {
+      "artist": "Shonagon",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Victoire_de_Samothrace_-_Musee_du_Louvre_-_20190812.jpg"
+    }
+  },
+  "themis": {
+    "src": "/art/themis.jpg",
+    "title": "람누스의 테미스",
+    "alt": "머리를 뒤로 묶고 긴 옷을 가슴 아래에서 띠로 맨 여신의 대리석 전신상. 두 팔은 떨어져 나갔습니다.",
+    "holder": "아테네 국립 고고학 박물관",
+    "dateLabel": "기원전 300년경",
+    "credit": {
+      "artist": "Gary Todd",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pentelic_Marble_Statue_of_Themis_from_Rhamnous,_c._300_BC_(27873364654).jpg"
+    }
+  },
+  "iris": {
+    "src": "/art/iris.jpg",
+    "title": "모르페우스와 이리스",
+    "alt": "구름을 타고 내려온 이리스가 침상에 잠든 모르페우스를 깨우는 그림",
+    "holder": "예르미타시 박물관",
+    "dateLabel": "1811년",
+    "credit": {
+      "artist": "Pierre-Narcisse Guérin",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Guerin,_Pierre_Narcisse_-_Morpheus_and_Iris.jpg"
+    }
+  },
+  "rhea": {
+    "src": "/art/rhea.jpg",
+    "title": "크로노스에게 돌을 건네는 레아",
+    "alt": "긴 베일을 쓴 여신이 천에 싼 돌을 내밀고, 의자에 앉은 수염 난 신이 손을 뻗는 선그림",
+    "holder": null,
+    "dateLabel": "1878년",
+    "credit": {
+      "artist": "Unknown artist",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rhea_presenting_Cronus_the_stone_wrapped_in_cloth.jpg"
+    }
+  },
+  "triton": {
+    "src": "/art/triton.jpg",
+    "title": "소라고둥을 부는 트리톤",
+    "alt": "거센 물결이 부서지는 바위에 기대 고개를 젖히고 소라고둥을 부는 트리톤의 뒷모습",
+    "holder": null,
+    "dateLabel": "1879년",
+    "credit": {
+      "artist": "Arnold Böcklin",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:B%C3%B6cklin_Triton_02.jpg"
+    }
+  },
+  "geb": {
+    "src": "/art/geb.jpg",
+    "title": "하늘과 땅을 떼어 놓는 슈",
+    "alt": "몸을 활처럼 굽힌 여신을 가운데 선 신이 두 팔로 받치고, 그 아래 땅의 신이 비스듬히 누운 파피루스 그림",
+    "holder": "대영 박물관",
+    "dateLabel": "기원전 950~930년경",
+    "credit": {
+      "artist": "Unknown artist",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Geb,_Nut,_Shu.jpg"
+    }
+  },
+  "atum": {
+    "src": "/art/atum.jpg",
+    "title": "네페르타리 무덤의 아툼",
+    "alt": "왕좌에 옆모습으로 앉아 홀과 앙크를 든 신의 벽화를 찍은 흑백 사진",
+    "holder": "토리노 이집트 박물관 사진 보관소",
+    "dateLabel": "1904~1935년 촬영 (벽화는 기원전 13세기)",
+    "credit": {
+      "artist": "Unknown artist",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Theban_region,_Valley_of_the_Queens,_QV_66,_Tomb_of_Nefertari,_1904-1935,_photo_110_of_227_-_Archivio_fotografico_Museo_Egizio,_Turin_C01635.jpg"
+    }
+  },
+  "varuna": {
+    "src": "/art/varuna.jpg",
+    "title": "마카라를 탄 바루나",
+    "alt": "붉은 테두리 안 검은 바탕에서, 초록빛 물짐승 마카라의 등에 앉은 네 팔의 신",
+    "holder": "로스앤젤레스 카운티 미술관",
+    "dateLabel": "1675~1700년",
+    "credit": {
+      "artist": "Unknown artist",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Varuna,_the_God_of_Waters_LACMA_M.72.4.2_(1_of_3).jpg"
+    }
+  },
+  "vayu": {
+    "src": "/art/vayu.jpg",
+    "title": "영양을 탄 바유",
+    "alt": "높은 관을 쓴 초록 피부의 신이 지팡이를 어깨에 걸치고 뿔 긴 영양을 탄 그림",
+    "holder": "빅토리아 앤드 앨버트 박물관",
+    "dateLabel": "1820~1825년경",
+    "credit": {
+      "artist": "Unknown artist",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vayu,_the_god_of_the_wind_and_guardian_of_the_north-west,_riding_on_a_deer..jpg"
+    }
+  },
+  "forseti": {
+    "src": "/art/forseti.jpg",
+    "title": "재판하는 포르세티",
+    "alt": "계단 위 의자에 앉은 신이 손을 들어 판결하고, 무장한 사람들이 둘러서서 듣는 선그림",
+    "holder": null,
+    "dateLabel": "1882년",
+    "credit": {
+      "artist": "Carl Emil Doepler",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Forseti_zu_Gericht_sitzend.jpg"
+    }
+  },
+  "norns": {
+    "src": "/art/norns.jpg",
+    "title": "사라지는 노른들",
+    "alt": "바위산 위에서 베일을 휘날리며 하늘로 솟아 사라지는 세 여인의 그림",
+    "holder": null,
+    "dateLabel": "1911년",
+    "credit": {
+      "artist": "Arthur Rackham",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Siegfried_and_the_Twilight_of_the_Gods_p_108.jpg"
+    }
+  },
+  "vesta": {
+    "src": "/art/vesta.jpg",
+    "title": "성스러운 불을 나르는 베스타 사제",
+    "alt": "흰 옷에 푸른 베일과 화관을 쓴 여사제가 불씨가 담긴 은그릇을 두 손으로 들고 있는 그림",
+    "holder": null,
+    "dateLabel": "1729년경",
+    "credit": {
+      "artist": "Jean Raoux",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jean_Raoux_-_Vestal_Carrying_the_Sacred_Fire.jpg"
+    }
+  },
+  "guan-yu": {
+    "src": "/art/guan-yu.jpg",
+    "title": "촉의 세 영웅, 관우",
+    "alt": "꽃나무 아래에서 긴 수염을 늘어뜨린 관우가 초록 옷을 입고 청룡언월도를 곁에 둔 판화",
+    "holder": "체스터 비티 도서관",
+    "dateLabel": "1824년경",
+    "credit": {
+      "artist": "Yashima Gakutei",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Three_Heroes_of_the_State_of_Shu_-_Guan_Yu_(Sono_ni_Kan_U)_(CBL_J_2072).jpg"
+    }
   }
 }

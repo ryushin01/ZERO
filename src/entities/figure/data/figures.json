@@ -6965,5 +6965,1291 @@
       "산"
     ],
     "order": 1
+  },
+  {
+    "slug": "gaia",
+    "pantheonSlug": "greek",
+    "kind": "god",
+    "grade": null,
+    "name": "가이아",
+    "nameEn": "Gaia",
+    "epithet": "만물을 품은 대지의 여신",
+    "domains": [
+      "대지",
+      "창조",
+      "어머니"
+    ],
+    "order": 101
+  },
+  {
+    "slug": "uranus",
+    "pantheonSlug": "greek",
+    "kind": "god",
+    "grade": null,
+    "name": "우라노스",
+    "nameEn": "Uranus",
+    "epithet": "별이 총총한 하늘의 신",
+    "domains": [
+      "하늘",
+      "태초"
+    ],
+    "order": 102
+  },
+  {
+    "slug": "nyx",
+    "pantheonSlug": "greek",
+    "kind": "god",
+    "grade": null,
+    "name": "닉스",
+    "nameEn": "Nyx",
+    "epithet": "밤의 여신",
+    "domains": [
+      "밤",
+      "태초"
+    ],
+    "order": 103
+  },
+  {
+    "slug": "selene",
+    "pantheonSlug": "greek",
+    "kind": "god",
+    "grade": null,
+    "name": "셀레네",
+    "nameEn": "Selene",
+    "epithet": "달의 여신",
+    "domains": [
+      "달",
+      "밤"
+    ],
+    "order": 104
+  },
+  {
+    "slug": "eos",
+    "pantheonSlug": "greek",
+    "kind": "god",
+    "grade": null,
+    "name": "에오스",
+    "nameEn": "Eos",
+    "epithet": "장밋빛 손가락의 새벽 여신",
+    "domains": [
+      "새벽",
+      "사랑"
+    ],
+    "order": 105
+  },
+  {
+    "slug": "nike",
+    "pantheonSlug": "greek",
+    "kind": "god",
+    "grade": null,
+    "name": "니케",
+    "nameEn": "Nike",
+    "epithet": "날개 달린 승리의 여신",
+    "domains": [
+      "승리",
+      "전쟁"
+    ],
+    "order": 106
+  },
+  {
+    "slug": "nemesis",
+    "pantheonSlug": "greek",
+    "kind": "god",
+    "grade": null,
+    "name": "네메시스",
+    "nameEn": "Nemesis",
+    "epithet": "교만을 벌하는 여신",
+    "domains": [
+      "복수",
+      "정의"
+    ],
+    "order": 107
+  },
+  {
+    "slug": "themis",
+    "pantheonSlug": "greek",
+    "kind": "god",
+    "grade": null,
+    "name": "테미스",
+    "nameEn": "Themis",
+    "epithet": "법과 질서의 여신",
+    "domains": [
+      "법과 질서",
+      "신탁",
+      "정의"
+    ],
+    "order": 108
+  },
+  {
+    "slug": "hypnos",
+    "pantheonSlug": "greek",
+    "kind": "god",
+    "grade": null,
+    "name": "히프노스",
+    "nameEn": "Hypnos",
+    "epithet": "잠의 신",
+    "domains": [
+      "잠",
+      "밤"
+    ],
+    "order": 109
+  },
+  {
+    "slug": "thanatos",
+    "pantheonSlug": "greek",
+    "kind": "god",
+    "grade": null,
+    "name": "타나토스",
+    "nameEn": "Thanatos",
+    "epithet": "죽음의 신",
+    "domains": [
+      "죽음"
+    ],
+    "order": 110
+  },
+  {
+    "slug": "iris",
+    "pantheonSlug": "greek",
+    "kind": "god",
+    "grade": null,
+    "name": "이리스",
+    "nameEn": "Iris",
+    "epithet": "무지개를 타는 전령",
+    "domains": [
+      "무지개",
+      "전령"
+    ],
+    "order": 111
+  },
+  {
+    "slug": "tyche",
+    "pantheonSlug": "greek",
+    "kind": "god",
+    "grade": null,
+    "name": "티케",
+    "nameEn": "Tyche",
+    "epithet": "도시의 운수를 쥔 여신",
+    "domains": [
+      "행운",
+      "운명"
+    ],
+    "order": 112
+  },
+  {
+    "slug": "rhea",
+    "pantheonSlug": "greek",
+    "kind": "god",
+    "grade": null,
+    "name": "레아",
+    "nameEn": "Rhea",
+    "epithet": "올림포스 신들의 어머니",
+    "domains": [
+      "모성",
+      "풍요"
+    ],
+    "order": 113
+  },
+  {
+    "slug": "triton",
+    "pantheonSlug": "greek",
+    "kind": "god",
+    "grade": null,
+    "name": "트리톤",
+    "nameEn": "Triton",
+    "epithet": "소라고둥을 부는 바다의 전령",
+    "domains": [
+      "바다",
+      "전령"
+    ],
+    "order": 114
+  },
+  {
+    "slug": "maat",
+    "pantheonSlug": "egyptian",
+    "kind": "god",
+    "grade": null,
+    "name": "마아트",
+    "nameEn": "Maat",
+    "epithet": "진리와 질서의 여신",
+    "domains": [
+      "정의",
+      "질서",
+      "심판"
+    ],
+    "order": 115
+  },
+  {
+    "slug": "geb",
+    "pantheonSlug": "egyptian",
+    "kind": "god",
+    "grade": null,
+    "name": "게브",
+    "nameEn": "Geb",
+    "epithet": "땅의 신",
+    "domains": [
+      "대지",
+      "곡식"
+    ],
+    "order": 116
+  },
+  {
+    "slug": "shu",
+    "pantheonSlug": "egyptian",
+    "kind": "god",
+    "grade": null,
+    "name": "슈",
+    "nameEn": "Shu",
+    "epithet": "하늘을 떠받치는 공기의 신",
+    "domains": [
+      "공기",
+      "빛"
+    ],
+    "order": 117
+  },
+  {
+    "slug": "khepri",
+    "pantheonSlug": "egyptian",
+    "kind": "god",
+    "grade": null,
+    "name": "케프리",
+    "nameEn": "Khepri",
+    "epithet": "쇠똥구리 얼굴을 한 아침 해",
+    "domains": [
+      "태양",
+      "재생"
+    ],
+    "order": 118
+  },
+  {
+    "slug": "seshat",
+    "pantheonSlug": "egyptian",
+    "kind": "god",
+    "grade": null,
+    "name": "세샤트",
+    "nameEn": "Seshat",
+    "epithet": "기록과 측량의 여신",
+    "domains": [
+      "기록",
+      "문자",
+      "건축"
+    ],
+    "order": 119
+  },
+  {
+    "slug": "atum",
+    "pantheonSlug": "egyptian",
+    "kind": "god",
+    "grade": null,
+    "name": "아툼",
+    "nameEn": "Atum",
+    "epithet": "스스로 생겨난 첫 신",
+    "domains": [
+      "창조",
+      "태초",
+      "태양"
+    ],
+    "order": 120
+  },
+  {
+    "slug": "anu",
+    "pantheonSlug": "mesopotamian",
+    "kind": "god",
+    "grade": null,
+    "name": "아누",
+    "nameEn": "Anu",
+    "epithet": "하늘의 아버지",
+    "domains": [
+      "하늘",
+      "왕권"
+    ],
+    "order": 121
+  },
+  {
+    "slug": "sin-nanna",
+    "pantheonSlug": "mesopotamian",
+    "kind": "god",
+    "grade": null,
+    "name": "신(난나)",
+    "nameEn": "Sin (Nanna)",
+    "epithet": "우르를 지킨 달의 신",
+    "domains": [
+      "달",
+      "달력"
+    ],
+    "order": 122
+  },
+  {
+    "slug": "nabu",
+    "pantheonSlug": "mesopotamian",
+    "kind": "god",
+    "grade": null,
+    "name": "나부",
+    "nameEn": "Nabu",
+    "epithet": "갈대 붓을 든 서기관의 신",
+    "domains": [
+      "문자",
+      "지혜",
+      "운명"
+    ],
+    "order": 123
+  },
+  {
+    "slug": "dumuzi",
+    "pantheonSlug": "mesopotamian",
+    "kind": "god",
+    "grade": null,
+    "name": "두무지",
+    "nameEn": "Dumuzi",
+    "epithet": "해마다 저승에 내려가는 목자",
+    "domains": [
+      "목축",
+      "풍요",
+      "재생"
+    ],
+    "order": 124
+  },
+  {
+    "slug": "ninhursag",
+    "pantheonSlug": "mesopotamian",
+    "kind": "god",
+    "grade": null,
+    "name": "닌후르사그",
+    "nameEn": "Ninhursag",
+    "epithet": "산의 어머니 여신",
+    "domains": [
+      "산",
+      "모성",
+      "출산"
+    ],
+    "order": 125
+  },
+  {
+    "slug": "gula",
+    "pantheonSlug": "mesopotamian",
+    "kind": "god",
+    "grade": null,
+    "name": "굴라",
+    "nameEn": "Gula",
+    "epithet": "개를 거느린 의술의 여신",
+    "domains": [
+      "치유",
+      "의술",
+      "출산"
+    ],
+    "order": 126
+  },
+  {
+    "slug": "varuna",
+    "pantheonSlug": "hindu",
+    "kind": "god",
+    "grade": null,
+    "name": "바루나",
+    "nameEn": "Varuna",
+    "epithet": "물과 우주의 질서를 지키는 신",
+    "domains": [
+      "물",
+      "질서",
+      "맹세"
+    ],
+    "order": 127
+  },
+  {
+    "slug": "vayu",
+    "pantheonSlug": "hindu",
+    "kind": "god",
+    "grade": null,
+    "name": "바유",
+    "nameEn": "Vayu",
+    "epithet": "숨과 바람의 신",
+    "domains": [
+      "바람",
+      "생명"
+    ],
+    "order": 128
+  },
+  {
+    "slug": "ushas",
+    "pantheonSlug": "hindu",
+    "kind": "god",
+    "grade": null,
+    "name": "우샤스",
+    "nameEn": "Ushas",
+    "epithet": "새벽의 여신",
+    "domains": [
+      "새벽",
+      "빛"
+    ],
+    "order": 129
+  },
+  {
+    "slug": "ashvins",
+    "pantheonSlug": "hindu",
+    "kind": "god",
+    "grade": null,
+    "name": "아슈빈",
+    "nameEn": "Ashvins",
+    "epithet": "쌍둥이 마부 의사",
+    "domains": [
+      "치유",
+      "새벽",
+      "인간의 수호"
+    ],
+    "order": 130
+  },
+  {
+    "slug": "vishvakarma",
+    "pantheonSlug": "hindu",
+    "kind": "god",
+    "grade": null,
+    "name": "비슈바카르마",
+    "nameEn": "Vishvakarma",
+    "epithet": "신들의 건축가",
+    "domains": [
+      "장인",
+      "건축",
+      "창조"
+    ],
+    "order": 131
+  },
+  {
+    "slug": "vidar",
+    "pantheonSlug": "norse",
+    "kind": "god",
+    "grade": null,
+    "name": "비다르",
+    "nameEn": "Víðarr",
+    "epithet": "아버지의 원수를 갚는 말 없는 신",
+    "domains": [
+      "복수",
+      "숲"
+    ],
+    "order": 132
+  },
+  {
+    "slug": "forseti",
+    "pantheonSlug": "norse",
+    "kind": "god",
+    "grade": null,
+    "name": "포르세티",
+    "nameEn": "Forseti",
+    "epithet": "다툼을 풀어 주는 재판의 신",
+    "domains": [
+      "재판",
+      "정의",
+      "평화"
+    ],
+    "order": 133
+  },
+  {
+    "slug": "ullr",
+    "pantheonSlug": "norse",
+    "kind": "god",
+    "grade": null,
+    "name": "울르",
+    "nameEn": "Ullr",
+    "epithet": "활과 스키의 신",
+    "domains": [
+      "사냥",
+      "활",
+      "맹세"
+    ],
+    "order": 134
+  },
+  {
+    "slug": "gefjon",
+    "pantheonSlug": "norse",
+    "kind": "god",
+    "grade": null,
+    "name": "게프욘",
+    "nameEn": "Gefjon",
+    "epithet": "쟁기로 섬을 떼어 낸 여신",
+    "domains": [
+      "농사",
+      "풍요",
+      "예지"
+    ],
+    "order": 135
+  },
+  {
+    "slug": "norns",
+    "pantheonSlug": "norse",
+    "kind": "god",
+    "grade": null,
+    "name": "노른",
+    "nameEn": "Norns",
+    "epithet": "운명을 정하는 세 여신",
+    "domains": [
+      "운명",
+      "예언"
+    ],
+    "order": 136
+  },
+  {
+    "slug": "epona",
+    "pantheonSlug": "celtic",
+    "kind": "god",
+    "grade": null,
+    "name": "에포나",
+    "nameEn": "Epona",
+    "epithet": "말의 여신",
+    "domains": [
+      "짐승",
+      "여행",
+      "풍요"
+    ],
+    "order": 137
+  },
+  {
+    "slug": "taranis",
+    "pantheonSlug": "celtic",
+    "kind": "god",
+    "grade": null,
+    "name": "타라니스",
+    "nameEn": "Taranis",
+    "epithet": "바퀴를 든 천둥의 신",
+    "domains": [
+      "천둥",
+      "하늘"
+    ],
+    "order": 138
+  },
+  {
+    "slug": "dian-cecht",
+    "pantheonSlug": "celtic",
+    "kind": "god",
+    "grade": null,
+    "name": "디안 케흐트",
+    "nameEn": "Dian Cecht",
+    "epithet": "투아하 데 다난의 의사",
+    "domains": [
+      "치유",
+      "의술"
+    ],
+    "order": 139
+  },
+  {
+    "slug": "zhurong",
+    "pantheonSlug": "chinese",
+    "kind": "god",
+    "grade": null,
+    "name": "축융",
+    "nameEn": "Zhurong",
+    "epithet": "남쪽을 맡은 불의 신",
+    "domains": [
+      "불"
+    ],
+    "order": 140
+  },
+  {
+    "slug": "leigong",
+    "pantheonSlug": "chinese",
+    "kind": "god",
+    "grade": null,
+    "name": "뇌공",
+    "nameEn": "Leigong",
+    "epithet": "북과 망치를 든 천둥의 신",
+    "domains": [
+      "천둥",
+      "정의"
+    ],
+    "order": 141
+  },
+  {
+    "slug": "mazu",
+    "pantheonSlug": "chinese",
+    "kind": "god",
+    "grade": null,
+    "name": "마조",
+    "nameEn": "Mazu",
+    "epithet": "뱃사람을 지키는 바다의 여신",
+    "domains": [
+      "바다",
+      "항해",
+      "수호"
+    ],
+    "order": 142
+  },
+  {
+    "slug": "caishen",
+    "pantheonSlug": "chinese",
+    "kind": "god",
+    "grade": null,
+    "name": "재신",
+    "nameEn": "Caishen",
+    "epithet": "재물을 가져다주는 신",
+    "domains": [
+      "재물",
+      "복"
+    ],
+    "order": 143
+  },
+  {
+    "slug": "houtu",
+    "pantheonSlug": "chinese",
+    "kind": "god",
+    "grade": null,
+    "name": "후토",
+    "nameEn": "Houtu",
+    "epithet": "땅을 맡은 신",
+    "domains": [
+      "대지",
+      "풍요"
+    ],
+    "order": 144
+  },
+  {
+    "slug": "hachiman",
+    "pantheonSlug": "japanese",
+    "kind": "god",
+    "grade": null,
+    "name": "하치만",
+    "nameEn": "Hachiman",
+    "epithet": "활과 무사의 수호신",
+    "domains": [
+      "전쟁",
+      "궁술",
+      "수호"
+    ],
+    "order": 145
+  },
+  {
+    "slug": "ame-no-uzume",
+    "pantheonSlug": "japanese",
+    "kind": "god",
+    "grade": null,
+    "name": "아메노우즈메",
+    "nameEn": "Ame-no-Uzume",
+    "epithet": "춤으로 해를 불러낸 여신",
+    "domains": [
+      "춤",
+      "웃음",
+      "새벽"
+    ],
+    "order": 146
+  },
+  {
+    "slug": "tenjin",
+    "pantheonSlug": "japanese",
+    "kind": "god",
+    "grade": null,
+    "name": "덴진",
+    "nameEn": "Tenjin",
+    "epithet": "학문의 신이 된 문장가",
+    "domains": [
+      "학문",
+      "시",
+      "번개"
+    ],
+    "order": 147
+  },
+  {
+    "slug": "takemikazuchi",
+    "pantheonSlug": "japanese",
+    "kind": "god",
+    "grade": null,
+    "name": "다케미카즈치",
+    "nameEn": "Takemikazuchi",
+    "epithet": "칼에서 태어난 천둥과 무예의 신",
+    "domains": [
+      "천둥",
+      "전쟁",
+      "힘"
+    ],
+    "order": 148
+  },
+  {
+    "slug": "kagutsuchi",
+    "pantheonSlug": "japanese",
+    "kind": "god",
+    "grade": null,
+    "name": "가구쓰치",
+    "nameEn": "Kagutsuchi",
+    "epithet": "어머니를 태우고 태어난 불의 신",
+    "domains": [
+      "불"
+    ],
+    "order": 149
+  },
+  {
+    "slug": "yeongdeung",
+    "pantheonSlug": "korean",
+    "kind": "god",
+    "grade": null,
+    "name": "영등할망",
+    "nameEn": "Yeongdeung Halmang",
+    "epithet": "봄바람을 몰고 오는 여신",
+    "domains": [
+      "바람",
+      "바다",
+      "풍어"
+    ],
+    "order": 150
+  },
+  {
+    "slug": "jowang",
+    "pantheonSlug": "korean",
+    "kind": "god",
+    "grade": null,
+    "name": "조왕신",
+    "nameEn": "Jowangsin",
+    "epithet": "부엌을 지키는 불의 신",
+    "domains": [
+      "불",
+      "가정의 수호"
+    ],
+    "order": 151
+  },
+  {
+    "slug": "seongju",
+    "pantheonSlug": "korean",
+    "kind": "god",
+    "grade": null,
+    "name": "성주신",
+    "nameEn": "Seongjusin",
+    "epithet": "집을 짓고 지키는 으뜸 집지킴이",
+    "domains": [
+      "집",
+      "건축",
+      "가정의 수호"
+    ],
+    "order": 152
+  },
+  {
+    "slug": "yongwang",
+    "pantheonSlug": "korean",
+    "kind": "god",
+    "grade": null,
+    "name": "용왕",
+    "nameEn": "Yongwang",
+    "epithet": "바닷속 궁궐의 임금",
+    "domains": [
+      "바다",
+      "비",
+      "풍어"
+    ],
+    "order": 153
+  },
+  {
+    "slug": "veles",
+    "pantheonSlug": "slavic",
+    "kind": "god",
+    "grade": null,
+    "name": "벨레스",
+    "nameEn": "Veles",
+    "epithet": "가축과 재물의 신",
+    "domains": [
+      "목축",
+      "재물",
+      "저승"
+    ],
+    "order": 154
+  },
+  {
+    "slug": "mokosh",
+    "pantheonSlug": "slavic",
+    "kind": "god",
+    "grade": null,
+    "name": "모코시",
+    "nameEn": "Mokosh",
+    "epithet": "실을 잣는 어머니 여신",
+    "domains": [
+      "직조",
+      "여성",
+      "풍요"
+    ],
+    "order": 155
+  },
+  {
+    "slug": "dazhbog",
+    "pantheonSlug": "slavic",
+    "kind": "god",
+    "grade": null,
+    "name": "다지보그",
+    "nameEn": "Dazhbog",
+    "epithet": "베푸는 태양의 신",
+    "domains": [
+      "태양",
+      "재물"
+    ],
+    "order": 156
+  },
+  {
+    "slug": "saule",
+    "pantheonSlug": "baltic",
+    "kind": "god",
+    "grade": null,
+    "name": "사울레",
+    "nameEn": "Saulė",
+    "epithet": "태양의 여신",
+    "domains": [
+      "태양",
+      "풍요",
+      "생명"
+    ],
+    "order": 157
+  },
+  {
+    "slug": "tonatiuh",
+    "pantheonSlug": "aztec",
+    "kind": "god",
+    "grade": null,
+    "name": "토나티우",
+    "nameEn": "Tonatiuh",
+    "epithet": "다섯 번째 태양",
+    "domains": [
+      "태양",
+      "전쟁"
+    ],
+    "order": 158
+  },
+  {
+    "slug": "xochiquetzal",
+    "pantheonSlug": "aztec",
+    "kind": "god",
+    "grade": null,
+    "name": "소치케찰",
+    "nameEn": "Xochiquetzal",
+    "epithet": "꽃과 사랑의 여신",
+    "domains": [
+      "사랑",
+      "아름다움",
+      "직조",
+      "출산"
+    ],
+    "order": 159
+  },
+  {
+    "slug": "mayahuel",
+    "pantheonSlug": "aztec",
+    "kind": "god",
+    "grade": null,
+    "name": "마야우엘",
+    "nameEn": "Mayahuel",
+    "epithet": "용설란의 여신",
+    "domains": [
+      "풍요",
+      "새싹"
+    ],
+    "order": 160
+  },
+  {
+    "slug": "kinich-ahau",
+    "pantheonSlug": "maya",
+    "kind": "god",
+    "grade": null,
+    "name": "키니치 아하우",
+    "nameEn": "Kinich Ahau",
+    "epithet": "태양의 얼굴을 한 군주",
+    "domains": [
+      "태양",
+      "왕권"
+    ],
+    "order": 161
+  },
+  {
+    "slug": "oya",
+    "pantheonSlug": "yoruba",
+    "kind": "god",
+    "grade": null,
+    "name": "오야",
+    "nameEn": "Oya",
+    "epithet": "폭풍과 바람의 여전사",
+    "domains": [
+      "바람",
+      "폭풍",
+      "죽음"
+    ],
+    "order": 162
+  },
+  {
+    "slug": "osanyin",
+    "pantheonSlug": "yoruba",
+    "kind": "god",
+    "grade": null,
+    "name": "오사인",
+    "nameEn": "Osanyin",
+    "epithet": "모든 잎을 아는 약초의 신",
+    "domains": [
+      "약초",
+      "치유",
+      "마법"
+    ],
+    "order": 163
+  },
+  {
+    "slug": "lono",
+    "pantheonSlug": "polynesian",
+    "kind": "god",
+    "grade": null,
+    "name": "로노",
+    "nameEn": "Lono",
+    "epithet": "비와 수확, 평화의 신",
+    "domains": [
+      "농사",
+      "비",
+      "평화"
+    ],
+    "order": 164
+  },
+  {
+    "slug": "hine-nui-te-po",
+    "pantheonSlug": "polynesian",
+    "kind": "god",
+    "grade": null,
+    "name": "히네누이테포",
+    "nameEn": "Hine-nui-te-pō",
+    "epithet": "밤과 죽음의 큰 여인",
+    "domains": [
+      "밤",
+      "죽음"
+    ],
+    "order": 165
+  },
+  {
+    "slug": "mot",
+    "pantheonSlug": "canaanite",
+    "kind": "god",
+    "grade": null,
+    "name": "모트",
+    "nameEn": "Mot",
+    "epithet": "모든 것을 삼키는 죽음의 신",
+    "domains": [
+      "죽음",
+      "저승"
+    ],
+    "order": 166
+  },
+  {
+    "slug": "yam",
+    "pantheonSlug": "canaanite",
+    "kind": "god",
+    "grade": null,
+    "name": "얌",
+    "nameEn": "Yam",
+    "epithet": "바알과 다툰 바다의 신",
+    "domains": [
+      "바다",
+      "강"
+    ],
+    "order": 167
+  },
+  {
+    "slug": "asherah",
+    "pantheonSlug": "canaanite",
+    "kind": "god",
+    "grade": null,
+    "name": "아세라",
+    "nameEn": "Asherah",
+    "epithet": "신들을 낳은 바다의 귀부인",
+    "domains": [
+      "모성",
+      "바다",
+      "풍요"
+    ],
+    "order": 168
+  },
+  {
+    "slug": "arinna",
+    "pantheonSlug": "hittite",
+    "kind": "god",
+    "grade": null,
+    "name": "아린나의 태양 여신",
+    "nameEn": "Sun Goddess of Arinna",
+    "epithet": "히타이트를 지킨 태양의 여신",
+    "domains": [
+      "태양",
+      "왕권",
+      "수호"
+    ],
+    "order": 169
+  },
+  {
+    "slug": "hannahanna",
+    "pantheonSlug": "hittite",
+    "kind": "god",
+    "grade": null,
+    "name": "한나한나",
+    "nameEn": "Hannahanna",
+    "epithet": "벌을 보낸 할머니 여신",
+    "domains": [
+      "어머니",
+      "출산",
+      "지혜"
+    ],
+    "order": 170
+  },
+  {
+    "slug": "tishtrya",
+    "pantheonSlug": "iranian",
+    "kind": "god",
+    "grade": null,
+    "name": "티슈트리야",
+    "nameEn": "Tishtrya",
+    "epithet": "비를 부르는 시리우스의 신",
+    "domains": [
+      "비",
+      "별"
+    ],
+    "order": 171
+  },
+  {
+    "slug": "verethragna",
+    "pantheonSlug": "iranian",
+    "kind": "god",
+    "grade": null,
+    "name": "베레스라그나",
+    "nameEn": "Verethragna",
+    "epithet": "열 가지 모습을 한 승리의 신",
+    "domains": [
+      "승리",
+      "전쟁",
+      "힘"
+    ],
+    "order": 172
+  },
+  {
+    "slug": "janus",
+    "pantheonSlug": "roman",
+    "kind": "god",
+    "grade": null,
+    "name": "야누스",
+    "nameEn": "Janus",
+    "epithet": "두 얼굴로 문을 지키는 신",
+    "domains": [
+      "시작",
+      "경계",
+      "길"
+    ],
+    "order": 173
+  },
+  {
+    "slug": "vesta",
+    "pantheonSlug": "roman",
+    "kind": "god",
+    "grade": null,
+    "name": "베스타",
+    "nameEn": "Vesta",
+    "epithet": "꺼지지 않는 불의 여신",
+    "domains": [
+      "화덕",
+      "가정",
+      "수호"
+    ],
+    "order": 174
+  },
+  {
+    "slug": "ukko",
+    "pantheonSlug": "finnish",
+    "kind": "god",
+    "grade": null,
+    "name": "우코",
+    "nameEn": "Ukko",
+    "epithet": "하늘과 천둥의 늙은 신",
+    "domains": [
+      "하늘",
+      "천둥",
+      "농사"
+    ],
+    "order": 175
+  },
+  {
+    "slug": "tapio",
+    "pantheonSlug": "finnish",
+    "kind": "god",
+    "grade": null,
+    "name": "타피오",
+    "nameEn": "Tapio",
+    "epithet": "숲의 왕",
+    "domains": [
+      "숲",
+      "사냥",
+      "짐승"
+    ],
+    "order": 176
+  },
+  {
+    "slug": "tengri",
+    "pantheonSlug": "turko-mongol",
+    "kind": "god",
+    "grade": null,
+    "name": "텡그리",
+    "nameEn": "Tengri",
+    "epithet": "영원한 푸른 하늘",
+    "domains": [
+      "하늘",
+      "왕권",
+      "운명"
+    ],
+    "order": 177
+  },
+  {
+    "slug": "umay",
+    "pantheonSlug": "turko-mongol",
+    "kind": "god",
+    "grade": null,
+    "name": "우마이",
+    "nameEn": "Umay",
+    "epithet": "아이를 지키는 어머니 여신",
+    "domains": [
+      "아기",
+      "출산",
+      "수호"
+    ],
+    "order": 178
+  },
+  {
+    "slug": "patroclus",
+    "pantheonSlug": "greek",
+    "kind": "hero",
+    "grade": null,
+    "name": "파트로클로스",
+    "nameEn": "Patroclus",
+    "epithet": "아킬레우스의 갑옷을 입은 벗",
+    "domains": [
+      "용기",
+      "헌신"
+    ],
+    "order": 179
+  },
+  {
+    "slug": "memnon",
+    "pantheonSlug": "greek",
+    "kind": "hero",
+    "grade": null,
+    "name": "멤논",
+    "nameEn": "Memnon",
+    "epithet": "새벽의 아들인 에티오피아의 왕",
+    "domains": [
+      "용기",
+      "왕권"
+    ],
+    "order": 180
+  },
+  {
+    "slug": "etana",
+    "pantheonSlug": "mesopotamian",
+    "kind": "hero",
+    "grade": null,
+    "name": "에타나",
+    "nameEn": "Etana",
+    "epithet": "독수리를 타고 하늘에 오른 왕",
+    "domains": [
+      "왕권",
+      "비행"
+    ],
+    "order": 181
+  },
+  {
+    "slug": "adapa",
+    "pantheonSlug": "mesopotamian",
+    "kind": "hero",
+    "grade": null,
+    "name": "아다파",
+    "nameEn": "Adapa",
+    "epithet": "영원한 목숨을 거절한 현자",
+    "domains": [
+      "지혜",
+      "불사"
+    ],
+    "order": 182
+  },
+  {
+    "slug": "abhimanyu",
+    "pantheonSlug": "hindu",
+    "kind": "hero",
+    "grade": null,
+    "name": "아비마뉴",
+    "nameEn": "Abhimanyu",
+    "epithet": "나오는 길을 몰랐던 어린 전사",
+    "domains": [
+      "용기",
+      "헌신"
+    ],
+    "order": 183
+  },
+  {
+    "slug": "lakshmana",
+    "pantheonSlug": "hindu",
+    "kind": "hero",
+    "grade": null,
+    "name": "라크슈마나",
+    "nameEn": "Lakshmana",
+    "epithet": "형을 따라 숲으로 간 아우",
+    "domains": [
+      "충성",
+      "궁술"
+    ],
+    "order": 184
+  },
+  {
+    "slug": "yoshitsune",
+    "pantheonSlug": "japanese",
+    "kind": "hero",
+    "grade": null,
+    "name": "미나모토노 요시쓰네",
+    "nameEn": "Minamoto no Yoshitsune",
+    "epithet": "스러진 영웅 구로 판관",
+    "domains": [
+      "용맹",
+      "비극"
+    ],
+    "order": 185
+  },
+  {
+    "slug": "guan-yu",
+    "pantheonSlug": "chinese",
+    "kind": "hero",
+    "grade": null,
+    "name": "관우",
+    "nameEn": "Guan Yu",
+    "epithet": "의리로 신이 된 장수",
+    "domains": [
+      "충성",
+      "용맹",
+      "맹세"
+    ],
+    "order": 186
+  },
+  {
+    "slug": "gordafarid",
+    "pantheonSlug": "iranian",
+    "kind": "hero",
+    "grade": null,
+    "name": "고르다파리드",
+    "nameEn": "Gordafarid",
+    "epithet": "투구를 쓴 흰 성의 여전사",
+    "domains": [
+      "용기",
+      "꾀"
+    ],
+    "order": 187
+  },
+  {
+    "slug": "david-of-sassoun",
+    "pantheonSlug": "armenian",
+    "kind": "hero",
+    "grade": null,
+    "name": "사순의 다비트",
+    "nameEn": "David of Sassoun",
+    "epithet": "번개 검을 든 아르메니아의 영웅",
+    "domains": [
+      "나라 지키기",
+      "힘"
+    ],
+    "order": 188
+  },
+  {
+    "slug": "ragnar",
+    "pantheonSlug": "norse",
+    "kind": "hero",
+    "grade": null,
+    "name": "라그나르 로드브로크",
+    "nameEn": "Ragnar Lodbrok",
+    "epithet": "털바지를 입고 용을 죽인 왕",
+    "domains": [
+      "모험",
+      "용맹"
+    ],
+    "order": 189
   }
 ]

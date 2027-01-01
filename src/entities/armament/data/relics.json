@@ -1474,5 +1474,134 @@
       "osiris",
       "ptah"
     ]
+  },
+  {
+    "slug": "palladium",
+    "name": "팔라디온",
+    "kind": "treasure",
+    "form": "hoard",
+    "figureSlugs": [
+      "athena",
+      "odysseus",
+      "diomedes",
+      "aeneas"
+    ]
+  },
+  {
+    "slug": "cornucopia",
+    "name": "풍요의 뿔",
+    "kind": "treasure",
+    "form": "vessel",
+    "figureSlugs": [
+      "tyche",
+      "zeus",
+      "heracles"
+    ]
+  },
+  {
+    "slug": "triton-conch",
+    "name": "트리톤의 소라고둥",
+    "kind": "tool",
+    "form": "horn",
+    "figureSlugs": [
+      "triton",
+      "poseidon"
+    ]
+  },
+  {
+    "slug": "shield-of-ajax",
+    "name": "아이아스의 방패",
+    "kind": "armor",
+    "form": "shield",
+    "figureSlugs": [
+      "ajax"
+    ]
+  },
+  {
+    "slug": "pelian-spear",
+    "name": "펠리온의 물푸레나무 창",
+    "kind": "weapon",
+    "form": "spear",
+    "figureSlugs": [
+      "achilles",
+      "chiron",
+      "patroclus"
+    ]
+  },
+  {
+    "slug": "bow-of-heracles",
+    "name": "헤라클레스의 활",
+    "kind": "weapon",
+    "form": "bow",
+    "figureSlugs": [
+      "heracles",
+      "hydra",
+      "paris"
+    ]
+  },
+  {
+    "slug": "thyrsus",
+    "name": "티르소스",
+    "kind": "tool",
+    "form": null,
+    "figureSlugs": [
+      "dionysus"
+    ]
+  },
+  {
+    "slug": "hofud",
+    "name": "호푸드",
+    "kind": "weapon",
+    "form": "blade",
+    "figureSlugs": [
+      "heimdall"
+    ]
+  },
+  {
+    "slug": "mistletoe-of-baldr",
+    "name": "발드르를 꿰뚫은 겨우살이",
+    "kind": "weapon",
+    "form": "blade",
+    "figureSlugs": [
+      "baldr",
+      "loki",
+      "frigg"
+    ]
+  },
+  {
+    "slug": "carnwennan",
+    "name": "카른웨난",
+    "kind": "weapon",
+    "form": "blade",
+    "figureSlugs": [
+      "king-arthur"
+    ]
+  },
+  {
+    "slug": "futsu-no-mitama",
+    "name": "후쓰노미타마",
+    "kind": "weapon",
+    "form": "blade",
+    "figureSlugs": [
+      "takemikazuchi"
+    ]
+  },
+  {
+    "slug": "green-dragon-blade",
+    "name": "청룡언월도",
+    "kind": "weapon",
+    "form": "blade",
+    "figureSlugs": [
+      "guan-yu"
+    ]
+  },
+  {
+    "slug": "keys-of-janus",
+    "name": "야누스의 열쇠",
+    "kind": "tool",
+    "form": null,
+    "figureSlugs": [
+      "janus"
+    ]
   }
 ]

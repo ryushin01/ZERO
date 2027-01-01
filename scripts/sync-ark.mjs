@@ -15,6 +15,7 @@
 // 게임 규칙은 건드리지 않습니다. Ark의 자료를 "그대로" 옮기는 것만 이 파일의 일입니다.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { registerHooks } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -32,6 +33,18 @@ if (!existsSync(entities)) {
   console.error(`Ark 저장소를 찾지 못했습니다: ${arkDir}\nARK_DIR 환경 변수로 위치를 알려 주세요.`);
   process.exit(1);
 }
+
+// Ark는 확장자 없이 이웃 파일을 가져오기도 합니다(묶음 도구는 읽지만 Node는 못 찾음). 못 찾으면 .ts를 붙여 다시 찾습니다.
+registerHooks({
+  resolve(specifier, context, next) {
+    try {
+      return next(specifier, context);
+    } catch (error) {
+      if (error?.code !== "ERR_MODULE_NOT_FOUND" || !specifier.startsWith(".")) throw error;
+      return next(`${specifier}.ts`, context);
+    }
+  },
+});
 
 // 파일 경로를 file:// 주소로 바꿔 모듈로 불러옵니다. 윈도우 경로(C:\…)도 주소로 바꿔야 import가 읽습니다.
 const load = async (file) => import(pathToFileURL(file).href);
