@@ -13,6 +13,10 @@ test.use({
   launchOptions: { args: ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] },
 });
 
+// 그래픽 장치가 없으면 장면을 그리는 동안 화면 응답이 느려, 기다리는 시간을 넉넉히 둡니다.
+const SLOW = { timeout: 30_000 };
+test.beforeEach(() => test.setTimeout(120_000));
+
 /** 문을 연 브라우저로 피규어 게임에 들어가 인트로를 만납니다. */
 async function enter(page) {
   await page.addInitScript((hash) => localStorage.setItem("zero:skirmish-pass", JSON.stringify(hash)), PASS_HASH);
@@ -31,7 +35,7 @@ test("들어가면 인트로가 먼저 나오고, 건너뛰면 게임 제목으�
   await expectAccessible(page);
 
   await intro.getByRole("button", { name: /^건너뛰기/ }).click();
-  await expect(intro).toHaveCount(0);
+  await expect(intro).toHaveCount(0, SLOW);
   await expect(title(page)).toBeFocused();
   await expect(page.getByRole("button", { name: "판 시작" })).toBeVisible();
 });
@@ -40,12 +44,12 @@ test("「다음부터 바로 시작」을 고르고 Escape로 닫으면 다음�
   const intro = await enter(page);
   await intro.getByRole("checkbox", { name: "다음부터 바로 시작" }).check();
   await page.keyboard.press("Escape");
-  await expect(intro).toHaveCount(0);
+  await expect(intro).toHaveCount(0, SLOW);
 
   await page.goto("/#/");
   await page.goto("/#/skirmish");
   await expect(title(page)).toBeVisible();
-  await expect(intro).toHaveCount(0);
+  await expect(intro).toHaveCount(0, SLOW);
 });
 
 test("동작 줄이기에서 글쇠만으로 여섯 세계를 지나 게임을 연다 (운영 응답 헤더, 바깥 요청 0건)", async ({
@@ -83,5 +87,5 @@ test("두던 판이 있으면 인트로 없이 이어 한다", async ({ page }) 
   await expect(page.getByRole("group", { name: /판$/ })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("group", { name: /판$/ })).toBeVisible();
-  await expect(intro).toHaveCount(0);
+  await expect(intro).toHaveCount(0, SLOW);
 });
