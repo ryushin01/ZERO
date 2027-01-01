@@ -28,9 +28,10 @@ export default defineConfig({
     coverage: {
       // 커버리지(테스트가 실행한 코드의 비율)를 재는 방법. v8은 Node.js에 든 측정 기능을 씁니다.
       provider: "v8",
-      // 재는 대상(실행 소스)과 빼는 것(테스트·스토리 파일 자체)
+      // 재는 대상(실행 소스)과 빼는 것(테스트·스토리 파일 자체, 레퍼런스에서 그대로 옮긴 블랙홀 장면 엔진)
+      // 장면 엔진은 WebGL로만 돌아 단위 시험이 닿지 않아 E2E와 원본 대조(docs/skirmish-intro.md)가 맡습니다.
       include: ["src/**/*.js", "backoffice/src/**/*.js"],
-      exclude: ["**/*.test.js", "**/*.stories.js"],
+      exclude: ["**/*.test.js", "**/*.stories.js", "src/pages/skirmish/lib/blackhole/{base,scene}.js"],
       // 결과 형식: 터미널 요약, 요약 JSON(실행 요약 표가 읽음), 전체 JSON
       reporter: ["text-summary", "json-summary", "json"],
       // 기준에 못 미치면 pnpm test:coverage가 실패합니다.
